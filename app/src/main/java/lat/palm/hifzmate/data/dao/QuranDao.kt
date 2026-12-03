@@ -1,0 +1,48 @@
+
+package lat.palm.hifzmate.data.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import lat.palm.hifzmate.data.entity.QuranAyahEntity
+import lat.palm.hifzmate.data.entity.QuranSurahEntity
+
+@Dao
+interface QuranDao {
+
+    @Query("SELECT * FROM quran_surah ORDER BY id ASC")
+    suspend fun getAllSurahs(): List<QuranSurahEntity>
+
+    @Query("SELECT * FROM quran_surah WHERE id = :surahId")
+    suspend fun getSurahById(surahId: Int): QuranSurahEntity?
+
+    @Query("""
+        SELECT * FROM quran_ayah
+        WHERE surah_id = :surahId
+        ORDER BY ayah_number ASC
+    """)
+    suspend fun getAyahsBySurah(surahId: Int): List<QuranAyahEntity>
+
+    @Query("""
+        SELECT * FROM quran_ayah
+        WHERE surah_id = :surahId
+        AND ayah_number = :ayahNumber
+    """)
+    suspend fun getAyah(
+        surahId: Int,
+        ayahNumber: Int
+    ): QuranAyahEntity?
+
+    @Query("""
+        SELECT * FROM quran_ayah
+        WHERE juz = :juz
+        ORDER BY id ASC
+    """)
+    suspend fun getAyahsByJuz(juz: Int): List<QuranAyahEntity>
+
+    @Query("""
+        SELECT * FROM quran_ayah
+        WHERE page = :page
+        ORDER BY id ASC
+    """)
+    suspend fun getAyahsByPage(page: Int): List<QuranAyahEntity>
+}

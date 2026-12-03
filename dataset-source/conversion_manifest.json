@@ -1,0 +1,108 @@
+{
+  "converter": {
+    "script": "convert_tanzil_metadata.py",
+    "version": "1.0",
+    "target_consumer": "build_quran_db.py revisi 4"
+  },
+  "source": {
+    "name": "Tanzil Project - quran-data.xml",
+    "url": "NOT_PROVIDED (isi lewat --source-url)",
+    "file": "quran-data.xml",
+    "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+    "xml_root_attributes": {
+      "type": "metadata",
+      "version": "1.0",
+      "copyright": "(C) 2008-2009 Tanzil.info",
+      "license": "cc-by"
+    },
+    "license_per_xml": "cc-by",
+    "copyright_per_xml": "(C) 2008-2009 Tanzil.info",
+    "version_per_xml": "1.0",
+    "elements_not_used_by_converter": {
+      "hizbs": 240,
+      "manzils": 7,
+      "rukus": 556,
+      "sajdas": 15
+    }
+  },
+  "text_cross_check_file": {
+    "file": "quran-uthmani.txt",
+    "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+  },
+  "processing": {
+    "started_utc": "2026-12-02T00:52:24+00:00",
+    "finished_utc": "2026-12-02T00:52:24+00:00",
+    "duration_seconds": 0.158
+  },
+  "outputs": {
+    "quran_mapping.csv": {
+      "rows": 6236,
+      "header": [
+        "surah",
+        "ayat",
+        "juz",
+        "halaman"
+      ],
+      "sha256": "248608564bc54429a7fc0d104743b735290678341fc08bb21bb57513478f67d1"
+    },
+    "juz_reference.csv": {
+      "rows": 30,
+      "header": [
+        "juz",
+        "surah",
+        "ayat"
+      ],
+      "sha256": "9cb99ef4061d008f0ed156f5dcccd388526aafb3ca43d622de6f9c2a32c8bc0f"
+    },
+    "page_reference.csv": {
+      "rows": 604,
+      "header": [
+        "halaman",
+        "surah",
+        "ayat"
+      ],
+      "sha256": "7127470fe425e9f564a175b82b41fccc13b0c35ba55aa3f7348264a347763799"
+    }
+  },
+  "validation": {
+    "internal_consistency": "PASSED",
+    "checks": {
+      "struktur_xml_dan_atribut_wajib": "PASSED",
+      "surah_jumlah_dan_urutan": "PASSED",
+      "surah_jumlah_ayat_valid": "PASSED",
+      "surah_start_konsisten": "PASSED",
+      "total_ayat": "PASSED",
+      "juz_batas_jumlah_indeks_rentang": "PASSED",
+      "juz_batas_urutan_ketat": "PASSED",
+      "juz_batas_awal_1_1": "PASSED",
+      "halaman_batas_jumlah_indeks_rentang": "PASSED",
+      "halaman_batas_urutan_ketat": "PASSED",
+      "halaman_batas_awal_1_1": "PASSED",
+      "jumlah_ayat_cocok_dengan_teks": "PASSED",
+      "mapping_lengkap_tanpa_duplikat": "PASSED",
+      "mapping_rentang_juz_halaman": "PASSED",
+      "mapping_monoton_dan_mencakup_semua": "PASSED",
+      "mapping_uji_balik_batas": "PASSED",
+      "csv_baca_balik_sama_dengan_data": "PASSED"
+    },
+    "independent_verification": "NOT_PERFORMED",
+    "juz_and_page_reference_origin": "Tanzil quran-data.xml (SAMA dengan sumber mapping)",
+    "juz_and_page_reference_independent_of_mapping": false,
+    "release_ready": false,
+    "intended_use": "uji konsistensi internal dan pembuatan database awal saja",
+    "notes": [
+      "Lolos validasi internal bukan bukti bahwa batas juz/halaman Tanzil benar.",
+      "build_quran_db.py akan menandai posisi juz/halaman UNVERIFIED bila ketiga CSV dinyatakan bersumber sama; itu perilaku yang benar.",
+      "Untuk rilis, bandingkan dengan sumber independen (mis. mushaf cetak/ data lain) dan isi --page-reference/--juz-reference dengan sumber itu."
+    ]
+  },
+  "suggested_build_args_for_consumer": {
+    "--mapping": "quran_mapping.csv",
+    "--mapping-source-name": "Tanzil Project quran-data.xml (diturunkan oleh converter)",
+    "--juz-reference": "juz_reference.csv",
+    "--page-reference": "page_reference.csv",
+    "--juz-reference-source-name / --page-reference-source-name": "isi jujur: sumbernya Tanzil quran-data.xml yang sama",
+    "--license / --*-license": "cc-by",
+    "--*-version": "1.0"
+  }
+}

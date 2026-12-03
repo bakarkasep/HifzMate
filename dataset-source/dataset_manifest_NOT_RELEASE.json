@@ -1,0 +1,132 @@
+{
+  "manifest_version": 4,
+  "script_revision": 4,
+  "text_dataset": {
+    "source": "Tanzil Project Uthmani Quran Text",
+    "url": "https://tanzil.net/download/",
+    "license": "Tanzil Terms of Use",
+    "version": "1.1",
+    "file": "quran-uthmani.txt",
+    "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f",
+    "sha256_pin": "NOT_PROVIDED"
+  },
+  "mapping_dataset": {
+    "source": "Tanzil Project quran-data.xml (converter)",
+    "url": "https://tanzil.net/docs/Quran_Metadata",
+    "license": "cc-by",
+    "version": "1.0",
+    "file": "quran_mapping.csv",
+    "sha256": "248608564bc54429a7fc0d104743b735290678341fc08bb21bb57513478f67d1",
+    "semantics": "halaman = halaman tempat ayat dimulai"
+  },
+  "juz_reference": {
+    "source": "Tanzil Project quran-data.xml (converter)",
+    "url": "https://tanzil.net/docs/Quran_Metadata",
+    "license": "cc-by",
+    "version": "1.0",
+    "file": "juz_reference.csv",
+    "sha256": "9cb99ef4061d008f0ed156f5dcccd388526aafb3ca43d622de6f9c2a32c8bc0f",
+    "origin": "external",
+    "independent_of_mapping": false
+  },
+  "page_reference": {
+    "source": "Tanzil Project quran-data.xml (converter)",
+    "url": "https://tanzil.net/docs/Quran_Metadata",
+    "license": "cc-by",
+    "version": "1.0",
+    "file": "page_reference.csv",
+    "sha256": "7127470fe425e9f564a175b82b41fccc13b0c35ba55aa3f7348264a347763799",
+    "origin": "external",
+    "independent_of_mapping": false
+  },
+  "surah_count_reference": "tabel bawaan skrip, dijaga total 6236; tidak dicocokkan dengan sumber eksternal",
+  "database": {
+    "file": "quran_NOT_RELEASE.db",
+    "sha256": "580f50164f4d329bdc234538e71f3e4863bbb321cf0612a05f24690fb8d7ccff",
+    "schema_version": 1,
+    "room_schema_spec_check": "PASSED (terhadap ROOM_SCHEMA di skrip; BUKAN uji Room)",
+    "room_compatibility": "NOT_TESTED_WITH_ROOM",
+    "android_instrumented_test": "NOT_RUN",
+    "room_note": "Kompatibilitas Room BELUM boleh dinyatakan lulus sebelum uji instrumentasi Android dijalankan pada berkas ini. Entity Kotlin dan contoh uji: jalankan skrip dengan --print-room-kotlin."
+  },
+  "surah_count": 114,
+  "ayah_count": 6236,
+  "pages_mapped": 604,
+  "juz_mapped": 30,
+  "word_count_rule": "token dipisah spasi yang memuat huruf Arab (U+0621-063A, 0641-064A, 0671-06D3); waqaf/simbol/nomor berdiri sendiri dilewati; teks tidak diubah",
+  "built_at_utc": "2026-12-02T00:55:44+00:00",
+  "validation": {
+    "overall_status": "NOT_RELEASE_READY",
+    "release_ready": false,
+    "release_ready_meaning": "hanya validasi DATA (lima domain PASSED); BUKAN klaim kompatibilitas Room, yang masih menunggu uji Android",
+    "text_authenticity_verified_with_publisher": false,
+    "reasons_not_release_ready": [
+      "text_authenticity/sha256_berkas_vs_pin_penerbit: UNVERIFIED (tidak ada --text-sha256 dari penerbit)",
+      "juz_mapping/juz_posisi_vs_referensi: UNVERIFIED (cocok dengan referensi, tetapi referensi juz tidak independen dari mapping (berkas/nama/URL sumber sama))",
+      "page_mapping/halaman_posisi_vs_referensi_independen: UNVERIFIED (cocok dengan referensi, tetapi referensi tidak independen dari mapping (berkas/nama/URL sumber sama))"
+    ],
+    "domains": {
+      "dataset_structure": {
+        "status": "PASSED",
+        "checks": {
+          "tidak_ada_duplikat": "PASSED",
+          "urutan_dan_awal_ayat_1": "PASSED",
+          "jumlah_surah_ayat_lengkap": "PASSED",
+          "mapping_cocok_dengan_teks": "PASSED",
+          "format_csv_mapping": "PASSED"
+        }
+      },
+      "text_format": {
+        "status": "PASSED",
+        "checks": {
+          "teks_arab_dan_word_count": "PASSED",
+          "format_berkas_teks": "PASSED"
+        },
+        "scope": "format saja; bukan bukti keaslian"
+      },
+      "text_authenticity": {
+        "status": "UNVERIFIED",
+        "sha256_pin": "NOT_PROVIDED",
+        "checks": {
+          "sha256_berkas_vs_pin_penerbit": "UNVERIFIED (tidak ada --text-sha256 dari penerbit)"
+        },
+        "explanations": {
+          "sha256_berkas_vs_pin_penerbit": "Keaslian teks TIDAK diverifikasi: tidak ada pin SHA-256 dari penerbit. Hanya format teks yang diperiksa (domain text_format)."
+        }
+      },
+      "juz_mapping": {
+        "status": "UNVERIFIED",
+        "reference_origin": "external",
+        "reference_independent_of_mapping": false,
+        "checks": {
+          "juz_rentang_urutan": "PASSED",
+          "juz_posisi_vs_referensi": "UNVERIFIED (cocok dengan referensi, tetapi referensi juz tidak independen dari mapping (berkas/nama/URL sumber sama))"
+        },
+        "explanations": {
+          "juz_posisi_vs_referensi": "Referensi juz dan mapping bersumber sama (berkas, nama sumber, atau URL sama), jadi kecocokan tidak membuktikan juz benar. Sediakan referensi juz dari sumber berbeda untuk mendapat PASSED."
+        }
+      },
+      "page_mapping": {
+        "status": "UNVERIFIED",
+        "reference_independent_of_mapping": false,
+        "explanations": {
+          "halaman_posisi_vs_referensi_independen": "Referensi halaman dan mapping bersumber sama, jadi kecocokan tidak membuktikan halaman benar."
+        },
+        "range_and_order": "PASSED",
+        "position_verification": "UNVERIFIED (cocok dengan referensi, tetapi referensi tidak independen dari mapping (berkas/nama/URL sumber sama))",
+        "reference_origin": "external",
+        "checks": {
+          "halaman_rentang_urutan": "PASSED",
+          "halaman_posisi_vs_referensi_independen": "UNVERIFIED (cocok dengan referensi, tetapi referensi tidak independen dari mapping (berkas/nama/URL sumber sama))"
+        }
+      }
+    },
+    "warnings": [
+      "Jumlah ayat per surah dibandingkan dengan tabel bawaan skrip (dijaga total 6236), bukan dengan sumber eksternal.",
+      "Kebenaran juz per ayat BELUM terverifikasi independen (UNVERIFIED (cocok dengan referensi, tetapi referensi juz tidak independen dari mapping (berkas/nama/URL sumber sama))).",
+      "Kebenaran nomor halaman per ayat BELUM terverifikasi independen. Pemeriksaan rentang/urutan hanya menangkap kerusakan kasar.",
+      "Tidak ada --text-sha256 dari penerbit: keaslian teks terhadap sumber TIDAK diverifikasi (hanya format dan SHA-256 berkas yang dicatat).",
+      "Referensi juz bersumber sama dengan mapping; perbandingan juz tidak independen."
+    ]
+  }
+}
