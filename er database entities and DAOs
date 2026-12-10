@@ -1,0 +1,25 @@
+ app/build.gradle.kts                               |    8 [32m+[m
+ .../1.json                                         |  134 [32m+++[m
+ .../1.json                                         | 1051 [32m++++++++++++++++++++[m
+ app/src/main/AndroidManifest.xml                   |    1 [32m+[m
+ .../main/java/lat/palm/hifzmate/AppContainer.kt    |   58 [32m++[m
+ app/src/main/java/lat/palm/hifzmate/HifzMateApp.kt |   15 [32m+[m
+ .../hifzmate/data/user/HifzMateUserDatabase.kt     |   61 [32m++[m
+ .../lat/palm/hifzmate/data/user/dao/GoalDao.kt     |   37 [32m+[m
+ .../hifzmate/data/user/dao/MemorizedAyahDao.kt     |   58 [32m++[m
+ .../hifzmate/data/user/dao/ProgressHistoryDao.kt   |   26 [32m+[m
+ .../lat/palm/hifzmate/data/user/dao/RecordDao.kt   |   28 [32m+[m
+ .../hifzmate/data/user/dao/ReminderScheduleDao.kt  |   56 [32m++[m
+ .../lat/palm/hifzmate/data/user/dao/RevisionDao.kt |   45 [32m+[m
+ .../lat/palm/hifzmate/data/user/dao/SessionDao.kt  |   61 [32m++[m
+ .../palm/hifzmate/data/user/dao/UserProfileDao.kt  |   25 [32m+[m
+ .../data/user/entity/MemorizationGoalEntity.kt     |   91 [32m++[m
+ .../data/user/entity/MemorizationRecordEntity.kt   |   54 [32m+[m
+ .../data/user/entity/MemorizationSessionEntity.kt  |   83 [32m++[m
+ .../data/user/entity/MemorizedAyahEntity.kt        |   65 [32m++[m
+ .../data/user/entity/ProgressHistoryEntity.kt      |   83 [32m++[m
+ .../data/user/entity/ReminderScheduleEntity.kt     |   64 [32m++[m
+ .../data/user/entity/RevisionScheduleEntity.kt     |   71 [32m++[m
+ .../hifzmate/data/user/entity/UserProfileEntity.kt |   35 [32m+[m
+ gradle/libs.versions.toml                          |    7 [32m+[m
+ 24 files changed, 2217 insertions(+)
