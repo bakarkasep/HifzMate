@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@+id/homeFragment">
+
+    <!-- HALAMAN 1: HOME -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="lat.palm.hifzmate.ui.HomeFragment"
+        android:label="Halaman Awal">
+        <action
+            android:id="@+id/action_home_to_dashboard"
+            app:destination="@+id/dashboardFragment" />
+    </fragment>
+
+    <!-- HALAMAN 2: DASHBOARD -->
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="lat.palm.hifzmate.ui.dashboard.DashboardFragment"
+        android:label="Dashboard">
+        <action android:id="@+id/action_dashboard_to_target" app:destination="@+id/targetFragment" />
+        <action android:id="@+id/action_dashboard_to_schedule" app:destination="@+id/scheduleFragment" />
+        <action android:id="@+id/action_dashboard_to_plan" app:destination="@+id/planFragment" />
+        <action android:id="@+id/action_dashboard_to_history" app:destination="@+id/historyFragment" />
+        <action android:id="@+id/action_dashboard_to_stats" app:destination="@+id/statsFragment" />
+    </fragment>
+
+    <!-- HALAMAN 3: TARGET -->
+    <fragment
+        android:id="@+id/targetFragment"
+        android:name="lat.palm.hifzmate.ui.target.TargetFragment"
+        android:label="Buat Target">
+        <action android:id="@+id/action_target_to_plan" app:destination="@+id/planFragment" />
+    </fragment>
+
+    <!-- HALAMAN 4: JADWAL -->
+    <fragment
+        android:id="@+id/scheduleFragment"
+        android:name="lat.palm.hifzmate.ui.schedule.ScheduleFragment"
+        android:label="Jadwal Pengingat" />
+
+    <!-- HALAMAN 5: RENCANA HAFALAN -->
+    <fragment
+        android:id="@+id/planFragment"
+        android:name="lat.palm.hifzmate.ui.plan.PlanFragment"
+        android:label="Rencana Hafalan">
+        <action android:id="@+id/action_plan_to_session" app:destination="@+id/sessionFragment" />
+    </fragment>
+
+    <!-- HALAMAN 6: SESI -->
+    <fragment
+        android:id="@+id/sessionFragment"
+        android:name="lat.palm.hifzmate.ui.session.SessionFragment"
+        android:label="Sesi Hafalan">
+        <action android:id="@+id/action_session_to_report" app:destination="@+id/reportFragment" />
+    </fragment>
+
+    <!-- HALAMAN 7: PELAPORAN -->
+    <fragment
+        android:id="@+id/reportFragment"
+        android:name="lat.palm.hifzmate.ui.report.ReportFragment"
+        android:label="Pelaporan Hasil" />
+
+    <!-- HALAMAN 8: RIWAYAT -->
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="lat.palm.hifzmate.ui.history.HistoryFragment"
+        android:label="Riwayat Progres" />
+
+    <!-- HALAMAN 9: STATISTIK -->
+    <fragment
+        android:id="@+id/statsFragment"
+        android:name="lat.palm.hifzmate.ui.stats.StatsFragment"
+        android:label="Statistik &amp; Murajaah" />
+
+</navigation>
