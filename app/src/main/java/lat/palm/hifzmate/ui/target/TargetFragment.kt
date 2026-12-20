@@ -24,18 +24,27 @@ class TargetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnSimpanTarget.setOnClickListener {
-            val namaTarget = binding.etNamaTarget.text.toString()
-            val jumlahJuz = binding.etJumlahJuz.text.toString()
+        binding.rgTargetType.setOnCheckedChangeListener { _, checkedId ->
+            binding.layoutSurahInputs.visibility =
+                if (checkedId == R.id.rbSurah) View.VISIBLE else View.GONE
+            updateEstimate()
+        }
 
-            if (namaTarget.isEmpty() || jumlahJuz.isEmpty()) {
-                Toast.makeText(requireContext(), "Harap isi semua kolom", Toast.LENGTH_SHORT).show()
+        binding.btnSimpanTarget.setOnClickListener {
+            val durasi = binding.etDurationMonths.text?.toString()?.toIntOrNull() ?: 6
+            if (durasi <= 0) {
+                Toast.makeText(requireContext(), "Tenggat harus lebih dari 0", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(requireContext(), "Target '$namaTarget' berhasil dibuat!", Toast.LENGTH_SHORT).show()
-                // Pindah ke halaman Rencana setelah simpan
-                findNavController().navigate(R.id.action_target_to_plan)
+                Toast.makeText(requireContext(), "Target tersimpan ($durasi bulan)", Toast.LENGTH_SHORT).show()
+                findNavController().navigate(R.id.action_target_to_schedule)
             }
         }
+        updateEstimate()
+    }
+
+    private fun updateEstimate() {
+        val cap = binding.etCapacity.text?.toString()?.toIntOrNull() ?: 15
+        binding.tvTargetEstimate.text = "Estimasi kapasitas: $cap bobot ayat per sesi • Ayat tidak dipotong"
     }
 
     override fun onDestroyView() {

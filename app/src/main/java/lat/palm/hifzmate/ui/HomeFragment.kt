@@ -1,4 +1,4 @@
-package lat.palm.hifzmate.ui
+package lat.palm.hifzmate.ui.home
 
 import android.os.Bundle
 import android.view.LayoutInflater

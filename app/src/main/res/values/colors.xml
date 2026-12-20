@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="green_primary">#0B5D3B</color>
+    <color name="green_primary_dark">#073E27</color>
+    <color name="green_accent">#168A57</color>
+    <color name="green_primary_container">#D2F4E0</color>
+    <color name="green_on_primary_container">#002110</color>
+    <color name="green_secondary">#4E6355</color>
+    <color name="green_secondary_container">#D0E8D7</color>
+
+    <color name="bg_screen">#F4FAF6</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_variant">#E8F3EC</color>
+    <color name="divider_green">#D5E5DB</color>
+
+    <color name="text_primary">#191C1A</color>
+    <color name="text_secondary">#404943</color>
+    <color name="text_hint">#707972</color>
+    <color name="white">#FFFFFF</color>
+
+    <color name="status_success">#1B873F</color>
+    <color name="status_success_bg">#DCFCE7</color>
+    <color name="status_partial">#B45309</color>
+    <color name="status_partial_bg">#FEF3C7</color>
+    <color name="status_missed">#B91C1C</color>
+    <color name="status_missed_bg">#FEE2E2</color>
+    <color name="warning_bg">#FFF7E6</color>
+    <color name="warning_border">#F59E0B</color>
+    <color name="warning_text">#92400E</color>
 </resources>

@@ -22,7 +22,7 @@ class SessionFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnNext.setOnClickListener {
+        binding.btnLapor.setOnClickListener {
             findNavController().navigate(R.id.action_session_to_report)
         }
     }

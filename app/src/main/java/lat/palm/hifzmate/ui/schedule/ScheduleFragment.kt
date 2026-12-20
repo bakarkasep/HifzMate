@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.FragmentScheduleBinding
 
 class ScheduleFragment : Fragment() {
@@ -23,14 +24,21 @@ class ScheduleFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnRestoreDefault.setOnClickListener {
+            binding.switchSubuh.isChecked = true
+            binding.switchIsya.isChecked = true
+            Toast.makeText(requireContext(), "Jadwal bawaan dipulihkan", Toast.LENGTH_SHORT).show()
+        }
+
         binding.btnSimpanJadwal.setOnClickListener {
-            val jam = binding.etJamPengingat.text.toString()
-            if (jam.isEmpty()) {
-                Toast.makeText(requireContext(), "Harap isi jam pengingat", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(requireContext(), "Jadwal $jam disimpan (Dummy)", Toast.LENGTH_SHORT).show()
-                findNavController().popBackStack()
+            if (!binding.switchSubuh.isChecked && !binding.switchIsya.isChecked && !binding.switchCustom.isChecked) {
+                Toast.makeText(
+                    requireContext(),
+                    "Semua pengingat mati. Tidak akan diaktifkan otomatis.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
+            findNavController().navigate(R.id.action_schedule_to_plan)
         }
     }
 
