@@ -43,7 +43,7 @@ class RecalculatePlanUseCaseTest {
         startDate = startDate,
         deadlineDate = startDate.plusDays(4),
         totalAyah = 20,
-        totalWeight = 60,
+        totalWeight = 60.0,
         capacityPerSession = null,
         status = GoalStatus.ACTIVE,
         calcVersion = 1,
@@ -466,10 +466,11 @@ class RecalculatePlanUseCaseTest {
         )
 
         assertEquals(
-            45,
+            45.0,
             activeSessions().sumOf {
                 it.plannedWeight
-            }
+            },
+            1e-9
         )
 
         assertTrue(activeSessions().all {
@@ -648,7 +649,7 @@ class RecalculatePlanUseCaseTest {
     @Test
     fun capacityWarningUpdatesGoal() = runBlocking {
 
-        goal = goal.copy(capacityPerSession = 1)
+        goal = goal.copy(capacityPerSession = 1.0)
 
         val result = useCase(1L)
                 as RecalculatePlanResult.Success

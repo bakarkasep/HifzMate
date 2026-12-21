@@ -30,7 +30,7 @@ class SessionPlannerTest {
 
     private fun verses(
         count: Int,
-        weight: Int = 10
+        weight: Double = 10.0
     ): List<Verse> {
 
         return (1..count).map {
@@ -197,7 +197,8 @@ class SessionPlannerTest {
             material.sumOf { it.weight },
             result.assignments.sumOf {
                 it.second.weight
-            }
+            },
+            1e-9
         )
     }
 
@@ -205,11 +206,11 @@ class SessionPlannerTest {
     fun capacityWarningDoesNotRejectPlan() {
 
         val result = planSessions(
-            remaining = verses(12, 20),
+            remaining = verses(12, 20.0),
             slots = slots,
             activeScheduleCount = 3,
             t = at(3),
-            capacity = 10
+            capacity = 10.0
         )
 
         assertTrue(result is Plan.Scheduled)
@@ -234,7 +235,7 @@ class SessionPlannerTest {
             slots = slots,
             activeScheduleCount = 3,
             t = at(3),
-            capacity = 100
+            capacity = 100.0
         ) as Plan.Scheduled
 
         assertFalse(result.hasWarning)
@@ -294,10 +295,11 @@ class SessionPlannerTest {
         )
 
         assertEquals(
-            900,
+            900.0,
             result.assignments.sumOf {
                 it.second.weight
-            }
+            },
+            1e-9
         )
     }
 }

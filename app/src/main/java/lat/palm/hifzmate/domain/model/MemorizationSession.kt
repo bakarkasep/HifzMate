@@ -12,7 +12,7 @@ data class MemorizationSession(
     val startAyahId: Int,
     val endAyahId: Int,
     val plannedAyahCount: Int,
-    val plannedWeight: Int,
+    val plannedWeight: Double,
     val scheduledAt: Instant,
     val windowEndAt: Instant,
     val status: SessionStatus,

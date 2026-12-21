@@ -11,7 +11,7 @@ fun planSessions(
     slots: List<SessionSlot>,
     activeScheduleCount: Int,
     t: Instant,
-    capacity: Int?
+    capacity: Double?
 ): Plan {
 
     if (remaining.isEmpty()) {

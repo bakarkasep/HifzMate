@@ -479,6 +479,8 @@ class CreateGoalUseCaseTest {
             storedGoals.first().totalAyah
         )
 
+        assertEquals(60.0, storedGoals.first().totalWeight, 1e-9)
+
         assertEquals(
             18,
             storedSessions.sumOf {
@@ -487,10 +489,11 @@ class CreateGoalUseCaseTest {
         )
 
         assertEquals(
-            54,
+            54.0,
             storedSessions.sumOf {
                 it.plannedWeight
-            }
+            },
+            1e-9
         )
 
         assertEquals(
@@ -540,7 +543,7 @@ class CreateGoalUseCaseTest {
     fun warningRequiresConfirmation() = runBlocking {
 
         val input = request().copy(
-            capacityPerSession = 1
+            capacityPerSession = 1.0
         )
 
         val result = useCase(

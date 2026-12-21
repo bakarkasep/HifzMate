@@ -8,14 +8,14 @@ import org.junit.Test
 class VerseSplitterTest {
 
     private val verses = listOf(
-        Verse(1, 5),
-        Verse(2, 3),
-        Verse(3, 8),
-        Verse(4, 2),
-        Verse(5, 6),
-        Verse(6, 4),
-        Verse(7, 7),
-        Verse(8, 5)
+        Verse(1, 5.0),
+        Verse(2, 3.0),
+        Verse(3, 8.0),
+        Verse(4, 2.0),
+        Verse(5, 6.0),
+        Verse(6, 4.0),
+        Verse(7, 7.0),
+        Verse(8, 5.0)
     )
 
     @Test
@@ -24,8 +24,8 @@ class VerseSplitterTest {
         val result = splitVerses(verses, 2)
 
         val expected = listOf(
-            Segment(1, 4, 18),
-            Segment(5, 8, 22)
+            Segment(1, 4, 18.0),
+            Segment(5, 8, 22.0)
         )
 
         assertEquals(expected, result)
@@ -37,9 +37,9 @@ class VerseSplitterTest {
         val result = splitVerses(verses, 3)
 
         val expected = listOf(
-            Segment(1, 3, 16),
-            Segment(4, 6, 12),
-            Segment(7, 8, 12)
+            Segment(1, 3, 16.0),
+            Segment(4, 6, 12.0),
+            Segment(7, 8, 12.0)
         )
 
         assertEquals(expected, result)
@@ -51,7 +51,7 @@ class VerseSplitterTest {
         val result = splitVerses(verses, 1)
 
         assertEquals(
-            listOf(Segment(1, 8, 40)),
+            listOf(Segment(1, 8, 40.0)),
             result
         )
     }
@@ -75,7 +75,8 @@ class VerseSplitterTest {
 
         assertEquals(
             verses.sumOf { it.weight },
-            result.sumOf { it.weight }
+            result.sumOf { it.weight },
+            1e-9
         )
     }
 

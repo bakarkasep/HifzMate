@@ -153,7 +153,7 @@ class ChangeGoalUseCase(
                             calculation.ayahs.size,
                         totalWeight =
                             calculation.ayahs.sumOf {
-                                it.wordCount
+                                it.wordCount.toDouble()
                             },
                         capacityPerSession =
                             fresh.request.capacityPerSession,

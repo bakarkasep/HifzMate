@@ -33,7 +33,8 @@ class CalculatePlanUseCase(
         // 2. Validasi kapasitas
         if (
             request.capacityPerSession != null &&
-            request.capacityPerSession <= 0
+            (!request.capacityPerSession.isFinite() ||
+                        request.capacityPerSession <= 0.0)
         ) {
             return GoalPlanResult.InvalidCapacity
         }

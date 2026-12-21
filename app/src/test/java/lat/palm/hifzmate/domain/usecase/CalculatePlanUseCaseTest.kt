@@ -141,7 +141,7 @@ class CalculatePlanUseCaseTest {
         assertEquals(9, ready.availableSlotCount)
         assertEquals(9, ready.sessionCount)
         assertEquals(20, ready.remainingAyahCount)
-        assertEquals(60, ready.remainingWeight)
+        assertEquals(60.0, ready.remainingWeight, 1e-9)
         assertEquals(2, ready.schedules.size)
         assertFalse(ready.hasWarning)
     }
@@ -269,7 +269,7 @@ class CalculatePlanUseCaseTest {
         )
 
         assertEquals(18, result.remainingAyahCount)
-        assertEquals(54, result.remainingWeight)
+        assertEquals(54.0, result.remainingWeight, 1e-9)
 
         assertFalse(result.remaining.any {
             it.id in masteredIds
@@ -332,7 +332,7 @@ class CalculatePlanUseCaseTest {
     fun allowPlanWithCapacityWarning() = runBlocking {
 
         val result = useCase(
-            request().copy(capacityPerSession = 1)
+            request().copy(capacityPerSession = 1.0)
         ) as GoalPlanResult.Ready
 
         assertTrue(result.hasWarning)
@@ -347,13 +347,33 @@ class CalculatePlanUseCaseTest {
     fun rejectInvalidCapacity() = runBlocking {
 
         val result = useCase(
-            request().copy(capacityPerSession = 0)
+            request().copy(capacityPerSession = 0.0)
         )
 
         assertEquals(
             GoalPlanResult.InvalidCapacity,
             result
         )
+    }
+
+    @Test
+    fun rejectNonFiniteAndNegativeCapacity() = runBlocking {
+        for (capacity in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, -0.5)) {
+            assertEquals(
+                GoalPlanResult.InvalidCapacity,
+                useCase(request().copy(capacityPerSession = capacity))
+            )
+        }
+    }
+
+    @Test
+    fun acceptPositiveFractionalCapacityAsWarning() = runBlocking {
+        val result = useCase(request().copy(capacityPerSession = 1.5)) as GoalPlanResult.Ready
+        assertTrue(result.hasWarning)
+        val warning = result.plan.warnings.single {
+            it.type == PlanWarningType.AVERAGE_OVER_CAPACITY
+        }
+        assertEquals(1.5, requireNotNull(warning.capacity), 1e-9)
     }
 
     @Test

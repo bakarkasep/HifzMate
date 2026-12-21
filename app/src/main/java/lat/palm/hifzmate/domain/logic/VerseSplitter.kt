@@ -20,13 +20,13 @@ fun splitVerses(
     }
 
     // Menghitung bobot kumulatif
-    val prefix = IntArray(n + 1)
+    val prefix = DoubleArray(n + 1)
 
     for (i in 0 until n) {
         prefix[i + 1] = prefix[i] + verses[i].weight
     }
 
-    val total = prefix[n].toDouble()
+    val total = prefix[n]
 
     val result = ArrayList<Segment>(sessions)
 

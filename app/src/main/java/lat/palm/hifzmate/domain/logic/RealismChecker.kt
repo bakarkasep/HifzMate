@@ -12,7 +12,7 @@ object RealismChecker {
         remaining: List<Verse>,
         availableSlotCount: Int,
         segments: List<Segment>,
-        capacity: Int?
+        capacity: Double?
     ): List<PlanWarning> {
 
         val warnings = ArrayList<PlanWarning>()
@@ -34,14 +34,14 @@ object RealismChecker {
 
             val t = remaining.sumOf {
                 it.weight
-            }.toDouble() / sp
+            } / sp
 
             // Beban rata-rata melebihi kapasitas
             if (t > capacity) {
 
                 warnings += PlanWarning(
                     type = PlanWarningType.AVERAGE_OVER_CAPACITY,
-                    observedWeight = ceil(t).toInt(),
+                    observedWeight = ceil(t),
                     capacity = capacity
                 )
             }

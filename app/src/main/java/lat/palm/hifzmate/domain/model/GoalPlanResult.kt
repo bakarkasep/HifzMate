@@ -18,7 +18,7 @@ sealed interface GoalPlanResult {
         val remainingAyahCount: Int
             get() = remaining.size
 
-        val remainingWeight: Int
+        val remainingWeight: Double
             get() = remaining.sumOf { it.weight }
 
         val sessionCount: Int

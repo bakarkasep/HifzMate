@@ -149,7 +149,7 @@ class MarkMissedSessionsUseCaseTest {
             startAyahId = 1,
             endAyahId = 5,
             plannedAyahCount = 5,
-            plannedWeight = 15,
+            plannedWeight = 15.0,
             scheduledAt = end.minusSeconds(1800),
             windowEndAt = end,
             status = status,

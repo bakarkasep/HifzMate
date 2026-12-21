@@ -51,7 +51,7 @@ class GetDashboardStateUseCaseTest {
         startDate = startDate,
         deadlineDate = startDate.plusDays(4),
         totalAyah = 20,
-        totalWeight = 60,
+        totalWeight = 60.0,
         capacityPerSession = null,
         status = GoalStatus.ACTIVE,
         calcVersion = 1,
@@ -98,7 +98,7 @@ class GetDashboardStateUseCaseTest {
             startAyahId = 1,
             endAyahId = 5,
             plannedAyahCount = 5,
-            plannedWeight = 15,
+            plannedWeight = 15.0,
             scheduledAt = scheduled,
             windowEndAt = scheduled.plusSeconds(1800),
             status = status,
@@ -561,7 +561,7 @@ class GetDashboardStateUseCaseTest {
     fun showCapacityWarning() = runBlocking {
 
         goal = goal!!.copy(
-            capacityPerSession = 1
+            capacityPerSession = 1.0
         )
 
         val result = useCase() as DashboardState.Ready

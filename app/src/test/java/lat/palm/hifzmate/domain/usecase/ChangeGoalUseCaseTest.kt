@@ -45,7 +45,7 @@ class ChangeGoalUseCaseTest {
             startDate = startDate.minusDays(1),
             deadlineDate = startDate.plusDays(4),
             totalAyah = 20,
-            totalWeight = 60,
+            totalWeight = 60.0,
             capacityPerSession = null,
             status = GoalStatus.ACTIVE,
             calcVersion = 1,
@@ -107,7 +107,7 @@ class ChangeGoalUseCaseTest {
             startAyahId = 1,
             endAyahId = 2,
             plannedAyahCount = 2,
-            plannedWeight = 6,
+            plannedWeight = 6.0,
             scheduledAt = scheduled,
             windowEndAt = scheduled.plusSeconds(1800),
             status = status,
@@ -512,6 +512,7 @@ class ChangeGoalUseCaseTest {
 
         assertEquals(GoalStatus.ARCHIVED, oldGoal.status)
         assertEquals(GoalStatus.ACTIVE, newGoal.status)
+        assertEquals(60.0, newGoal.totalWeight, 1e-9)
 
         assertEquals(
             1L,

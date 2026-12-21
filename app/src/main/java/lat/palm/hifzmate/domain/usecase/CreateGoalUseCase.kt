@@ -73,7 +73,7 @@ class CreateGoalUseCase(
                     deadlineDate = request.deadlineDate,
                     totalAyah = preview.ayahs.size,
                     totalWeight = preview.ayahs.sumOf {
-                        it.wordCount
+                        it.wordCount.toDouble()
                     },
                     capacityPerSession =
                         request.capacityPerSession,

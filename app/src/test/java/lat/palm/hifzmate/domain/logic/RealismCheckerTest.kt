@@ -10,9 +10,9 @@ import org.junit.Test
 class RealismCheckerTest {
 
     private val verses = listOf(
-        Verse(1, 10),
-        Verse(2, 20),
-        Verse(3, 30)
+        Verse(1, 10.0),
+        Verse(2, 20.0),
+        Verse(3, 30.0)
     )
 
     @Test
@@ -24,7 +24,7 @@ class RealismCheckerTest {
             remaining = verses,
             availableSlotCount = 3,
             segments = segments,
-            capacity = 30
+            capacity = 30.0
         )
 
         assertTrue(warnings.isEmpty())
@@ -59,15 +59,15 @@ class RealismCheckerTest {
             remaining = verses,
             availableSlotCount = 2,
             segments = segments,
-            capacity = 25
+            capacity = 25.0
         )
 
         val warning = warnings.first {
             it.type == PlanWarningType.AVERAGE_OVER_CAPACITY
         }
 
-        assertEquals(30, warning.observedWeight)
-        assertEquals(25, warning.capacity)
+        assertEquals(30.0, requireNotNull(warning.observedWeight), 1e-9)
+        assertEquals(25.0, requireNotNull(warning.capacity), 1e-9)
     }
 
     @Test
@@ -79,7 +79,7 @@ class RealismCheckerTest {
             remaining = verses,
             availableSlotCount = 3,
             segments = segments,
-            capacity = 25
+            capacity = 25.0
         )
 
         assertEquals(1, warnings.size)
@@ -92,8 +92,8 @@ class RealismCheckerTest {
         )
 
         assertEquals(listOf(3), warning.ayahIds)
-        assertEquals(30, warning.observedWeight)
-        assertEquals(25, warning.capacity)
+        assertEquals(30.0, requireNotNull(warning.observedWeight), 1e-9)
+        assertEquals(25.0, requireNotNull(warning.capacity), 1e-9)
     }
 
     @Test
@@ -115,9 +115,9 @@ class RealismCheckerTest {
     fun sortHeavyAyahsByWeight() {
 
         val material = listOf(
-            Verse(1, 40),
-            Verse(2, 10),
-            Verse(3, 60)
+            Verse(1, 40.0),
+            Verse(2, 10.0),
+            Verse(3, 60.0)
         )
 
         val segments = splitVerses(material, 3)
@@ -126,7 +126,7 @@ class RealismCheckerTest {
             remaining = material,
             availableSlotCount = 3,
             segments = segments,
-            capacity = 30
+            capacity = 30.0
         )
 
         val warning = warnings.first {
@@ -134,6 +134,6 @@ class RealismCheckerTest {
         }
 
         assertEquals(listOf(3, 1), warning.ayahIds)
-        assertEquals(60, warning.observedWeight)
+        assertEquals(60.0, requireNotNull(warning.observedWeight), 1e-9)
     }
 }

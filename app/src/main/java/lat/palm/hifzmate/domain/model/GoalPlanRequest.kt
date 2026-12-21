@@ -7,6 +7,6 @@ data class GoalPlanRequest(
     val range: RangeResult,
     val startDate: LocalDate,
     val deadlineDate: LocalDate,
-    val capacityPerSession: Int? = null,
+    val capacityPerSession: Double? = null,
     val schedules: List<ReminderSchedule>? = null
 )
