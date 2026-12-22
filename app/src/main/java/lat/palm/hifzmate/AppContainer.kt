@@ -7,6 +7,17 @@ import lat.palm.hifzmate.data.repository.QuranRepository
 import lat.palm.hifzmate.data.user.HifzMateUserDatabase
 import lat.palm.hifzmate.data.repository.QuranReaderImpl
 import lat.palm.hifzmate.data.user.RoomTransactionRunner
+import lat.palm.hifzmate.data.system.SystemTimeClock
+import lat.palm.hifzmate.data.user.repository.RoomGoalRepository
+import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
+import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
+import lat.palm.hifzmate.data.user.repository.RoomUserSettingsRepository
+import lat.palm.hifzmate.domain.repository.Clock
+import lat.palm.hifzmate.domain.repository.GoalRepository
+import lat.palm.hifzmate.domain.repository.ReminderScheduleRepository
+import lat.palm.hifzmate.domain.repository.SessionRepository
+import lat.palm.hifzmate.domain.repository.TransactionRunner
+import lat.palm.hifzmate.domain.repository.UserSettingsRepository
 
 class AppContainer(context: Context) {
 
@@ -62,7 +73,34 @@ class AppContainer(context: Context) {
         QuranReaderImpl(quranRepository)
     }
 
-    val transactionRunner by lazy {
+    val transactionRunner: TransactionRunner by lazy {
         RoomTransactionRunner(userDb)
     }
+
+    // Repository data pengguna (implementasi kontrak domain PP-2)
+    val clock: Clock by lazy {
+        SystemTimeClock()
+    }
+
+    val goalRepository: GoalRepository by lazy {
+        RoomGoalRepository(goalDao, userProfileDao)
+    }
+
+    val sessionRepository: SessionRepository by lazy {
+        RoomSessionRepository(sessionDao)
+    }
+
+    val reminderScheduleRepository: ReminderScheduleRepository by lazy {
+        RoomReminderScheduleRepository(reminderScheduleDao, goalDao, clock)
+    }
+
+    private val roomUserSettingsRepository by lazy {
+        RoomUserSettingsRepository(userProfileDao, clock)
+    }
+
+    val userSettingsRepository: UserSettingsRepository
+        get() = roomUserSettingsRepository
+
+    /** Id profil tunggal; dibuat bila belum ada. */
+    suspend fun currentUserId(): Long = roomUserSettingsRepository.currentUserId()
 }
