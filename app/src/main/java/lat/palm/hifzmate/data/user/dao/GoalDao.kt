@@ -34,4 +34,32 @@ interface GoalDao {
         ORDER BY id DESC LIMIT 1
     """)
     fun observeActiveGoal(userId: Long): Flow<MemorizationGoalEntity?>
+
+    @Query("""
+        UPDATE memorization_goal
+        SET status = 'ARCHIVED', updated_at = :now
+        WHERE id = :goalId
+    """)
+    suspend fun archive(goalId: Long, now: Long)
+
+    @Query("""
+        UPDATE memorization_goal
+        SET calc_version = :calcVersion, is_unrealistic = :isUnrealistic, updated_at = :now
+        WHERE id = :goalId
+    """)
+    suspend fun updateCalc(goalId: Long, calcVersion: Int, isUnrealistic: Int, now: Long)
+
+    @Query("""
+        UPDATE memorization_goal
+        SET status = 'COMPLETED', completed_at = :now, updated_at = :now
+        WHERE id = :goalId
+    """)
+    suspend fun markCompleted(goalId: Long, now: Long)
+
+    @Query("""
+        UPDATE memorization_goal
+        SET reminder_configured = 1, updated_at = :now
+        WHERE id = :goalId
+    """)
+    suspend fun markReminderConfigured(goalId: Long, now: Long)
 }

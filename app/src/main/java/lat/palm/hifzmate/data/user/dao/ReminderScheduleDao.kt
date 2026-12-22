@@ -53,4 +53,15 @@ interface ReminderScheduleDao {
         AND deleted_at IS NULL AND is_enabled = 1
     """)
     suspend fun countEnabled(goalId: Long): Int
+
+    // Semua baris target, termasuk yang sudah di-soft-delete.
+    @Query("SELECT COUNT(*) FROM reminder_schedule WHERE goal_id = :goalId")
+    suspend fun countAllIncludingDeleted(goalId: Long): Int
+
+    @Query("""
+        SELECT * FROM reminder_schedule
+        WHERE goal_id = :goalId AND source = 'DEFAULT'
+        ORDER BY id
+    """)
+    suspend fun getDefaultsIncludingDeleted(goalId: Long): List<ReminderScheduleEntity>
 }

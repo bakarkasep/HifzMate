@@ -40,7 +40,7 @@ interface SessionDao {
     @Query("""
         SELECT * FROM memorization_session
         WHERE window_end_at < :now
-        AND status IN ('PENDING', 'IN_PROGRESS')
+        AND status IN ('SCHEDULED', 'NOTIFIED')
         ORDER BY window_end_at
     """)
     suspend fun getOpenPastWindow(
@@ -58,4 +58,34 @@ interface SessionDao {
         now: Long,
         limit: Int
     ): List<MemorizationSessionEntity>
+
+    @Query("SELECT * FROM memorization_session WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): MemorizationSessionEntity?
+
+    // Semua sesi target, termasuk SUPERSEDED. Dipakai existingByKey; penyaringan status
+    // dilakukan oleh pemanggil (use case PP-2).
+    @Query("""
+        SELECT * FROM memorization_session
+        WHERE goal_id = :goalId
+        ORDER BY session_date, scheduled_at
+    """)
+    suspend fun getAllByGoal(goalId: Long): List<MemorizationSessionEntity>
+
+    @Query("""
+        UPDATE memorization_session
+        SET status = :status, updated_at = :now
+        WHERE id = :id
+    """)
+    suspend fun updateStatus(id: Long, status: String, now: Long)
+
+    // Hanya sesi yang belum dijawab dan belum lewat waktunya. Sesi COMPLETED, PARTIAL,
+    // FAILED, dan MISSED tidak disentuh.
+    @Query("""
+        UPDATE memorization_session
+        SET status = 'SUPERSEDED', updated_at = :now
+        WHERE goal_id = :goalId
+        AND scheduled_at >= :now
+        AND status IN ('SCHEDULED', 'NOTIFIED')
+    """)
+    suspend fun supersedeFuture(goalId: Long, now: Long)
 }
