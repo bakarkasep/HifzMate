@@ -20,9 +20,12 @@ interface MemorizedAyahDao {
 
     @Query("""
         SELECT * FROM memorized_ayah
-        WHERE ayah_id IN (:ayahIds)
+        WHERE user_id = :userId
+        AND ayah_id IN (:ayahIds)
+        ORDER BY ayah_id
     """)
     suspend fun getByAyahIds(
+        userId: Long,
         ayahIds: List<Int>
     ): List<MemorizedAyahEntity>
 

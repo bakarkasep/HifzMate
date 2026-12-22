@@ -65,7 +65,7 @@ data class ProgressHistoryEntity(
     val newAyahDelta: Int,
 
     @ColumnInfo(name = "ideal_weight")
-    val idealWeight: Float,
+    val idealWeight: Double,
 
     @ColumnInfo(name = "calc_version")
     val calcVersion: Int,
