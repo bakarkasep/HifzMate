@@ -9,12 +9,15 @@ import lat.palm.hifzmate.data.user.HifzMateUserDatabase
 import lat.palm.hifzmate.data.repository.QuranReaderImpl
 import lat.palm.hifzmate.data.user.RoomTransactionRunner
 import lat.palm.hifzmate.data.system.SystemTimeClock
+import lat.palm.hifzmate.data.user.progress.ProgressRecorder
 import lat.palm.hifzmate.data.user.repository.RoomGoalRepository
+import lat.palm.hifzmate.data.user.repository.RoomProgressRepository
 import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
 import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
 import lat.palm.hifzmate.data.user.repository.RoomUserSettingsRepository
 import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.repository.GoalRepository
+import lat.palm.hifzmate.domain.repository.ProgressRepository
 import lat.palm.hifzmate.domain.repository.ReminderScheduleRepository
 import lat.palm.hifzmate.domain.repository.SessionRepository
 import lat.palm.hifzmate.domain.repository.TransactionRunner
@@ -93,6 +96,15 @@ class AppContainer(context: Context) {
 
     val reminderScheduleRepository: ReminderScheduleRepository by lazy {
         RoomReminderScheduleRepository(reminderScheduleDao, goalDao, clock)
+    }
+
+    val progressRepository: ProgressRepository by lazy {
+        RoomProgressRepository(progressHistoryDao)
+    }
+
+    /** Pencatat riwayat progres; fungsinya dipasang sebagai lambda record* pada use case PP-2. */
+    val progressRecorder: ProgressRecorder by lazy {
+        ProgressRecorder(progressRepository, goalRepository, sessionDao, memorizedAyahDao, clock)
     }
 
     private val roomUserSettingsRepository by lazy {

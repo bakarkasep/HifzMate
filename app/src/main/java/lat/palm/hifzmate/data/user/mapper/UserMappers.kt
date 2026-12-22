@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import lat.palm.hifzmate.data.user.entity.MemorizationGoalEntity
 import lat.palm.hifzmate.data.user.entity.MemorizationSessionEntity
+import lat.palm.hifzmate.data.user.entity.ProgressHistoryEntity
 import lat.palm.hifzmate.data.user.entity.ReminderScheduleEntity
 import lat.palm.hifzmate.data.user.entity.UserProfileEntity
 import lat.palm.hifzmate.domain.model.EndRule
@@ -14,6 +15,8 @@ import lat.palm.hifzmate.domain.model.GoalStatus
 import lat.palm.hifzmate.domain.model.MemorizationGoal
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.PrayerKey
+import lat.palm.hifzmate.domain.model.ProgressEvent
+import lat.palm.hifzmate.domain.model.ProgressEventType
 import lat.palm.hifzmate.domain.model.ReminderSchedule
 import lat.palm.hifzmate.domain.model.ScheduleKind
 import lat.palm.hifzmate.domain.model.ScheduleSource
@@ -190,3 +193,41 @@ fun UserProfileEntity.toSettings(): UserSettings {
     }
     return UserSettings(location = location, prayerMethodKey = prayerMethod)
 }
+
+// ---------------- Progress history
+
+fun ProgressHistoryEntity.toDomain(): ProgressEvent = ProgressEvent(
+    id = id,
+    goalId = goalId,
+    sessionId = sessionId,
+    type = parseEnum<ProgressEventType>("progress_history.event_type", eventType),
+    eventAt = eventAt.toInstant(),
+    memorizedTotal = memorizedTotal,
+    remainingAyah = remainingAyah,
+    remainingSessions = remainingSessions,
+    newAyahDelta = newAyahDelta,
+    idealWeight = idealWeight,
+    calcVersion = calcVersion,
+    note = note,
+    recordId = recordId,
+    prevStatus = prevStatus,
+    newStatus = newStatus
+)
+
+fun ProgressEvent.toEntity(): ProgressHistoryEntity = ProgressHistoryEntity(
+    id = id,
+    goalId = goalId,
+    sessionId = sessionId,
+    eventType = type.name,
+    eventAt = eventAt.toMillis(),
+    memorizedTotal = memorizedTotal,
+    remainingAyah = remainingAyah,
+    remainingSessions = remainingSessions,
+    newAyahDelta = newAyahDelta,
+    idealWeight = idealWeight,
+    calcVersion = calcVersion,
+    note = note,
+    recordId = recordId,
+    prevStatus = prevStatus,
+    newStatus = newStatus
+)
