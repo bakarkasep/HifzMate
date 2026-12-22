@@ -88,4 +88,21 @@ interface SessionDao {
         AND status IN ('SCHEDULED', 'NOTIFIED')
     """)
     suspend fun supersedeFuture(goalId: Long, now: Long)
+
+    // Sesi yang masih bisa dilaporkan: belum dijawab dan jendelanya belum tutup.
+    @Query("""
+        SELECT COUNT(*) FROM memorization_session
+        WHERE goal_id = :goalId
+        AND status IN ('SCHEDULED', 'NOTIFIED')
+        AND window_end_at >= :now
+    """)
+    suspend fun countRemaining(goalId: Long, now: Long): Int
+
+    @Query("""
+        SELECT COALESCE(SUM(planned_weight), 0.0) FROM memorization_session
+        WHERE goal_id = :goalId
+        AND status IN ('SCHEDULED', 'NOTIFIED')
+        AND window_end_at >= :now
+    """)
+    suspend fun sumRemainingWeight(goalId: Long, now: Long): Double
 }

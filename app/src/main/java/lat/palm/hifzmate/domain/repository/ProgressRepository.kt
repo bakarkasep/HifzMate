@@ -1,14 +1,12 @@
 package lat.palm.hifzmate.domain.repository
 
-// TODO: Menunggu kontrak ProgressEvent dari PP-1.
+import lat.palm.hifzmate.domain.model.ProgressEvent
 
-/*
 interface ProgressRepository {
 
-    suspend fun append(event: ProgressEvent)
+    /** Menambah satu baris riwayat; mengembalikan id barunya. */
+    suspend fun append(event: ProgressEvent): Long
 
-    suspend fun getByGoal(
-        goalId: Long
-    ): List<ProgressEvent>
+    /** Riwayat satu target, terbaru lebih dulu. */
+    suspend fun getByGoal(goalId: Long): List<ProgressEvent>
 }
-*/
