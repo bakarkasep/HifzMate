@@ -30,6 +30,18 @@ class QuranRepository(
         return quranDao.getAyah(surahId, ayahNumber)
     }
 
+    suspend fun getAyahById(id: Int): QuranAyahEntity? {
+        return quranDao.getAyahById(id)
+    }
+
+    suspend fun getAyahsInRange(
+        startId: Int,
+        endId: Int
+    ): List<QuranAyahEntity> {
+        if (startId > endId) return emptyList()
+        return quranDao.getAyahsInRange(startId, endId)
+    }
+
     suspend fun getAyahsByJuz(
         juz: Int
     ): List<QuranAyahEntity> {
@@ -40,5 +52,21 @@ class QuranRepository(
         page: Int
     ): List<QuranAyahEntity> {
         return quranDao.getAyahsByPage(page)
+    }
+
+    suspend fun getFirstAyahIdOfJuz(juz: Int): Int? {
+        return quranDao.getFirstAyahIdOfJuz(juz)
+    }
+
+    suspend fun getLastAyahIdOfJuz(juz: Int): Int? {
+        return quranDao.getLastAyahIdOfJuz(juz)
+    }
+
+    suspend fun getFirstAyahIdFromPage(page: Int): Int? {
+        return quranDao.getFirstAyahIdFromPage(page)
+    }
+
+    suspend fun getLastAyahIdUpToPage(page: Int): Int? {
+        return quranDao.getLastAyahIdUpToPage(page)
     }
 }

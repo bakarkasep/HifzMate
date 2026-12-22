@@ -34,6 +34,23 @@ interface QuranDao {
 
     @Query("""
         SELECT * FROM quran_ayah
+        WHERE id = :id
+        LIMIT 1
+    """)
+    suspend fun getAyahById(id: Int): QuranAyahEntity?
+
+    @Query("""
+        SELECT * FROM quran_ayah
+        WHERE id BETWEEN :startId AND :endId
+        ORDER BY id ASC
+    """)
+    suspend fun getAyahsInRange(
+        startId: Int,
+        endId: Int
+    ): List<QuranAyahEntity>
+
+    @Query("""
+        SELECT * FROM quran_ayah
         WHERE juz = :juz
         ORDER BY id ASC
     """)
@@ -45,4 +62,36 @@ interface QuranDao {
         ORDER BY id ASC
     """)
     suspend fun getAyahsByPage(page: Int): List<QuranAyahEntity>
+
+    @Query("""
+        SELECT id FROM quran_ayah
+        WHERE juz = :juz
+        ORDER BY id ASC
+        LIMIT 1
+    """)
+    suspend fun getFirstAyahIdOfJuz(juz: Int): Int?
+
+    @Query("""
+        SELECT id FROM quran_ayah
+        WHERE juz = :juz
+        ORDER BY id DESC
+        LIMIT 1
+    """)
+    suspend fun getLastAyahIdOfJuz(juz: Int): Int?
+
+    @Query("""
+        SELECT id FROM quran_ayah
+        WHERE page = :page
+        ORDER BY id ASC
+        LIMIT 1
+    """)
+    suspend fun getFirstAyahIdFromPage(page: Int): Int?
+
+    @Query("""
+        SELECT id FROM quran_ayah
+        WHERE page <= :page
+        ORDER BY id DESC
+        LIMIT 1
+    """)
+    suspend fun getLastAyahIdUpToPage(page: Int): Int?
 }

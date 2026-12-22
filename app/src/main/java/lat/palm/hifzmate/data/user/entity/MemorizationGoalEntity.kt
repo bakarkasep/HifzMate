@@ -64,10 +64,10 @@ data class MemorizationGoalEntity(
     val totalAyah: Int,
 
     @ColumnInfo(name = "total_weight")
-    val totalWeight: Int,
+    val totalWeight: Double,
 
     @ColumnInfo(name = "capacity_per_session")
-    val capacityPerSession: Int? = null,
+    val capacityPerSession: Double? = null,
 
     val status: String,
 

@@ -17,9 +17,12 @@ interface UserProfileDao {
     @Update
     suspend fun update(profile: UserProfileEntity)
 
-    @Query("SELECT * FROM user_profile WHERE id = :userId LIMIT 1")
-    suspend fun getById(userId: Long): UserProfileEntity?
-
-    @Query("SELECT * FROM user_profile ORDER BY id LIMIT 1")
-    suspend fun getFirstProfile(): UserProfileEntity?
+    // Mengambil profil pengguna yang tersimpan.
+    // Untuk versi awal, aplikasi menggunakan satu profil.
+    @Query("""
+        SELECT * FROM user_profile
+        ORDER BY id ASC
+        LIMIT 1
+    """)
+    suspend fun getProfile(): UserProfileEntity?
 }

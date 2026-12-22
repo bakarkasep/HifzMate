@@ -5,6 +5,8 @@ import android.content.Context
 import lat.palm.hifzmate.data.database.HifzMateDatabase
 import lat.palm.hifzmate.data.repository.QuranRepository
 import lat.palm.hifzmate.data.user.HifzMateUserDatabase
+import lat.palm.hifzmate.data.repository.QuranReaderImpl
+import lat.palm.hifzmate.data.user.RoomTransactionRunner
 
 class AppContainer(context: Context) {
 
@@ -54,5 +56,13 @@ class AppContainer(context: Context) {
 
     val revisionDao by lazy {
         userDb.revisionDao()
+    }
+
+    val quranReader by lazy {
+        QuranReaderImpl(quranRepository)
+    }
+
+    val transactionRunner by lazy {
+        RoomTransactionRunner(userDb)
     }
 }

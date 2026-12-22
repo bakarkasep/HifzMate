@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "16f5539f818c10af69721a518497a51d",
+    "identityHash": "56e18363c1a33884855cc80ae2adb942",
     "entities": [
       {
         "tableName": "user_profile",
@@ -67,7 +67,7 @@
       },
       {
         "tableName": "memorization_goal",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` INTEGER NOT NULL, `previous_goal_id` INTEGER, `title` TEXT NOT NULL, `start_juz` INTEGER NOT NULL, `end_juz` INTEGER NOT NULL, `start_ayah_id` INTEGER NOT NULL, `end_ayah_id` INTEGER NOT NULL, `start_date` TEXT NOT NULL, `deadline_date` TEXT NOT NULL, `total_ayah` INTEGER NOT NULL, `total_weight` INTEGER NOT NULL, `capacity_per_session` INTEGER, `status` TEXT NOT NULL, `calc_version` INTEGER NOT NULL, `is_unrealistic` INTEGER NOT NULL, `reminder_configured` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `completed_at` INTEGER, FOREIGN KEY(`user_id`) REFERENCES `user_profile`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`previous_goal_id`) REFERENCES `memorization_goal`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` INTEGER NOT NULL, `previous_goal_id` INTEGER, `title` TEXT NOT NULL, `start_juz` INTEGER NOT NULL, `end_juz` INTEGER NOT NULL, `start_ayah_id` INTEGER NOT NULL, `end_ayah_id` INTEGER NOT NULL, `start_date` TEXT NOT NULL, `deadline_date` TEXT NOT NULL, `total_ayah` INTEGER NOT NULL, `total_weight` REAL NOT NULL, `capacity_per_session` REAL, `status` TEXT NOT NULL, `calc_version` INTEGER NOT NULL, `is_unrealistic` INTEGER NOT NULL, `reminder_configured` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `completed_at` INTEGER, FOREIGN KEY(`user_id`) REFERENCES `user_profile`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`previous_goal_id`) REFERENCES `memorization_goal`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -137,13 +137,13 @@
           {
             "fieldPath": "totalWeight",
             "columnName": "total_weight",
-            "affinity": "INTEGER",
+            "affinity": "REAL",
             "notNull": true
           },
           {
             "fieldPath": "capacityPerSession",
             "columnName": "capacity_per_session",
-            "affinity": "INTEGER"
+            "affinity": "REAL"
           },
           {
             "fieldPath": "status",
@@ -1045,7 +1045,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '16f5539f818c10af69721a518497a51d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '56e18363c1a33884855cc80ae2adb942')"
     ]
   }
 }
