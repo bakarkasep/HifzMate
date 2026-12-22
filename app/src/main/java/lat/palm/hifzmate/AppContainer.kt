@@ -2,6 +2,7 @@
 package lat.palm.hifzmate
 
 import android.content.Context
+import lat.palm.hifzmate.background.BackgroundGraph
 import lat.palm.hifzmate.data.database.HifzMateDatabase
 import lat.palm.hifzmate.data.repository.QuranRepository
 import lat.palm.hifzmate.data.user.HifzMateUserDatabase
@@ -103,4 +104,10 @@ class AppContainer(context: Context) {
 
     /** Id profil tunggal; dibuat bila belum ada. */
     suspend fun currentUserId(): Long = roomUserSettingsRepository.currentUserId()
+
+    // PP-3: titik sambung latar belakang (receiver alarm, boot receiver, worker).
+    // SEMENTARA null: diisi setelah repository PP-1 dan use case PP-2 ada. Selama null, receiver dan worker
+    // tidak melakukan apa-apa (hanya mencatat peringatan di Logcat), jadi aplikasi tidak crash.
+    // Isi akhirnya ada di docs integrasi (Laporan PP-3, bagian "Sambungan ke AppContainer").
+    var backgroundGraph: BackgroundGraph? = null
 }

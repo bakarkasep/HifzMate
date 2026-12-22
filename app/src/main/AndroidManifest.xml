@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- PP-3: izin pengingat. POST_NOTIFICATIONS diminta saat runtime di Android 13+; SCHEDULE_EXACT_ALARM
+         diperlukan agar alarm tepat waktu di Android 12+ (kebijakan toko aplikasi: BELUM DIPASTIKAN). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".HifzMateApp"
         android:allowBackup="true"
@@ -22,6 +28,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- PP-3: penerima alarm sesi (hanya dipanggil dari dalam aplikasi) -->
+        <receiver
+            android:name=".background.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- PP-3: reboot, ubah jam/zona waktu, pembaruan aplikasi, perubahan izin alarm tepat -->
+        <receiver
+            android:name=".background.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

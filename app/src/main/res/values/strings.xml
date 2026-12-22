@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">HifzMate</string>
+
+    <!-- PP-3 (Anggota 3): notifikasi pengingat. Semua kunci berawalan notif_ sesuai aturan Bab 3.3. -->
+    <string name="notif_channel_reminder_name">Pengingat Hafalan</string>
+    <string name="notif_channel_reminder_desc">Pengingat sesi hafalan Al-Qur\'an sesuai jadwal yang kamu atur</string>
+    <string name="notif_channel_goal_name">Target Selesai</string>
+    <string name="notif_channel_goal_desc">Pemberitahuan saat target hafalan selesai</string>
+    <!-- %1$d = nomor surah, %2$d = ayat awal, %3$d = ayat akhir, %4$d = jumlah ayat. Nama surah belum tersedia (O-11). -->
+    <string name="notif_range_format">Surah %1$d, ayat %2$d sampai %3$d (%4$d ayat)</string>
+    <string name="notif_range_single">Surah %1$d, ayat %2$d (1 ayat)</string>
+    <string name="notif_text_fallback">Waktunya sesi hafalanmu. Ketuk untuk melihat.</string>
+    <string name="notif_goal_done_title">Target hafalan selesai</string>
+    <string name="notif_goal_done_text">Alhamdulillah, target \"%1$s\" selesai.</string>
 </resources>

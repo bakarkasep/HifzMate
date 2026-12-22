@@ -65,4 +65,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
+
+    // TAMBAHAN PP-3: WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
 }
