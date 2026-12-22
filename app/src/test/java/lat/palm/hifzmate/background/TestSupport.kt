@@ -23,7 +23,7 @@ fun goal(id: Long = 1, status: GoalStatus = GoalStatus.ACTIVE) = MemorizationGoa
     id = id, userId = 1, previousGoalId = null, title = "Juz 30",
     startJuz = 30, endJuz = 30, startAyahId = 6000, endAyahId = 6236,
     startDate = LocalDate.of(2026, 12, 20), deadlineDate = LocalDate.of(2027, 6, 20),
-    totalAyah = 237, totalWeight = 1000, capacityPerSession = null,
+    totalAyah = 237, totalWeight = 1000.0, capacityPerSession = null,
     status = status, calcVersion = 1, isUnrealistic = false, reminderConfigured = false,
     createdAt = NOW, updatedAt = NOW, completedAt = null
 )
@@ -39,7 +39,7 @@ fun session(
 ) = MemorizationSession(
     id = id, goalId = goalId, sessionDate = Date.of(2026, 12, 20),
     scheduleId = 10, scheduleLabel = label,
-    startAyahId = startAyahId, endAyahId = endAyahId, plannedAyahCount = endAyahId - startAyahId + 1, plannedWeight = 20,
+    startAyahId = startAyahId, endAyahId = endAyahId, plannedAyahCount = endAyahId - startAyahId + 1, plannedWeight = 20.0,
     scheduledAt = at, windowEndAt = at.plusSeconds(3600),
     status = status, calcVersion = 1, createdAt = NOW, updatedAt = NOW
 )

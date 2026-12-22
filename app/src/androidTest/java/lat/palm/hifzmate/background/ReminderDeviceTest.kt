@@ -65,7 +65,7 @@ class ReminderDeviceTest {
 
     private fun fakeSession(id: Long, label: String = "Subuh") = MemorizationSession(
         id = id, goalId = 1, sessionDate = LocalDate.now(), scheduleId = 1, scheduleLabel = label,
-        startAyahId = 6081, endAyahId = 6085, plannedAyahCount = 5, plannedWeight = 20,
+        startAyahId = 6081, endAyahId = 6085, plannedAyahCount = 5, plannedWeight = 20.0,
         scheduledAt = Instant.now(), windowEndAt = Instant.now().plusSeconds(3600),
         status = SessionStatus.SCHEDULED, calcVersion = 1, createdAt = Instant.now(), updatedAt = Instant.now()
     )
