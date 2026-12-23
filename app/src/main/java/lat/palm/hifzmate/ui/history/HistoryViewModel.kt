@@ -47,6 +47,8 @@ class HistoryViewModel(
                         ProgressEventType.GOAL_CREATED -> "TARGET BARU"
                         ProgressEventType.GOAL_CHANGED -> "UBAH TARGET"
                         ProgressEventType.PLAN_RECALCULATED -> "HITUNG ULANG"
+                        ProgressEventType.SESSION_REPORTED -> "LAPORAN"
+                        ProgressEventType.REPORT_CORRECTED -> "KOREKSI LAPORAN"
                     }
                     val detail = ev.note ?: "${ev.memorizedTotal} ayat dikuasai • Sisa ${ev.remainingAyah} ayat"
                     HistoryReportItem(
