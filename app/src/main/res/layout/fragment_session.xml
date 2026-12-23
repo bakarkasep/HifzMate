@@ -18,9 +18,10 @@
             android:padding="20dp">
 
             <TextView
+                android:id="@+id/tvSessionHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PENGINGAT • SLOT SUBUH"
+                android:text="@string/session_materi_header"
                 android:textColor="@color/green_primary_container"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -30,16 +31,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Surah 93 (Ad-Duha), ayat 2 sampai 6"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSessionDeadline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Batas akhir: Hari ini 06:00"
                 android:textColor="@color/green_primary_container"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -56,23 +56,57 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Teks Bacaan (Database Al-Qur'an)"
-                    android:textColor="@color/green_primary"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/session_quran_text_header"
+                        android:textColor="@color/green_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFontSmaller"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="48dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/session_font_smaller_desc"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:text="@string/session_font_smaller"
+                        android:textColor="@color/green_primary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFontLarger"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="48dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/session_font_larger_desc"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:text="@string/session_font_larger"
+                        android:textColor="@color/green_primary" />
+                </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvQuranText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:fontFamily="serif"
                     android:gravity="end"
-                    android:lineSpacingExtra="8dp"
-                    android:text="وَالضُّحَىٰ ۝ وَاللَّيْلِ إِذَا سَجَىٰ"
+                    android:lineSpacingExtra="14dp"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp" />
+                    android:textDirection="rtl"
+                    android:textSize="24sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -81,7 +115,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="18dp"
-            android:text="Lapor Hasil Hafalan Sesi Ini"
-            android:backgroundTint="@color/green_primary" />
+            android:backgroundTint="@color/green_primary"
+            android:text="@string/session_btn_report" />
     </LinearLayout>
 </ScrollView>

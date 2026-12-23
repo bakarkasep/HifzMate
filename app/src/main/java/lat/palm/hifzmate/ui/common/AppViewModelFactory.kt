@@ -1,0 +1,69 @@
+package lat.palm.hifzmate.ui.common
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import lat.palm.hifzmate.AppContainer
+import lat.palm.hifzmate.ui.dashboard.DashboardViewModel
+import lat.palm.hifzmate.ui.history.HistoryViewModel
+import lat.palm.hifzmate.ui.plan.PlanViewModel
+import lat.palm.hifzmate.ui.schedule.ScheduleViewModel
+import lat.palm.hifzmate.ui.session.SessionViewModel
+import lat.palm.hifzmate.ui.target.TargetViewModel
+
+class AppViewModelFactory(private val container: AppContainer) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return when {
+            modelClass.isAssignableFrom(DashboardViewModel::class.java) -> {
+                DashboardViewModel(
+                    getDashboardStateUseCase = container.getDashboardStateUseCase,
+                    userSettingsRepository = container.userSettingsRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(TargetViewModel::class.java) -> {
+                TargetViewModel(
+                    createGoalUseCase = container.createGoalUseCase,
+                    changeGoalUseCase = container.changeGoalUseCase,
+                    userSettingsRepository = container.userSettingsRepository,
+                    quranReader = container.quranReader,
+                    goalRepository = container.goalRepository,
+                    clock = container.clock,
+                    currentUserId = { container.currentUserId() }
+                ) as T
+            }
+            modelClass.isAssignableFrom(ScheduleViewModel::class.java) -> {
+                ScheduleViewModel(
+                    manageReminderScheduleUseCase = container.manageReminderScheduleUseCase,
+                    reminderScheduleRepository = container.reminderScheduleRepository,
+                    userSettingsRepository = container.userSettingsRepository,
+                    goalRepository = container.goalRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(PlanViewModel::class.java) -> {
+                PlanViewModel(
+                    sessionRepository = container.sessionRepository,
+                    goalRepository = container.goalRepository,
+                    recalculatePlanUseCase = container.recalculatePlanUseCase,
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    clock = container.clock
+                ) as T
+            }
+            modelClass.isAssignableFrom(SessionViewModel::class.java) -> {
+                SessionViewModel(
+                    sessionRepository = container.sessionRepository,
+                    quranReader = container.quranReader,
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    clock = container.clock
+                ) as T
+            }
+            modelClass.isAssignableFrom(HistoryViewModel::class.java) -> {
+                HistoryViewModel(
+                    goalRepository = container.goalRepository,
+                    progressRepository = container.progressRepository,
+                    sessionRangeFormatter = container.sessionRangeFormatter
+                ) as T
+            }
+            else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}

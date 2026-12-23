@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.ItemPlanSessionBinding
-import lat.palm.hifzmate.ui.PlanSessionItem
+import lat.palm.hifzmate.ui.common.PlanSessionItem
 
 class PlanSessionAdapter : RecyclerView.Adapter<PlanSessionAdapter.VH>() {
     private val items = mutableListOf<PlanSessionItem>()
@@ -31,7 +31,15 @@ class PlanSessionAdapter : RecyclerView.Adapter<PlanSessionAdapter.VH>() {
         fun bind(item: PlanSessionItem) {
             binding.tvSlotName.text = "${item.slotName} • ${item.dateLabel}"
             binding.tvSurahRange.text = item.surahRange
-            binding.tvWeightDate.text = "Bobot: ${item.wordWeight} kata"
+            val formattedWeight = if (item.wordWeight % 1.0 == 0.0) {
+                item.wordWeight.toInt().toString()
+            } else {
+                String.format(java.util.Locale.US, "%.1f", item.wordWeight)
+            }
+            binding.tvWeightDate.text = binding.root.context.getString(
+                R.string.plan_weight_format,
+                formattedWeight
+            )
             binding.tvSessionStatus.text = item.status
             binding.tvSessionStatus.setBackgroundResource(
                 when (item.status) {
