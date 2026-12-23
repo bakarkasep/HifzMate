@@ -3,6 +3,7 @@ package lat.palm.hifzmate.data.user
 import java.time.Instant
 import java.time.LocalDate
 import lat.palm.hifzmate.data.user.entity.MemorizationGoalEntity
+import lat.palm.hifzmate.data.user.entity.MemorizationRecordEntity
 import lat.palm.hifzmate.data.user.entity.ReminderScheduleEntity
 import lat.palm.hifzmate.data.user.entity.UserProfileEntity
 import lat.palm.hifzmate.data.user.mapper.toDomain
@@ -11,6 +12,7 @@ import lat.palm.hifzmate.data.user.mapper.toSettings
 import lat.palm.hifzmate.domain.model.EndRule
 import lat.palm.hifzmate.domain.model.GoalStatus
 import lat.palm.hifzmate.domain.model.MemorizationGoal
+import lat.palm.hifzmate.domain.model.MemorizationRecord
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.PrayerKey
 import lat.palm.hifzmate.domain.model.ReminderSchedule
@@ -102,5 +104,38 @@ class UserMappersTest {
         assertEquals("Asia/Jakarta", loc!!.zoneId.id)
         assertEquals("Bandung", loc.cityName)
         assertFalse(loc.latitude == 0.0)
+    }
+
+    @Test
+    fun record_roundTrip_partialAndFailed() {
+        val partial = MemorizationRecord(
+            id = 4, sessionId = 9, reportStatus = SessionStatus.PARTIAL,
+            masteredStartAyahId = 10, masteredEndAyahId = 12, newAyahCount = 3,
+            note = "lancar sampai ayat 12", correctionCount = 1,
+            reportedAt = t0, updatedAt = t0.plusSeconds(60)
+        )
+        assertEquals(partial, partial.toEntity().toDomain())
+        assertEquals("PARTIAL", partial.toEntity().reportStatus)
+
+        val failed = partial.copy(
+            reportStatus = SessionStatus.FAILED, masteredStartAyahId = null,
+            masteredEndAyahId = null, newAyahCount = 0, note = null
+        )
+        assertEquals(failed, failed.toEntity().toDomain())
+    }
+
+    @Test
+    fun record_unknownReportStatus_throwsClearError() {
+        val bad = MemorizationRecordEntity(
+            sessionId = 1, reportStatus = "SUCCESS", newAyahCount = 0, correctionCount = 0,
+            reportedAt = 0L, updatedAt = 0L
+        )
+        try {
+            bad.toDomain()
+            fail("harus melempar")
+        } catch (e: IllegalStateException) {
+            assertTrue(e.message!!.contains("SUCCESS"))
+            assertTrue(e.message!!.contains("memorization_record.report_status"))
+        }
     }
 }

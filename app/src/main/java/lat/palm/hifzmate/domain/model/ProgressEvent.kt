@@ -8,16 +8,20 @@ enum class ProgressEventType {
     GOAL_CHANGED,
     PLAN_RECALCULATED,
     GOAL_COMPLETED,
-    SESSION_MISSED
-    // Event laporan hasil dan koreksi laporan ditambah setelah use case Lapor Hasil ada.
-    // Kolom pendukungnya (recordId, prevStatus, newStatus) sudah tersedia.
+    SESSION_MISSED,
+
+    /** Laporan hasil sesi pertama kali. Memakai recordId, prevStatus, newStatus, newAyahDelta. */
+    SESSION_REPORTED,
+
+    /** Koreksi atas laporan yang sudah ada; newAyahDelta bisa negatif. */
+    REPORT_CORRECTED
 }
 
 /**
  * Satu baris riwayat progres suatu target.
  *
  * [idealWeight] = bobot yang masih harus dihafal per sesi tersisa (0.0 bila tidak ada sesi tersisa).
- * [newAyahDelta] bernilai 0 untuk semua event saat ini; bermakna untuk laporan hasil nanti.
+ * [newAyahDelta] bernilai 0 kecuali event laporan: jumlah ayat yang bertambah dikuasai (koreksi: selisih bersih, bisa negatif).
  */
 data class ProgressEvent(
     val id: Long = 0,

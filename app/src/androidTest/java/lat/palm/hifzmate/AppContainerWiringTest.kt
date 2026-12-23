@@ -27,6 +27,8 @@ class AppContainerWiringTest {
         assertNotNull(c.markMissedSessionsUseCase)
         assertNotNull(c.manageReminderScheduleUseCase)
         assertNotNull(c.getDashboardStateUseCase)
+        assertNotNull(c.memorizationRecordRepository)
+        assertNotNull(c.memorizedAyahRepository)
 
         val graph = c.backgroundGraph
         assertNotNull(graph)

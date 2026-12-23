@@ -5,10 +5,12 @@ import lat.palm.hifzmate.data.user.dao.MemorizedAyahDao
 import lat.palm.hifzmate.data.user.dao.SessionDao
 import lat.palm.hifzmate.data.user.mapper.toMillis
 import lat.palm.hifzmate.domain.model.MemorizationGoal
+import lat.palm.hifzmate.domain.model.MemorizationRecord
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.Plan
 import lat.palm.hifzmate.domain.model.ProgressEvent
 import lat.palm.hifzmate.domain.model.ProgressEventType
+import lat.palm.hifzmate.domain.model.SessionStatus
 import lat.palm.hifzmate.domain.model.Verse
 import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.repository.GoalRepository
@@ -101,6 +103,31 @@ class ProgressRecorder(
         )
     }
 
+    /**
+     * Dipanggil SETELAH laporan dan ayat dikuasai ditulis (dalam transaksi yang sama), supaya
+     * jumlah dikuasai sudah mencerminkan laporan ini. [newAyahDelta] untuk koreksi adalah selisih
+     * bersih (boleh negatif).
+     */
+    suspend fun sessionReported(
+        goal: MemorizationGoal,
+        record: MemorizationRecord,
+        prevStatus: SessionStatus,
+        newAyahDelta: Int,
+        corrected: Boolean
+    ) {
+        val now = clock.now()
+        append(
+            goal,
+            if (corrected) ProgressEventType.REPORT_CORRECTED else ProgressEventType.SESSION_REPORTED,
+            now, stats(goal, now, null),
+            sessionId = record.sessionId,
+            newAyahDelta = newAyahDelta,
+            recordId = record.id,
+            prevStatus = prevStatus.name,
+            newStatus = record.reportStatus.name
+        )
+    }
+
     private suspend fun stats(
         goal: MemorizationGoal,
         now: Instant,
@@ -127,7 +154,11 @@ class ProgressRecorder(
         now: Instant,
         s: Stats,
         sessionId: Long? = null,
-        note: String? = null
+        note: String? = null,
+        newAyahDelta: Int = 0,
+        recordId: Long? = null,
+        prevStatus: String? = null,
+        newStatus: String? = null
     ) {
         progress.append(
             ProgressEvent(
@@ -138,10 +169,13 @@ class ProgressRecorder(
                 memorizedTotal = s.memorized,
                 remainingAyah = s.remainingAyah,
                 remainingSessions = s.remainingSessions,
-                newAyahDelta = 0,
+                newAyahDelta = newAyahDelta,
                 idealWeight = s.idealWeight,
                 calcVersion = goal.calcVersion,
-                note = note
+                note = note,
+                recordId = recordId,
+                prevStatus = prevStatus,
+                newStatus = newStatus
             )
         )
     }
