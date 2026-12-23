@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import lat.palm.hifzmate.data.user.entity.MemorizationGoalEntity
+import lat.palm.hifzmate.data.user.entity.MemorizationRecordEntity
 import lat.palm.hifzmate.data.user.entity.MemorizationSessionEntity
 import lat.palm.hifzmate.data.user.entity.ProgressHistoryEntity
 import lat.palm.hifzmate.data.user.entity.ReminderScheduleEntity
@@ -13,6 +14,7 @@ import lat.palm.hifzmate.domain.model.ExistingSession
 import lat.palm.hifzmate.domain.model.GeoLocation
 import lat.palm.hifzmate.domain.model.GoalStatus
 import lat.palm.hifzmate.domain.model.MemorizationGoal
+import lat.palm.hifzmate.domain.model.MemorizationRecord
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.PrayerKey
 import lat.palm.hifzmate.domain.model.ProgressEvent
@@ -230,4 +232,32 @@ fun ProgressEvent.toEntity(): ProgressHistoryEntity = ProgressHistoryEntity(
     recordId = recordId,
     prevStatus = prevStatus,
     newStatus = newStatus
+)
+
+// ---------------- Memorization record (laporan hasil sesi)
+
+fun MemorizationRecordEntity.toDomain(): MemorizationRecord = MemorizationRecord(
+    id = id,
+    sessionId = sessionId,
+    reportStatus = parseEnum<SessionStatus>("memorization_record.report_status", reportStatus),
+    masteredStartAyahId = masteredStartAyahId,
+    masteredEndAyahId = masteredEndAyahId,
+    newAyahCount = newAyahCount,
+    note = note,
+    correctionCount = correctionCount,
+    reportedAt = reportedAt.toInstant(),
+    updatedAt = updatedAt.toInstant()
+)
+
+fun MemorizationRecord.toEntity(): MemorizationRecordEntity = MemorizationRecordEntity(
+    id = id,
+    sessionId = sessionId,
+    reportStatus = reportStatus.name,
+    masteredStartAyahId = masteredStartAyahId,
+    masteredEndAyahId = masteredEndAyahId,
+    newAyahCount = newAyahCount,
+    note = note,
+    correctionCount = correctionCount,
+    reportedAt = reportedAt.toMillis(),
+    updatedAt = updatedAt.toMillis()
 )

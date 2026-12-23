@@ -17,6 +17,8 @@ import lat.palm.hifzmate.data.user.RoomTransactionRunner
 import lat.palm.hifzmate.data.system.SystemTimeClock
 import lat.palm.hifzmate.data.user.progress.ProgressRecorder
 import lat.palm.hifzmate.data.user.repository.RoomGoalRepository
+import lat.palm.hifzmate.data.user.repository.RoomMemorizationRecordRepository
+import lat.palm.hifzmate.data.user.repository.RoomMemorizedAyahRepository
 import lat.palm.hifzmate.data.user.repository.RoomProgressRepository
 import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
 import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
@@ -35,6 +37,8 @@ import lat.palm.hifzmate.domain.usecase.ManageReminderScheduleUseCase
 import lat.palm.hifzmate.domain.usecase.MarkMissedSessionsUseCase
 import lat.palm.hifzmate.domain.usecase.RecalculatePlanUseCase
 import lat.palm.hifzmate.domain.repository.GoalRepository
+import lat.palm.hifzmate.domain.repository.MemorizationRecordRepository
+import lat.palm.hifzmate.domain.repository.MemorizedAyahRepository
 import lat.palm.hifzmate.domain.repository.ProgressRepository
 import lat.palm.hifzmate.domain.repository.ReminderScheduleRepository
 import lat.palm.hifzmate.domain.repository.SessionRepository
@@ -116,6 +120,15 @@ class AppContainer(context: Context) {
 
     val reminderScheduleRepository: ReminderScheduleRepository by lazy {
         RoomReminderScheduleRepository(reminderScheduleDao, goalDao, clock)
+    }
+
+    /** Dipakai use case Lapor Hasil (PP-2) setelah dibuat; belum dipasang ke use case mana pun. */
+    val memorizationRecordRepository: MemorizationRecordRepository by lazy {
+        RoomMemorizationRecordRepository(recordDao)
+    }
+
+    val memorizedAyahRepository: MemorizedAyahRepository by lazy {
+        RoomMemorizedAyahRepository(memorizedAyahDao)
     }
 
     val progressRepository: ProgressRepository by lazy {
