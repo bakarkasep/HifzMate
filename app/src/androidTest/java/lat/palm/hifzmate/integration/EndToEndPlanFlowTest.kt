@@ -19,6 +19,8 @@ import lat.palm.hifzmate.data.user.RoomTransactionRunner
 import lat.palm.hifzmate.data.user.mapper.toDomain
 import lat.palm.hifzmate.data.user.progress.ProgressRecorder
 import lat.palm.hifzmate.data.user.repository.RoomGoalRepository
+import lat.palm.hifzmate.data.user.repository.RoomMemorizationRecordRepository
+import lat.palm.hifzmate.data.user.repository.RoomMemorizedAyahRepository
 import lat.palm.hifzmate.data.user.repository.RoomProgressRepository
 import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
 import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
@@ -30,10 +32,14 @@ import lat.palm.hifzmate.domain.model.DashboardReminderPermissions
 import lat.palm.hifzmate.domain.model.DashboardState
 import lat.palm.hifzmate.domain.model.GeoLocation
 import lat.palm.hifzmate.domain.model.GoalPlanRequest
+import lat.palm.hifzmate.domain.model.GoalStatus
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.ProgressEventType
 import lat.palm.hifzmate.domain.model.RangeResult
 import lat.palm.hifzmate.domain.model.RecalculatePlanResult
+import lat.palm.hifzmate.domain.model.ReportError
+import lat.palm.hifzmate.domain.model.ReportSessionResult
+import lat.palm.hifzmate.domain.model.SessionReport
 import lat.palm.hifzmate.domain.model.SessionStatus
 import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.usecase.CalculatePlanUseCase
@@ -41,8 +47,11 @@ import lat.palm.hifzmate.domain.usecase.CreateGoalUseCase
 import lat.palm.hifzmate.domain.usecase.GetDashboardStateUseCase
 import lat.palm.hifzmate.domain.usecase.MarkMissedSessionsUseCase
 import lat.palm.hifzmate.domain.usecase.RecalculatePlanUseCase
+import lat.palm.hifzmate.domain.usecase.ReportSessionResultUseCase
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,6 +102,7 @@ class EndToEndPlanFlowTest {
     private lateinit var markMissed: MarkMissedSessionsUseCase
     private lateinit var recalculate: RecalculatePlanUseCase
     private lateinit var dashboard: GetDashboardStateUseCase
+    private lateinit var reportSession: ReportSessionResultUseCase
 
     @Before
     fun setUp() {
@@ -136,6 +146,17 @@ class EndToEndPlanFlowTest {
             settingsRepository = settings, slotBuilder = slotBuilder, transactionRunner = tx,
             clock = clock, getMasteredIds = mastered,
             getReminderPermissions = { DashboardReminderPermissions(true, true, true) }
+        )
+        reportSession = ReportSessionResultUseCase(
+            goals = goals, sessions = sessions,
+            records = RoomMemorizationRecordRepository(userDb.recordDao()),
+            memorizedAyahs = RoomMemorizedAyahRepository(userDb.memorizedAyahDao()),
+            quranReader = quranReader, transactionRunner = tx, clock = clock, scheduler = scheduler,
+            recalculatePlan = { goalId -> recalculate(goalId) },
+            getMasteredIds = mastered,
+            recordSessionReported = { g, r, prev, delta, corrected ->
+                recorder.sessionReported(g, r, prev, delta, corrected)
+            }
         )
     }
 
@@ -227,6 +248,169 @@ class EndToEndPlanFlowTest {
         assertTrue(
             "alarm hanya untuk sesi SCHEDULED mendatang",
             alarms.scheduled.keys.all { id -> future.any { it.id == id } }
+        )
+    }
+
+    // ------------------------------------------------------------------------------------
+    // Lapor hasil sesi. Sama seperti tes di atas: yang diperiksa adalah invarian. Jika gagal,
+    // periksa dulu apakah asumsi tesnya benar sebelum menyimpulkan ada bug produksi.
+    // ------------------------------------------------------------------------------------
+
+    private suspend fun startGoal(firstId: Int, lastId: Int, deadline: String): Long {
+        settings.saveLocation(GeoLocation(-6.9175, 107.6191, ZoneId.of("Asia/Jakarta"), "Bandung"))
+        val request = GoalPlanRequest(
+            userId = settings.currentUserId(), range = RangeResult.Valid(firstId, lastId),
+            startDate = LocalDate.parse("2026-12-23"), deadlineDate = LocalDate.parse(deadline)
+        )
+        val created = createGoal("Target uji", request, acceptWarnings = true)
+        assertTrue("hasil: $created", created is CreateGoalResult.Created)
+        return (created as CreateGoalResult.Created).goalId
+    }
+
+    private suspend fun firstScheduled(goalId: Long): MemorizationSession =
+        allSessions(goalId).filter { it.status == SessionStatus.SCHEDULED }.minByOrNull { it.scheduledAt }!!
+
+    private suspend fun masteredIds(userId: Long, firstId: Int, lastId: Int): List<Int> =
+        userDb.memorizedAyahDao().getMasteredIdsInRange(userId, firstId, lastId)
+
+    private fun reported(r: ReportSessionResult): ReportSessionResult.Reported {
+        assertTrue("hasil: $r", r is ReportSessionResult.Reported)
+        return r as ReportSessionResult.Reported
+    }
+
+    @Test
+    fun reportPartial_thenCorrectToCompleted_thenToFailed_keepsEverythingConsistent() = runBlocking {
+        val firstId = quranReader.getFirstAyahIdOfJuz(30)!!
+        val lastId = quranReader.getLastAyahIdOfJuz(30)!!
+        val goalId = startGoal(firstId, lastId, "2027-01-22")
+        val userId = goals.getActive()!!.userId
+
+        val s1 = firstScheduled(goalId)
+        val count = s1.endAyahId - s1.startAyahId + 1
+        assertTrue("sesi pertama perlu minimal 2 ayat untuk uji sebagian", count >= 2)
+        clock.instant = s1.scheduledAt.plusSeconds(60)
+        assertTrue(s1.windowEndAt.isAfter(clock.now()))
+
+        // ---- 1. Laporan sebagian: paruh pertama sesi saja
+        val mid = s1.startAyahId + count / 2 - 1
+        val partialCount = mid - s1.startAyahId + 1
+        val r1 = reported(reportSession(s1.id, SessionReport.Partial(s1.startAyahId, mid), "sebagian"))
+        assertEquals(SessionStatus.PARTIAL, r1.sessionStatus)
+        assertEquals(partialCount, r1.newlyMasteredCount)
+        assertFalse(r1.goalCompleted)
+        assertFalse("tindak lanjut tidak boleh gagal", r1.replanFailed)
+
+        assertEquals(SessionStatus.PARTIAL, sessions.getById(s1.id)!!.status)
+        val rec1 = userDb.recordDao().getBySession(s1.id)!!
+        assertEquals("PARTIAL", rec1.reportStatus)
+        assertEquals(0, rec1.correctionCount)
+        assertEquals(partialCount, rec1.newAyahCount)
+        assertEquals("sebagian", rec1.note)
+        assertEquals((s1.startAyahId..mid).toList(), masteredIds(userId, firstId, lastId))
+        assertTrue("alarm sesi yang dilapor harus dibatalkan", !alarms.scheduled.containsKey(s1.id))
+
+        val e1 = progress.getByGoal(goalId).single { it.type == ProgressEventType.SESSION_REPORTED }
+        assertEquals(s1.id, e1.sessionId)
+        assertEquals(rec1.id, e1.recordId)
+        assertEquals("SCHEDULED", e1.prevStatus)
+        assertEquals("PARTIAL", e1.newStatus)
+        assertEquals(partialCount, e1.newAyahDelta)
+        assertEquals(partialCount, e1.memorizedTotal)
+
+        // Sisa ayat (termasuk sisa sesi pertama) dijadwalkan ulang tanpa celah.
+        assertContiguous(allSessions(goalId).filter { it.status == SessionStatus.SCHEDULED }, mid + 1, lastId)
+
+        // ---- 2. Koreksi menjadi selesai penuh
+        val r2 = reported(reportSession(s1.id, SessionReport.Completed))
+        assertEquals(SessionStatus.COMPLETED, r2.sessionStatus)
+        assertEquals(s1.endAyahId - mid, r2.newlyMasteredCount)
+        assertFalse(r2.replanFailed)
+        val rec2 = userDb.recordDao().getBySession(s1.id)!!
+        assertEquals(rec1.id, rec2.id)
+        assertEquals(1, rec2.correctionCount)
+        assertEquals((s1.startAyahId..s1.endAyahId).toList(), masteredIds(userId, firstId, lastId))
+        val e2 = progress.getByGoal(goalId).single { it.type == ProgressEventType.REPORT_CORRECTED && it.newStatus == "COMPLETED" }
+        assertEquals("PARTIAL", e2.prevStatus)
+        assertEquals(s1.endAyahId - mid, e2.newAyahDelta)
+        assertContiguous(allSessions(goalId).filter { it.status == SessionStatus.SCHEDULED }, s1.endAyahId + 1, lastId)
+
+        // ---- 3. Koreksi lagi menjadi gagal: semua ayat sesi dicabut
+        val r3 = reported(reportSession(s1.id, SessionReport.Failed))
+        assertEquals(SessionStatus.FAILED, r3.sessionStatus)
+        assertEquals(0, r3.newlyMasteredCount)
+        val rec3 = userDb.recordDao().getBySession(s1.id)!!
+        assertEquals(2, rec3.correctionCount)
+        assertNull(rec3.masteredStartAyahId)
+        assertNull(rec3.masteredEndAyahId)
+        assertEquals(emptyList<Int>(), masteredIds(userId, firstId, lastId))
+        val e3 = progress.getByGoal(goalId).single { it.type == ProgressEventType.REPORT_CORRECTED && it.newStatus == "FAILED" }
+        assertEquals(-count, e3.newAyahDelta)
+        assertEquals(0, e3.memorizedTotal)
+        // Tidak ada yang dikuasai lagi, jadi seluruh juz harus terjadwal ulang.
+        assertContiguous(allSessions(goalId).filter { it.status == SessionStatus.SCHEDULED }, firstId, lastId)
+    }
+
+    @Test
+    fun report_rejections_writeNothing() = runBlocking {
+        val firstId = quranReader.getFirstAyahIdOfJuz(30)!!
+        val lastId = quranReader.getLastAyahIdOfJuz(30)!!
+        val goalId = startGoal(firstId, lastId, "2027-01-22")
+        val userId = goals.getActive()!!.userId
+        val s1 = firstScheduled(goalId)
+
+        // Sebelum waktu sesi dimulai
+        assertEquals(
+            ReportSessionResult.Rejected(ReportError.SESSION_NOT_REPORTABLE),
+            reportSession(s1.id, SessionReport.Completed)
+        )
+        assertEquals(
+            ReportSessionResult.Rejected(ReportError.SESSION_NOT_FOUND),
+            reportSession(999_999L, SessionReport.Completed)
+        )
+
+        clock.instant = s1.scheduledAt.plusSeconds(60)
+        // Rentang sebagian di luar sesi, dan terbalik
+        assertEquals(
+            ReportSessionResult.Rejected(ReportError.INVALID_PARTIAL_RANGE),
+            reportSession(s1.id, SessionReport.Partial(s1.startAyahId - 1, s1.startAyahId))
+        )
+        assertEquals(
+            ReportSessionResult.Rejected(ReportError.INVALID_PARTIAL_RANGE),
+            reportSession(s1.id, SessionReport.Partial(s1.startAyahId + 1, s1.startAyahId))
+        )
+
+        assertNull(userDb.recordDao().getBySession(s1.id))
+        assertEquals(emptyList<Int>(), masteredIds(userId, firstId, lastId))
+        assertEquals(SessionStatus.SCHEDULED, sessions.getById(s1.id)!!.status)
+        assertEquals(listOf(ProgressEventType.GOAL_CREATED), progress.getByGoal(goalId).map { it.type })
+    }
+
+    @Test
+    fun reportingEverything_completesGoal() = runBlocking {
+        val lastId = quranReader.getLastAyahIdOfJuz(30)!!
+        val firstId = lastId - 4                              // target kecil: 5 ayat terakhir
+        val goalId = startGoal(firstId, lastId, "2027-01-22")
+        val userId = goals.getActive()!!.userId
+
+        var last: ReportSessionResult? = null
+        var guard = 0
+        while (goals.getActive() != null && guard++ < 10) {
+            val s = firstScheduled(goalId)
+            clock.instant = s.scheduledAt.plusSeconds(60)
+            last = reported(reportSession(s.id, SessionReport.Completed))
+            assertFalse("tindak lanjut tidak boleh gagal", (last as ReportSessionResult.Reported).replanFailed)
+        }
+        assertNull("target harus selesai dalam batas iterasi", goals.getActive())
+        assertTrue((last as ReportSessionResult.Reported).goalCompleted)
+        assertEquals(GoalStatus.COMPLETED, goals.getById(goalId)!!.status)
+        assertEquals((firstId..lastId).toList(), masteredIds(userId, firstId, lastId))
+
+        val types = progress.getByGoal(goalId).map { it.type }
+        assertTrue(types.contains(ProgressEventType.SESSION_REPORTED))
+        assertTrue(types.contains(ProgressEventType.GOAL_COMPLETED))
+        assertTrue(
+            "tidak boleh ada sesi terbuka setelah target selesai",
+            allSessions(goalId).none { it.status == SessionStatus.SCHEDULED || it.status == SessionStatus.NOTIFIED }
         )
     }
 }

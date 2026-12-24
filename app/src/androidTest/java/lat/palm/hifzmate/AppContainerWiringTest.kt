@@ -27,6 +27,7 @@ class AppContainerWiringTest {
         assertNotNull(c.markMissedSessionsUseCase)
         assertNotNull(c.manageReminderScheduleUseCase)
         assertNotNull(c.getDashboardStateUseCase)
+        assertNotNull(c.reportSessionResultUseCase)
         assertNotNull(c.memorizationRecordRepository)
         assertNotNull(c.memorizedAyahRepository)
 
