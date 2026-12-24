@@ -36,6 +36,7 @@ import lat.palm.hifzmate.domain.usecase.GetDashboardStateUseCase
 import lat.palm.hifzmate.domain.usecase.ManageReminderScheduleUseCase
 import lat.palm.hifzmate.domain.usecase.MarkMissedSessionsUseCase
 import lat.palm.hifzmate.domain.usecase.RecalculatePlanUseCase
+import lat.palm.hifzmate.domain.usecase.ReportSessionResultUseCase
 import lat.palm.hifzmate.domain.repository.GoalRepository
 import lat.palm.hifzmate.domain.repository.MemorizationRecordRepository
 import lat.palm.hifzmate.domain.repository.MemorizedAyahRepository
@@ -253,6 +254,25 @@ class AppContainer(context: Context) {
             mutex = planMutex,
             recordGoalChanged = { old, new, skipped ->
                 progressRecorder.goalChanged(old, new, skipped)
+            }
+        )
+    }
+
+    /** Lapor hasil sesi dan koreksi laporan. Satu transaksi; alarm dan hitung ulang sesudahnya. */
+    val reportSessionResultUseCase by lazy {
+        ReportSessionResultUseCase(
+            goals = goalRepository,
+            sessions = sessionRepository,
+            records = memorizationRecordRepository,
+            memorizedAyahs = memorizedAyahRepository,
+            quranReader = quranReader,
+            transactionRunner = transactionRunner,
+            clock = clock,
+            scheduler = reminderScheduler,
+            recalculatePlan = { goalId -> recalculatePlanUseCase(goalId) },
+            getMasteredIds = getMasteredIds,
+            recordSessionReported = { goal, record, prevStatus, delta, corrected ->
+                progressRecorder.sessionReported(goal, record, prevStatus, delta, corrected)
             }
         )
     }
