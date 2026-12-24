@@ -12,4 +12,211 @@
     <string name="notif_text_fallback">Waktunya sesi hafalanmu. Ketuk untuk melihat.</string>
     <string name="notif_goal_done_title">Target hafalan selesai</string>
     <string name="notif_goal_done_text">Alhamdulillah, target \"%1$s\" selesai.</string>
+
+    <!-- Home -->
+    <string name="home_brand">HIFZMATE</string>
+    <string name="home_subtitle">Teman Setia Hafalan Al-Qur\'an</string>
+    <string name="home_desc">Target besar dipecah menjadi sesi harian yang jelas, terukur, dan terpantau.</string>
+    <string name="home_features_title">Keunggulan HifzMate</string>
+    <string name="home_features_body">• Target Juz, Halaman, atau Surah &amp; Ayat\n• Ayat tidak pernah dipotong di tengah\n• Pengingat offline mengikuti Subuh &amp; Isya\n• Laporan fleksibel: berhasil, sebagian, belum\n• Murajaah tercatat terpisah dari hafalan baru</string>
+    <string name="home_btn_start">Mulai Sekarang</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_active_target">TARGET AKTIF</string>
+    <string name="dashboard_no_target">BELUM ADA TARGET HAFALAN</string>
+    <string name="dashboard_streak_format">🔥 %1$d Hari Istiqamah</string>
+    <string name="dashboard_realism_title">⚠ Peringatan Realistis</string>
+    <string name="dashboard_today_session">SESI HARI INI</string>
+    <string name="dashboard_btn_open_session">Buka Sesi &amp; Lapor</string>
+    <string name="dashboard_btn_target">Buat / Ubah Target</string>
+    <string name="dashboard_btn_schedule">Atur Jadwal Pengingat</string>
+    <string name="dashboard_btn_plan">Lihat Rencana Hafalan</string>
+    <string name="dashboard_btn_history">Riwayat Progres</string>
+    <string name="dashboard_btn_stats">Statistik &amp; Murajaah</string>
+
+    <!-- Target -->
+    <string name="target_title">Buat Target Hafalan</string>
+    <string name="target_type_juz">Juz</string>
+    <string name="target_type_page">Halaman</string>
+    <string name="target_type_surah">Surah &amp; Ayat</string>
+    <string name="target_hint_start_unit">Mulai Dari (Juz / Halaman)</string>
+    <string name="target_hint_end_unit">Sampai (Juz / Halaman)</string>
+    <string name="target_hint_surah_num">Nomor Surah (1–114)</string>
+    <string name="target_hint_ayah_start">Ayat Mulai</string>
+    <string name="target_hint_ayah_end">Ayat Selesai</string>
+    <string name="target_hint_duration">Tenggat Waktu (bulan)</string>
+    <string name="target_hint_capacity">Kapasitas per Sesi (kata per sesi)</string>
+    <string name="target_btn_save">Simpan &amp; Atur Jadwal</string>
+
+    <!-- Schedule -->
+    <string name="schedule_title">Jadwal Pengingat</string>
+    <string name="schedule_desc">Default: Subuh &amp; Isya mengikuti waktu salat offline.</string>
+    <string name="schedule_location_title">Lokasi &amp; Waktu Salat</string>
+    <string name="schedule_session1_title">Sesi 1 — Subuh</string>
+    <string name="schedule_session2_title">Sesi 2 — Isya</string>
+    <string name="schedule_session3_title">Sesi 3 — Waktu Kustom</string>
+    <string name="schedule_rule_note">Aturan: Jika semua pengingat dimatikan, aplikasi tidak mengaktifkannya kembali secara otomatis.</string>
+    <string name="schedule_btn_restore">Pulihkan Jadwal Bawaan (Subuh &amp; Isya)</string>
+    <string name="schedule_btn_save">Simpan Jadwal &amp; Hitung Rencana</string>
+
+    <!-- Plan -->
+    <string name="plan_title">Rencana Hafalan</string>
+    <string name="plan_btn_recalculate">Hitung Ulang</string>
+    <string name="plan_btn_change_schedule">Ubah Jadwal</string>
+    <string name="plan_btn_enter_session">Masuk ke Sesi Hari Ini</string>
+
+    <!-- Session -->
+    <string name="session_materi_header">PENGINGAT • SLOT HAFALAN</string>
+    <string name="session_quran_text_header">Teks Bacaan (Database Al-Qur\'an)</string>
+    <string name="session_btn_report">Lapor Hasil Hafalan Sesi Ini</string>
+
+    <!-- Report -->
+    <string name="report_title">Lapor Hasil Hafalan</string>
+    <string name="report_status_mastered">Berhasil — Semua ayat dikuasai (MASTERED)</string>
+    <string name="report_status_partial">Berhasil Sebagian — Sebagian ayat dikuasai</string>
+    <string name="report_status_missed">Belum Menghafal — Sesi terlewat</string>
+    <string name="report_partial_end_ayah_title">Ayat Terakhir yang Dikuasai</string>
+    <string name="report_hint_end_ayah">Nomor ayat</string>
+    <string name="report_btn_submit">Simpan Laporan &amp; Perbarui Progres</string>
+    <string name="report_btn_cancel">Batal</string>
+
+    <!-- History -->
+    <string name="history_title">Riwayat Progres</string>
+    <string name="history_subtitle">Laporan dapat dikoreksi atau dibatalkan (status REVOKED).</string>
+    <string name="history_btn_correct">Koreksi</string>
+    <string name="history_btn_cancel">Batalkan</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Statistik &amp; Murajaah</string>
+    <string name="stats_mastered_label">Ayat Dikuasai</string>
+    <string name="stats_remaining_label">Sisa Target</string>
+    <string name="stats_murajaah_section">Murajaah (Dipisah dari Hafalan Baru)</string>
+    <string name="stats_btn_add_murajaah">Catat Murajaah Baru</string>
+
+    <!-- Error & Warning Mapping (PP-4) -->
+    <string name="error_location_required">Lokasi pengguna belum diatur. Menyetel lokasi default (Jakarta).</string>
+    <string name="error_no_active_schedule">Tidak ada pengingat aktif. Atur jadwal pengingat terlebih dahulu.</string>
+    <string name="error_no_time_left">Tenggat waktu sudah berakhir atau terlalu singkat untuk menyelesaikan ayat.</string>
+    <string name="error_nothing_to_memorize">Semua ayat dalam rentang yang dipilih sudah dikuasai.</string>
+    <string name="error_invalid_range">Rentang ayat, juz, atau halaman tidak valid.</string>
+    <string name="error_invalid_deadline">Tanggal tenggat waktu tidak valid.</string>
+    <string name="error_ayah_not_found">Ayat tidak ditemukan di database Al-Qur\'an.</string>
+
+    <string name="error_max_active_reached">Jumlah jadwal pengingat aktif sudah mencapai batas maksimal.</string>
+    <string name="error_duplicate_schedule">Jadwal pengingat serupa sudah ada.</string>
+    <string name="error_invalid_duration">Durasi pengingat tidak valid.</string>
+    <string name="error_empty_label">Label jadwal pengingat tidak boleh kosong.</string>
+    <string name="error_invalid_time">Waktu pengingat tidak valid.</string>
+
+    <string name="warning_permissions_notif">Izin Notifikasi belum aktif. Pengingat sesi tidak dapat muncul di bilah notifikasi.</string>
+    <string name="warning_permissions_exact_alarm">Izin Alarm Tepat belum aktif. Pengingat sesi mungkin tidak muncul tepat waktu.</string>
+    <string name="btn_open_settings">Buka Pengaturan</string>
+
+    <string name="mock_feature_notice_report">Fitur Laporan Belum Aktif (Menunggu usecase domain PP-2 Nabilah)</string>
+    <string name="mock_feature_notice_stats">Statistik &amp; Murajaah saat ini berupa simulasi (Menunggu domain logic PP-2)</string>
+    <string name="mock_feature_notice_history_action">Koreksi dan pembatalan laporan belum tersedia.</string>
+
+    <!-- Location Dialog -->
+    <string name="location_dialog_title">Atur Lokasi Salat</string>
+    <string name="location_dialog_save">Simpan Lokasi</string>
+    <string name="location_dialog_cancel">Batal</string>
+    <string name="location_hint_city">Nama Kota (contoh: Jakarta)</string>
+    <string name="location_hint_lat">Latitude (-90 s.d. 90)</string>
+    <string name="location_hint_lon">Longitude (-180 s.d. 180)</string>
+    <string name="location_hint_zone">Zona Waktu (contoh: Asia/Jakarta)</string>
+    <string name="location_not_set">Lokasi belum diatur. Ketuk untuk mengisi lokasi.</string>
+    <string name="location_saved">Lokasi berhasil disimpan.</string>
+    <string name="location_err_city">Nama kota wajib diisi.</string>
+    <string name="location_err_lat">Latitude harus antara -90 dan 90.</string>
+    <string name="location_err_lon">Longitude harus antara -180 dan 180.</string>
+    <string name="location_err_zone">Zona waktu tidak valid (contoh: Asia/Jakarta).</string>
+
+    <!-- Dashboard Extra -->
+    <string name="dashboard_loading">Memuat data…</string>
+    <string name="dashboard_no_target_desc">Ketuk Buat / Ubah Target untuk mulai merencanakan hafalan.</string>
+    <string name="dashboard_data_error">Gagal memuat target</string>
+    <string name="dashboard_data_error_desc">Terjadi kesalahan saat memuat data target.</string>
+    <string name="dashboard_progress_format">%1$d dari %2$d ayat dikuasai • Sisa %3$d ayat</string>
+    <string name="dashboard_no_session_range">Belum ada materi sesi hari ini</string>
+    <string name="dashboard_no_slot_active">Belum ada slot aktif</string>
+    <string name="dashboard_slot_format">Slot %1$s • %2$d ayat</string>
+    <string name="dashboard_streak_gentle_zero">Mulai lagi pelan-pelan hari ini</string>
+    <string name="dashboard_streak_toggle_hide">Sembunyikan lencana</string>
+    <string name="dashboard_streak_toggle_show">Tampilkan lencana</string>
+    <string name="dashboard_warning_location">Lokasi salat belum diatur. Atur lokasi sebelum membuat target.</string>
+    <string name="dashboard_warning_no_schedule">Belum ada jadwal pengingat aktif. Atur jadwal untuk menyusun sesi.</string>
+    <string name="dashboard_warning_no_time_left">Tenggat waktu sudah terlalu dekat dengan sisa ayat.</string>
+    <string name="dashboard_warning_realism">Beban sesi harian cukup padat. Anda dapat menambah tenggat atau menyesuaikan jadwal.</string>
+    <string name="dashboard_warning_battery">Optimasi baterai aktif. Pengingat mungkin tertunda oleh sistem.</string>
+    <string name="dashboard_btn_set_location">Atur Lokasi</string>
+
+    <!-- Target Validation & Confirmation -->
+    <string name="target_title_input_hint">Judul Target (contoh: Juz 30)</string>
+    <string name="target_err_title">Judul target wajib diisi.</string>
+    <string name="target_err_duration">Tenggat waktu harus berupa angka lebih dari 0.</string>
+    <string name="target_err_capacity">Kapasitas per sesi harus berupa angka lebih dari 0.</string>
+    <string name="target_err_surah">Nomor surah harus antara 1 sampai 114.</string>
+    <string name="target_err_ayah_start">Ayat mulai harus lebih dari 0.</string>
+    <string name="target_err_ayah_end">Ayat selesai harus lebih dari 0.</string>
+    <string name="target_err_ayah_order">Ayat selesai tidak boleh lebih kecil dari ayat mulai.</string>
+    <string name="target_err_unit_range">%1$s harus antara 1 sampai %2$d.</string>
+    <string name="target_err_unit_order">%1$s selesai tidak boleh lebih kecil dari mulai.</string>
+    <string name="target_err_surah_max_ayah">Surah %1$d hanya memiliki %2$d ayat.</string>
+    <string name="target_estimate_format">Estimasi kapasitas: %1$s kata per sesi • Ayat tidak dipotong</string>
+    <string name="target_estimate_empty">Isi kapasitas (kata per sesi) untuk melihat estimasi</string>
+    <string name="target_confirm_title">Konfirmasi Target</string>
+    <string name="target_confirm_body">Rencana memiliki %1$d sesi untuk %2$d ayat tersisa. Ada catatan realisme: %3$s\n\nTetap lanjutkan?</string>
+    <string name="target_confirm_continue">Lanjutkan</string>
+    <string name="target_confirm_cancel">Ubah Target</string>
+    <string name="target_created">Target berhasil disimpan.</string>
+    <string name="target_changed">Target aktif berhasil diperbarui.</string>
+    <string name="target_err_unsupported_method">Metode waktu salat tidak didukung: %1$s</string>
+    <string name="target_err_invalid_capacity">Kapasitas per sesi tidak valid.</string>
+    <string name="target_err_preview_changed">Pratinjau target berubah, silakan coba lagi.</string>
+    <string name="target_err_goal_not_found">Target tidak ditemukan.</string>
+    <string name="target_err_goal_not_active">Target sudah tidak aktif.</string>
+    <string name="target_err_empty_title">Judul target tidak boleh kosong.</string>
+    <string name="target_err_active_exists">Sudah ada target aktif. Gunakan mode ubah target.</string>
+    <string name="target_err_confirmation_required">Konfirmasi diperlukan sebelum menyimpan perubahan.</string>
+    <string name="target_btn_change_location">Atur Lokasi</string>
+
+    <!-- Schedule Extra -->
+    <string name="schedule_location_format">%1$s (%2$.4f, %3$.4f) • %4$s</string>
+    <string name="schedule_btn_edit_location">Ubah Lokasi</string>
+    <string name="schedule_btn_add_custom">Tambah Jadwal Kustom</string>
+    <string name="schedule_all_off_warning">Semua pengingat mati. Tidak akan diaktifkan otomatis.</string>
+    <string name="schedule_no_active_goal">Buat target terlebih dahulu untuk mengatur jadwal pengingat.</string>
+    <string name="schedule_restored">Jadwal bawaan dipulihkan.</string>
+    <string name="schedule_saved">Jadwal pengingat diperbarui.</string>
+    <string name="schedule_time_fixed_format">%1$s (waktu tetap)</string>
+    <string name="schedule_time_prayer_format">Mengikuti waktu salat %1$s</string>
+    <string name="schedule_btn_delete">Hapus</string>
+
+    <!-- Plan Extra -->
+    <string name="plan_loading">Memuat rencana…</string>
+    <string name="plan_empty">Belum ada sesi mendatang.</string>
+    <string name="plan_summary_format">%1$d sesi ditampilkan • Ayat tidak pernah dipotong</string>
+    <string name="plan_weight_format">%1$s kata per sesi</string>
+    <string name="plan_recalculated">Rencana berhasil dihitung ulang.</string>
+    <string name="plan_recalc_failed">Gagal menghitung ulang rencana.</string>
+
+    <!-- Session Extra -->
+    <string name="session_loading">Memuat sesi…</string>
+    <string name="session_empty_title">Belum ada sesi aktif</string>
+    <string name="session_empty_desc">Buat target dan jadwal pengingat terlebih dahulu.</string>
+    <string name="session_header_format">PENGINGAT • SLOT %1$s</string>
+    <string name="session_deadline_format">Batas akhir: %1$s</string>
+    <string name="session_font_smaller">A-</string>
+    <string name="session_font_larger">A+</string>
+    <string name="session_font_smaller_desc">Perkecil ukuran teks Arab</string>
+    <string name="session_font_larger_desc">Perbesar ukuran teks Arab</string>
+
+    <!-- History Extra -->
+    <string name="history_loading">Memuat riwayat…</string>
+    <string name="history_empty">Belum ada riwayat progres untuk target aktif.</string>
+    <string name="history_no_goal">Belum ada target aktif.</string>
+
+    <!-- Range Format -->
+    <string name="range_format_multi">Surah %1$d, ayat %2$d sampai %3$d</string>
+    <string name="range_format_single">Surah %1$d, ayat %2$d</string>
 </resources>

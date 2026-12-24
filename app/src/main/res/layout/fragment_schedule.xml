@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Jadwal Pengingat"
+            android:text="@string/schedule_title"
             android:textColor="@color/green_primary_dark"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Default: Subuh &amp; Isya mengikuti waktu salat offline."
+            android:text="@string/schedule_desc"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -42,22 +42,42 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Lokasi &amp; Waktu Salat"
-                    android:textStyle="bold"
-                    android:textColor="@color/green_primary" />
+                    android:text="@string/schedule_location_title"
+                    android:textColor="@color/green_primary"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvPrayerLocationStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Jakarta (-6.2088, 106.8456) • Subuh 04:35 • Isya 18:50"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_secondary" />
+                    android:text="@string/location_not_set"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEditLocation"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/schedule_btn_edit_location"
+                    android:textColor="@color/green_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <TextView
+            android:id="@+id/tvScheduleNoGoal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/schedule_no_active_goal"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSchedules"
             style="@style/CardStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -84,23 +104,22 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sesi 1 — Subuh"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_primary" />
+                            android:text="@string/schedule_session1_title"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvSubuhTimeDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="04:35 (mengikuti waktu salat)"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_secondary" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchSubuh"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
                 <View
@@ -124,23 +143,22 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sesi 2 — Isya"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_primary" />
+                            android:text="@string/schedule_session2_title"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvIsyaTimeDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="18:50 (mengikuti waktu salat)"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_secondary" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchIsya"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
                 <View
@@ -164,41 +182,50 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sesi 3 — Waktu Kustom"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_primary" />
+                            android:text="@string/schedule_session3_title"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvCustomTimeDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="20:30"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_secondary" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchCustom"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="false" />
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
+            android:id="@+id/tvAllOffWarning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Aturan: Jika semua pengingat dimatikan, aplikasi tidak mengaktifkannya kembali secara otomatis."
+            android:text="@string/schedule_all_off_warning"
+            android:textColor="@color/warning_text"
             android:textSize="12sp"
-            android:textColor="@color/text_secondary" />
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/schedule_rule_note"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRestoreDefault"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pulihkan Jadwal Bawaan (Subuh &amp; Isya)"
+            android:text="@string/schedule_btn_restore"
             android:textColor="@color/green_primary" />
 
         <com.google.android.material.button.MaterialButton
@@ -206,7 +233,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="8dp"
-            android:text="Simpan Jadwal &amp; Hitung Rencana"
-            android:backgroundTint="@color/green_primary" />
+            android:backgroundTint="@color/green_primary"
+            android:text="@string/schedule_btn_save" />
     </LinearLayout>
 </ScrollView>

@@ -14,10 +14,28 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Statistik &amp; Murajaah"
+            android:text="@string/stats_title"
             android:textColor="@color/green_primary_dark"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/warning_bg"
+            app:cardCornerRadius="12dp"
+            app:strokeColor="@color/warning_border"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mock_feature_notice_stats"
+                android:textColor="@color/warning_text"
+                android:textSize="13sp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -41,15 +59,15 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ayat Dikuasai"
+                        android:text="@string/stats_mastered_label"
                         android:textSize="12sp"
                         android:textColor="@color/text_secondary" />
 
                     <TextView
+                        android:id="@+id/tvMasteredCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="14 Ayat"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="@color/green_primary" />
@@ -72,15 +90,15 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Sisa Target"
+                        android:text="@string/stats_remaining_label"
                         android:textSize="12sp"
                         android:textColor="@color/text_secondary" />
 
                     <TextView
+                        android:id="@+id/tvRemainingCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="42 Ayat"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
@@ -92,7 +110,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="Murajaah (Dipisah dari Hafalan Baru)"
+            android:text="@string/stats_murajaah_section"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
@@ -110,9 +128,9 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/tvMurajaahSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Total 8 sesi murajaah\n• Surah 93 ayat 2–6 (Hari ini)\n• Surah 94 ayat 1–8 (Kemarin)"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:lineSpacingExtra="4dp" />
@@ -122,7 +140,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="12dp"
-                    android:text="Catat Murajaah Baru"
+                    android:text="@string/stats_btn_add_murajaah"
                     android:backgroundTint="@color/green_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

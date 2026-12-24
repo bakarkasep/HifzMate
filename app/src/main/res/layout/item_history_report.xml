@@ -22,7 +22,6 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Surah 93 (Ad-Duha), ayat 2–6"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold" />
 
@@ -33,7 +32,6 @@
                 android:background="@drawable/bg_badge_green"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:text="BERHASIL"
                 android:textColor="@color/status_success"
                 android:textSize="10sp"
                 android:textStyle="bold" />
@@ -44,7 +42,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Slot Subuh • 12 Des 2026 • 5 ayat dikuasai"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -59,7 +56,7 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Koreksi"
+                android:text="@string/history_btn_correct"
                 android:textColor="@color/green_primary" />
 
             <com.google.android.material.button.MaterialButton
@@ -67,7 +64,7 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Batalkan"
+                android:text="@string/history_btn_cancel"
                 android:textColor="@color/status_missed" />
         </LinearLayout>
     </LinearLayout>

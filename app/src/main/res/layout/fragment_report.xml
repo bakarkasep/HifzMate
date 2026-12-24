@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lapor Hasil Hafalan"
+            android:text="@string/report_title"
             android:textColor="@color/green_primary_dark"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -24,9 +24,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Materi: Surah 93 (Ad-Duha), ayat 2 sampai 6"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/warning_bg"
+            app:cardCornerRadius="12dp"
+            app:strokeColor="@color/warning_border"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mock_feature_notice_report"
+                android:textColor="@color/warning_text"
+                android:textSize="13sp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <RadioGroup
             android:id="@+id/rgReportStatus"
@@ -45,7 +62,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="12dp"
-                    android:text="Berhasil — Semua ayat dikuasai (MASTERED)"
+                    android:text="@string/report_status_mastered"
                     android:checked="true" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -60,7 +77,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="12dp"
-                    android:text="Berhasil Sebagian — Sebagian ayat dikuasai" />
+                    android:text="@string/report_status_partial" />
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
@@ -73,7 +90,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="12dp"
-                    android:text="Belum Menghafal — Sesi terlewat" />
+                    android:text="@string/report_status_missed" />
             </com.google.android.material.card.MaterialCardView>
         </RadioGroup>
 
@@ -94,7 +111,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ayat Terakhir yang Dikuasai"
+                    android:text="@string/report_partial_end_ayah_title"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -103,7 +120,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="Nomor ayat">
+                    android:hint="@string/report_hint_end_ayah">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPartialEndAyah"
@@ -120,7 +137,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="18dp"
-            android:text="Simpan Laporan &amp; Perbarui Progres"
+            android:text="@string/report_btn_submit"
             android:backgroundTint="@color/green_primary" />
 
         <com.google.android.material.button.MaterialButton
@@ -129,7 +146,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Batal"
+            android:text="@string/report_btn_cancel"
             android:textColor="@color/text_secondary" />
     </LinearLayout>
 </ScrollView>

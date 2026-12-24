@@ -15,21 +15,22 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_header_gradient"
             android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@drawable/bg_header_gradient">
+            android:padding="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvTargetBannerLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="TARGET AKTIF"
+                    android:text="@string/dashboard_active_target"
                     android:textColor="@color/green_primary_container"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -41,10 +42,10 @@
                     android:background="@drawable/bg_badge_green"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="🔥 5 Hari Istiqamah"
                     android:textColor="@color/status_success"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView
@@ -52,10 +53,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Juz 30 (Surah 78–114)"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDashboardSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/green_primary_container"
+                android:textSize="13sp" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -64,17 +72,66 @@
                 android:layout_height="10dp"
                 android:layout_marginTop="12dp"
                 android:max="100"
-                android:progress="25"
+                android:progress="0"
                 android:progressBackgroundTint="@color/green_secondary"
                 android:progressTint="@color/white" />
+
+            <TextView
+                android:id="@+id/tvToggleStreak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingVertical="4dp"
+                android:text="@string/dashboard_streak_toggle_hide"
+                android:textColor="@color/green_primary_container"
+                android:textSize="11sp"
+                android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Peringatan RealismChecker -->
+        <!-- Peringatan Lokasi Belum Diatur -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardLocationWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/warning_bg"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="@color/warning_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashboard_warning_location"
+                    android:textColor="@color/warning_text"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSetLocation"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/dashboard_btn_set_location"
+                    android:textColor="@color/warning_text"
+                    app:strokeColor="@color/warning_border" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Peringatan Realisme / Jadwal -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardRealismWarning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:visibility="gone"
             app:cardBackgroundColor="@color/warning_bg"
             app:cardCornerRadius="14dp"
             app:strokeColor="@color/warning_border"
@@ -89,23 +146,59 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⚠ Peringatan Realistis"
+                    android:text="@string/dashboard_realism_title"
                     android:textColor="@color/warning_text"
-                    android:textStyle="bold"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvRealismWarning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Beban 2 sesi/hari cukup padat."
                     android:textColor="@color/warning_text"
                     android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Sesi Hari Ini -->
+        <!-- Peringatan Izin Notifikasi / Alarm Tepat / Baterai -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPermissionWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/warning_bg"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="@color/warning_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tvPermissionWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/warning_text"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenPermissionSettings"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_open_settings"
+                    android:textColor="@color/warning_text"
+                    app:strokeColor="@color/warning_border" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Aksi Utama: Sesi Hari Ini -->
         <com.google.android.material.card.MaterialCardView
             style="@style/CardStyle"
             android:layout_width="match_parent"
@@ -121,7 +214,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="SESI HARI INI"
+                    android:text="@string/dashboard_today_session"
                     android:textColor="@color/green_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -131,7 +224,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Surah 93 (Ad-Duha), ayat 2 sampai 6"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -141,67 +233,86 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Slot Subuh • Batas 06:00"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBukaSesi"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:text="Buka Sesi &amp; Lapor"
-                    android:backgroundTint="@color/green_primary" />
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
+                    android:backgroundTint="@color/green_primary"
+                    android:text="@string/dashboard_btn_open_session" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Tombol Navigasi -->
+        <!-- Aksi Sekunder (dikelompokkan agar "Buka Sesi" tetap fokus utama) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBuatTarget"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="48dp"
             android:layout_marginTop="14dp"
-            android:text="Buat / Ubah Target"
-            android:backgroundTint="@color/green_primary" />
+            android:text="@string/dashboard_btn_target" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAturJadwal"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Atur Jadwal Pengingat"
-            android:textColor="@color/green_primary"
-            app:strokeColor="@color/green_primary" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLihatRencana"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:text="Lihat Rencana Hafalan"
-            android:textColor="@color/green_primary"
-            app:strokeColor="@color/green_primary" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAturJadwal"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/dashboard_btn_schedule"
+                android:textColor="@color/green_primary"
+                app:strokeColor="@color/green_primary" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRiwayat"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:text="Riwayat Progres"
-            android:textColor="@color/green_primary"
-            app:strokeColor="@color/green_primary" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLihatRencana"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/dashboard_btn_plan"
+                android:textColor="@color/green_primary"
+                app:strokeColor="@color/green_primary" />
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStatistik"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Statistik &amp; Murajaah"
-            android:textColor="@color/green_primary"
-            app:strokeColor="@color/green_primary" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRiwayat"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/dashboard_btn_history"
+                android:textColor="@color/green_primary"
+                app:strokeColor="@color/green_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStatistik"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/dashboard_btn_stats"
+                android:textColor="@color/green_primary"
+                app:strokeColor="@color/green_primary" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

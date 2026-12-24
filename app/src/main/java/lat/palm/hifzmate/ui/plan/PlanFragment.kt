@@ -6,16 +6,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.FragmentPlanBinding
-import lat.palm.hifzmate.ui.PlanSessionItem
+import lat.palm.hifzmate.ui.common.AppViewModelFactory
+import lat.palm.hifzmate.ui.common.UiState
 
 class PlanFragment : Fragment() {
     private var _binding: FragmentPlanBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: PlanSessionAdapter
+
+    private val viewModel: PlanViewModel by viewModels {
+        AppViewModelFactory((requireActivity().application as HifzMateApp).container)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -29,18 +36,10 @@ class PlanFragment : Fragment() {
         adapter = PlanSessionAdapter()
         binding.rvPlanSessions.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPlanSessions.adapter = adapter
-
-        adapter.submitList(
-            listOf(
-                PlanSessionItem(1, "Slot Subuh", "Hari Ini", "Surah 93 (Ad-Duha), ayat 2 sampai 6", 14, "HARI_INI"),
-                PlanSessionItem(2, "Slot Isya", "Hari Ini", "Surah 93 (Ad-Duha), ayat 7 sampai 11", 12, "MENDATANG"),
-                PlanSessionItem(3, "Slot Subuh", "Besok", "Surah 94 (Asy-Syarh), ayat 1 sampai 8", 18, "MENDATANG"),
-                PlanSessionItem(4, "Slot Isya", "Kemarin", "Surah 93 (Ad-Duha), ayat 1", 3, "SELESAI")
-            )
-        )
+        binding.cardPlanWarning.visibility = View.GONE
 
         binding.btnHitungUlang.setOnClickListener {
-            Toast.makeText(requireContext(), "Rencana dihitung ulang", Toast.LENGTH_SHORT).show()
+            viewModel.recalculatePlan()
         }
         binding.btnUbahJadwal.setOnClickListener {
             findNavController().navigate(R.id.action_plan_to_schedule)
@@ -48,6 +47,46 @@ class PlanFragment : Fragment() {
         binding.btnMasukSesi.setOnClickListener {
             findNavController().navigate(R.id.action_plan_to_session)
         }
+
+        viewModel.sessionsState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is UiState.Loading -> {
+                    binding.tvPlanSummary.text = getString(R.string.plan_loading)
+                }
+                is UiState.Error -> {
+                    binding.tvPlanSummary.text = state.message
+                    adapter.submitList(emptyList())
+                }
+                is UiState.Success -> {
+                    val list = state.data
+                    adapter.submitList(list)
+                    binding.tvPlanSummary.text = if (list.isEmpty()) {
+                        getString(R.string.plan_empty)
+                    } else {
+                        getString(R.string.plan_summary_format, list.size)
+                    }
+                }
+            }
+        }
+
+        viewModel.recalculateDone.observe(viewLifecycleOwner) { ok ->
+            when (ok) {
+                null -> Unit
+                true -> {
+                    Toast.makeText(requireContext(), R.string.plan_recalculated, Toast.LENGTH_SHORT).show()
+                    viewModel.clearRecalculateEvent()
+                }
+                false -> {
+                    Toast.makeText(requireContext(), R.string.plan_recalc_failed, Toast.LENGTH_SHORT).show()
+                    viewModel.clearRecalculateEvent()
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadPlan()
     }
 
     override fun onDestroyView() {
