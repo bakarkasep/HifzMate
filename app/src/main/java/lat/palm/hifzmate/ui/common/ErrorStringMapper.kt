@@ -6,6 +6,7 @@ import lat.palm.hifzmate.domain.model.CreateGoalError
 import lat.palm.hifzmate.domain.model.GoalPlanResult
 import lat.palm.hifzmate.domain.model.PlanWarning
 import lat.palm.hifzmate.domain.model.PlanWarningType
+import lat.palm.hifzmate.domain.model.ReportError
 import lat.palm.hifzmate.domain.model.ScheduleError
 import lat.palm.hifzmate.domain.model.SurahAyahRange
 
@@ -20,6 +21,15 @@ object ErrorStringMapper {
             CreateGoalError.INVALID_RANGE -> R.string.error_invalid_range
             CreateGoalError.INVALID_DEADLINE -> R.string.error_invalid_deadline
             CreateGoalError.AYAH_NOT_FOUND -> R.string.error_ayah_not_found
+        }
+    }
+
+    fun getReportErrorMessage(error: ReportError): Int {
+        return when (error) {
+            ReportError.GOAL_COMPLETED -> R.string.error_report_goal_completed
+            ReportError.INVALID_PARTIAL_RANGE -> R.string.error_report_invalid_partial
+            ReportError.SESSION_NOT_FOUND -> R.string.error_report_session_not_found
+            ReportError.SESSION_NOT_REPORTABLE -> R.string.error_report_not_reportable
         }
     }
 

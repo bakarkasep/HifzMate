@@ -42,21 +42,6 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnBuatTarget.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_target)
-        }
-        binding.btnAturJadwal.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_schedule)
-        }
-        binding.btnLihatRencana.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_plan)
-        }
-        binding.btnRiwayat.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_history)
-        }
-        binding.btnStatistik.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_stats)
-        }
         binding.btnBukaSesi.setOnClickListener {
             findNavController().navigate(R.id.action_dashboard_to_session)
         }

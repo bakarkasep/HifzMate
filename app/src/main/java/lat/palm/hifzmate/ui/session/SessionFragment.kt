@@ -25,6 +25,7 @@ class SessionFragment : Fragment() {
     }
 
     private var arabicTextSizeSp = 24f
+    private var loadedSessionId = -1L
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -49,7 +50,12 @@ class SessionFragment : Fragment() {
         }
 
         binding.btnLapor.setOnClickListener {
-            findNavController().navigate(R.id.action_session_to_report)
+            if (loadedSessionId != -1L) {
+                findNavController().navigate(
+                    R.id.action_session_to_report,
+                    Bundle().apply { putLong(EXTRA_SESSION_ID, loadedSessionId) }
+                )
+            }
         }
 
         viewModel.sessionState.observe(viewLifecycleOwner) { state ->
@@ -72,7 +78,9 @@ class SessionFragment : Fragment() {
                         binding.tvSessionDeadline.text = getString(R.string.session_empty_desc)
                         binding.tvQuranText.text = ""
                         binding.btnLapor.isEnabled = false
+                        loadedSessionId = -1L
                     } else {
+                        loadedSessionId = data.sessionId
                         binding.tvSessionHeader.text = getString(
                             R.string.session_header_format,
                             data.scheduleLabel.uppercase()
