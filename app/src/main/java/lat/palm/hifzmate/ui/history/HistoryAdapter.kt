@@ -6,7 +6,7 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.ItemHistoryReportBinding
-import lat.palm.hifzmate.ui.HistoryReportItem
+import lat.palm.hifzmate.ui.common.HistoryReportItem
 
 class HistoryAdapter : RecyclerView.Adapter<HistoryAdapter.VH>() {
     private val items = mutableListOf<HistoryReportItem>()

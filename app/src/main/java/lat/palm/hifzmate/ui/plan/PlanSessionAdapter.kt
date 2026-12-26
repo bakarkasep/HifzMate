@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.ItemPlanSessionBinding
-import lat.palm.hifzmate.ui.PlanSessionItem
+import lat.palm.hifzmate.ui.common.PlanSessionItem
 
 class PlanSessionAdapter : RecyclerView.Adapter<PlanSessionAdapter.VH>() {
     private val items = mutableListOf<PlanSessionItem>()

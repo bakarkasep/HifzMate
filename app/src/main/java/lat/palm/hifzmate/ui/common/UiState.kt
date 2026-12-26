@@ -1,4 +1,7 @@
-package lat.palm.hifzmate.ui
+package lat.palm.hifzmate.ui.common
+
+import lat.palm.hifzmate.domain.model.PlanWarning
+import lat.palm.hifzmate.domain.model.SurahAyahRange
 
 sealed class UiState<out T> {
     object Loading : UiState<Nothing>()
@@ -7,14 +10,24 @@ sealed class UiState<out T> {
 }
 
 data class DashboardUiModel(
-    val targetTitle: String = "Juz 30 (Surah 78–114)",
-    val progressText: String = "14 dari 56 ayat dikuasai • Sisa 42 ayat",
-    val progressPercent: Int = 25,
-    val streakDays: Int = 5,
-    val showRealismWarning: Boolean = true,
-    val realismWarning: String = "Beban 2 sesi/hari cukup padat. Anda tetap bisa melanjutkan atau menambah tenggat.",
-    val todayRange: String = "Surah 93 (Ad-Duha), ayat 2 sampai 6",
-    val todaySlot: String = "Slot Subuh • Batas 06:00"
+    val hasActiveGoal: Boolean = false,
+    val isDataError: Boolean = false,
+    val locationRequired: Boolean = false,
+    val targetTitle: String = "",
+    val masteredAyahCount: Int = 0,
+    val totalAyahCount: Int = 0,
+    val remainingAyahCount: Int = 0,
+    val progressPercent: Int = 0,
+    val streakDays: Int = 0,
+    val showNoActiveScheduleWarning: Boolean = false,
+    val showNoTimeLeftWarning: Boolean = false,
+    val warnings: List<PlanWarning> = emptyList(),
+    val showNotificationWarning: Boolean = false,
+    val showExactAlarmWarning: Boolean = false,
+    val showBatteryWarning: Boolean = false,
+    val nextSessionRanges: List<SurahAyahRange> = emptyList(),
+    val nextSessionSlotLabel: String? = null,
+    val nextSessionAyahCount: Int = 0
 )
 
 data class PlanSessionItem(

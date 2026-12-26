@@ -18,6 +18,7 @@
             android:padding="20dp">
 
             <TextView
+                android:id="@+id/tvSessionSlot"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="PENGINGAT • SLOT SUBUH"
@@ -36,6 +37,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSessionDeadline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -65,12 +67,13 @@
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/tvAyahText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:gravity="end"
-                    android:lineSpacingExtra="8dp"
-                    android:text="وَالضُّحَىٰ ۝ وَاللَّيْلِ إِذَا سَجَىٰ"
+                    android:lineSpacingExtra="10dp"
+                    android:text="Memuat ayat dari database..."
                     android:textColor="@color/text_primary"
                     android:textSize="22sp" />
             </LinearLayout>
