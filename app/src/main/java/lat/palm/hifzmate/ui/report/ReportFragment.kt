@@ -4,14 +4,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.FragmentReportBinding
+import lat.palm.hifzmate.ui.common.AppViewModelFactory
+import lat.palm.hifzmate.ui.common.ErrorStringMapper
 
+/**
+ * Layar Lapor Hasil. Tampilan memakai desain baru; penyimpanan, perubahan status sesi,
+ * pencatatan ayat dikuasai, event progres, dan hitung ulang rencana dikerjakan
+ * oleh ReportSessionResultUseCase (lewat [ReportViewModel]).
+ */
 class ReportFragment : Fragment() {
     private var _binding: FragmentReportBinding? = null
     private val binding get() = _binding!!
+
+    private val viewModel: ReportViewModel by viewModels {
+        AppViewModelFactory((requireActivity().application as HifzMateApp).container)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -22,20 +37,97 @@ class ReportFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvReportTargetRange.text = getString(R.string.mock_feature_notice_report)
 
-        binding.rgReportStatus.setOnCheckedChangeListener { _, checkedId ->
-            binding.cardPartialInput.visibility =
-                if (checkedId == R.id.rbStatusPartial) View.VISIBLE else View.GONE
-        }
-
-        // Sesuai CATATAN_PP4: use case Lapor Hasil belum ada (PP-2).
-        // Jangan tampilkan Toast "tersimpan" sebelum benar-benar menyimpan.
+        val sessionId = arguments?.getLong(EXTRA_SESSION_ID, -1L) ?: -1L
         binding.btnSubmitReport.isEnabled = false
-
-        binding.btnCancelReport.setOnClickListener {
-            findNavController().popBackStack()
+        if (sessionId == -1L) {
+            binding.tvReportTargetRange.text = getString(R.string.report_session_loading_failed)
+        } else {
+            viewModel.load(sessionId)
         }
+
+        // RadioButton berada di dalam CardView, jadi pilihan tunggal diatur manual.
+        selectStatus(R.id.rbStatusSuccess)
+        binding.rbStatusSuccess.setOnClickListener { selectStatus(R.id.rbStatusSuccess) }
+        binding.rbStatusPartial.setOnClickListener { selectStatus(R.id.rbStatusPartial) }
+        binding.rbStatusMissed.setOnClickListener { selectStatus(R.id.rbStatusMissed) }
+
+        binding.btnCancelReport.setOnClickListener { findNavController().popBackStack() }
+        binding.btnSubmitReport.setOnClickListener { submit() }
+
+        viewModel.session.observe(viewLifecycleOwner) { info ->
+            if (info == null) {
+                binding.tvReportTargetRange.text = getString(R.string.report_session_loading_failed)
+                binding.btnSubmitReport.isEnabled = false
+            } else {
+                binding.tvReportTargetRange.text = getString(
+                    R.string.report_session_range_format,
+                    ErrorStringMapper.formatRange(requireContext(), info.ranges)
+                )
+                binding.btnSubmitReport.isEnabled = viewModel.submitState.value !is ReportSubmitState.Saving
+            }
+        }
+
+        viewModel.submitState.observe(viewLifecycleOwner) { state ->
+            binding.btnSubmitReport.isEnabled =
+                state !is ReportSubmitState.Saving && viewModel.session.value != null
+            when (state) {
+                is ReportSubmitState.Idle, is ReportSubmitState.Saving -> Unit
+                is ReportSubmitState.Done -> {
+                    val r = state.result
+                    val message = when {
+                        r.replanFailed -> getString(R.string.report_saved_followup_failed)
+                        r.goalCompleted -> getString(R.string.report_saved_goal_completed)
+                        else -> getString(R.string.report_saved, r.newlyMasteredCount)
+                    }
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                    viewModel.resetSubmitState()
+                    findNavController().navigate(R.id.action_report_to_dashboard)
+                }
+                is ReportSubmitState.Rejected -> {
+                    Toast.makeText(
+                        requireContext(),
+                        ErrorStringMapper.getReportErrorMessage(state.result.error),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    viewModel.resetSubmitState()
+                }
+                is ReportSubmitState.Failed -> {
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    viewModel.resetSubmitState()
+                }
+            }
+        }
+    }
+
+    private fun selectStatus(checkedId: Int) {
+        binding.rbStatusSuccess.isChecked = checkedId == R.id.rbStatusSuccess
+        binding.rbStatusPartial.isChecked = checkedId == R.id.rbStatusPartial
+        binding.rbStatusMissed.isChecked = checkedId == R.id.rbStatusMissed
+        binding.cardPartialInput.visibility =
+            if (checkedId == R.id.rbStatusPartial) View.VISIBLE else View.GONE
+    }
+
+    private fun submit() {
+        val choice = when {
+            binding.rbStatusPartial.isChecked -> {
+                val max = viewModel.session.value?.ayahCount ?: return
+                val count = binding.etPartialEndAyah.text?.toString()?.trim()?.toIntOrNull()
+                // Sesi dengan 1 ayat tidak punya "sebagian"; use case juga menolak, ini hanya pesan lebih jelas.
+                if (count == null || count !in 1..max) {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.report_err_partial_count, max),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return
+                }
+                ReportChoice.Partial(count)
+            }
+            binding.rbStatusMissed.isChecked -> ReportChoice.Failed
+            else -> ReportChoice.Completed
+        }
+        viewModel.submit(choice)
     }
 
     override fun onDestroyView() {

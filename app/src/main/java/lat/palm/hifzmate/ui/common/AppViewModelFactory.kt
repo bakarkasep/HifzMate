@@ -6,6 +6,8 @@ import lat.palm.hifzmate.AppContainer
 import lat.palm.hifzmate.ui.dashboard.DashboardViewModel
 import lat.palm.hifzmate.ui.history.HistoryViewModel
 import lat.palm.hifzmate.ui.plan.PlanViewModel
+import lat.palm.hifzmate.ui.profile.ProfileViewModel
+import lat.palm.hifzmate.ui.report.ReportViewModel
 import lat.palm.hifzmate.ui.schedule.ScheduleViewModel
 import lat.palm.hifzmate.ui.session.SessionViewModel
 import lat.palm.hifzmate.ui.target.TargetViewModel
@@ -61,6 +63,34 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                     goalRepository = container.goalRepository,
                     progressRepository = container.progressRepository,
                     sessionRangeFormatter = container.sessionRangeFormatter
+                ) as T
+            }
+            modelClass.isAssignableFrom(ReportViewModel::class.java) -> {
+                ReportViewModel(
+                    sessionRepository = container.sessionRepository,
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    reportSessionResultUseCase = container.reportSessionResultUseCase
+                ) as T
+            }
+            modelClass.isAssignableFrom(ProfileViewModel::class.java) -> {
+                ProfileViewModel(
+                    userSettingsRepository = container.userSettingsRepository,
+                    loadDisplayName = {
+                        container.currentUserId()
+                        container.userProfileDao.getProfile()?.displayName
+                    },
+                    saveDisplayName = { name ->
+                        container.currentUserId()
+                        val profile = container.userProfileDao.getProfile()
+                        if (profile != null) {
+                            container.userProfileDao.update(
+                                profile.copy(
+                                    displayName = name,
+                                    updatedAt = container.clock.now().toEpochMilli()
+                                )
+                            )
+                        }
+                    }
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

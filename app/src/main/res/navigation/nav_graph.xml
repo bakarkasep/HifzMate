@@ -74,4 +74,9 @@
         android:id="@+id/statsFragment"
         android:name="lat.palm.hifzmate.ui.stats.StatsFragment"
         android:label="Statistik &amp; Murajaah" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="lat.palm.hifzmate.ui.profile.ProfileFragment"
+        android:label="Profil" />
 </navigation>

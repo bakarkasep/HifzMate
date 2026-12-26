@@ -27,24 +27,6 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/warning_bg"
-            app:cardCornerRadius="12dp"
-            app:strokeColor="@color/warning_border"
-            app:strokeWidth="1dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:text="@string/mock_feature_notice_report"
-                android:textColor="@color/warning_text"
-                android:textSize="13sp" />
-        </com.google.android.material.card.MaterialCardView>
-
         <RadioGroup
             android:id="@+id/rgReportStatus"
             android:layout_width="match_parent"
@@ -126,8 +108,7 @@
                         android:id="@+id/etPartialEndAyah"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:text="4" />
+                        android:inputType="number" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
