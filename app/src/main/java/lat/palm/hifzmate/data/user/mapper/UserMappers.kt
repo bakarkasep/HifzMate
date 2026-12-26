@@ -8,6 +8,7 @@ import lat.palm.hifzmate.data.user.entity.MemorizationRecordEntity
 import lat.palm.hifzmate.data.user.entity.MemorizationSessionEntity
 import lat.palm.hifzmate.data.user.entity.ProgressHistoryEntity
 import lat.palm.hifzmate.data.user.entity.ReminderScheduleEntity
+import lat.palm.hifzmate.data.user.entity.RevisionScheduleEntity
 import lat.palm.hifzmate.data.user.entity.UserProfileEntity
 import lat.palm.hifzmate.domain.model.EndRule
 import lat.palm.hifzmate.domain.model.ExistingSession
@@ -20,6 +21,8 @@ import lat.palm.hifzmate.domain.model.PrayerKey
 import lat.palm.hifzmate.domain.model.ProgressEvent
 import lat.palm.hifzmate.domain.model.ProgressEventType
 import lat.palm.hifzmate.domain.model.ReminderSchedule
+import lat.palm.hifzmate.domain.model.RevisionItem
+import lat.palm.hifzmate.domain.model.RevisionStatus
 import lat.palm.hifzmate.domain.model.ScheduleKind
 import lat.palm.hifzmate.domain.model.ScheduleSource
 import lat.palm.hifzmate.domain.model.SessionStatus
@@ -260,4 +263,34 @@ fun MemorizationRecord.toEntity(): MemorizationRecordEntity = MemorizationRecord
     correctionCount = correctionCount,
     reportedAt = reportedAt.toMillis(),
     updatedAt = updatedAt.toMillis()
+)
+
+// ---------------- Revision (murajaah)
+
+fun RevisionScheduleEntity.toDomain(): RevisionItem = RevisionItem(
+    id = id,
+    userId = userId,
+    goalId = goalId,
+    sourceSessionId = sourceSessionId,
+    startAyahId = startAyahId,
+    endAyahId = endAyahId,
+    scheduledDate = LocalDate.parse(scheduledDate),
+    stage = stage,
+    status = parseEnum<RevisionStatus>("revision_schedule.status", status),
+    completedAt = completedAt?.toInstant(),
+    createdAt = createdAt.toInstant()
+)
+
+fun RevisionItem.toEntity(): RevisionScheduleEntity = RevisionScheduleEntity(
+    id = id,
+    userId = userId,
+    goalId = goalId,
+    sourceSessionId = sourceSessionId,
+    startAyahId = startAyahId,
+    endAyahId = endAyahId,
+    scheduledDate = scheduledDate.toString(),
+    stage = stage,
+    status = status.name,
+    completedAt = completedAt?.toMillis(),
+    createdAt = createdAt.toMillis()
 )

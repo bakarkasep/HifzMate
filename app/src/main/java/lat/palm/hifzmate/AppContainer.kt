@@ -21,6 +21,7 @@ import lat.palm.hifzmate.data.user.repository.RoomMemorizationRecordRepository
 import lat.palm.hifzmate.data.user.repository.RoomMemorizedAyahRepository
 import lat.palm.hifzmate.data.user.repository.RoomProgressRepository
 import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
+import lat.palm.hifzmate.data.user.repository.RoomRevisionRepository
 import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
 import lat.palm.hifzmate.data.user.repository.RoomUserSettingsRepository
 import lat.palm.hifzmate.domain.logic.AstronomicalPrayerTimeCalculator
@@ -31,7 +32,9 @@ import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.repository.ReminderScheduler
 import lat.palm.hifzmate.domain.usecase.CalculatePlanUseCase
 import lat.palm.hifzmate.domain.usecase.ChangeGoalUseCase
+import lat.palm.hifzmate.domain.usecase.CompleteRevisionUseCase
 import lat.palm.hifzmate.domain.usecase.CreateGoalUseCase
+import lat.palm.hifzmate.domain.usecase.CreateRevisionPlanUseCase
 import lat.palm.hifzmate.domain.usecase.GetDashboardStateUseCase
 import lat.palm.hifzmate.domain.usecase.ManageReminderScheduleUseCase
 import lat.palm.hifzmate.domain.usecase.MarkMissedSessionsUseCase
@@ -42,6 +45,7 @@ import lat.palm.hifzmate.domain.repository.MemorizationRecordRepository
 import lat.palm.hifzmate.domain.repository.MemorizedAyahRepository
 import lat.palm.hifzmate.domain.repository.ProgressRepository
 import lat.palm.hifzmate.domain.repository.ReminderScheduleRepository
+import lat.palm.hifzmate.domain.repository.RevisionRepository
 import lat.palm.hifzmate.domain.repository.SessionRepository
 import lat.palm.hifzmate.domain.repository.TransactionRunner
 import lat.palm.hifzmate.domain.repository.UserSettingsRepository
@@ -130,6 +134,11 @@ class AppContainer(context: Context) {
 
     val memorizedAyahRepository: MemorizedAyahRepository by lazy {
         RoomMemorizedAyahRepository(memorizedAyahDao)
+    }
+
+    /** Murajaah: terpisah dari hafalan, tidak menyentuh progres maupun rencana. */
+    val revisionRepository: RevisionRepository by lazy {
+        RoomRevisionRepository(revisionDao)
     }
 
     val progressRepository: ProgressRepository by lazy {
@@ -274,6 +283,24 @@ class AppContainer(context: Context) {
             recordSessionReported = { goal, record, prevStatus, delta, corrected ->
                 progressRecorder.sessionReported(goal, record, prevStatus, delta, corrected)
             }
+        )
+    }
+
+    val createRevisionPlanUseCase by lazy {
+        CreateRevisionPlanUseCase(
+            getActiveGoal = { goalRepository.getActive() },
+            ayahExists = { id -> quranReader.ayahExists(id) },
+            revisions = revisionRepository,
+            transactionRunner = transactionRunner,
+            clock = clock
+        )
+    }
+
+    val completeRevisionUseCase by lazy {
+        CompleteRevisionUseCase(
+            revisions = revisionRepository,
+            transactionRunner = transactionRunner,
+            clock = clock
         )
     }
 
