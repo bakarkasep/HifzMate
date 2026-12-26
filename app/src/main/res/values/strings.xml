@@ -82,7 +82,7 @@
 
     <!-- History -->
     <string name="history_title">Riwayat Progres</string>
-    <string name="history_subtitle">Laporan dapat dikoreksi atau dibatalkan (status REVOKED).</string>
+    <string name="history_subtitle">Laporan dapat dikoreksi dari sini.</string>
     <string name="history_btn_correct">Koreksi</string>
     <string name="history_btn_cancel">Batalkan</string>
 
@@ -91,7 +91,7 @@
     <string name="stats_mastered_label">Ayat Dikuasai</string>
     <string name="stats_remaining_label">Sisa Target</string>
     <string name="stats_murajaah_section">Murajaah (Dipisah dari Hafalan Baru)</string>
-    <string name="stats_btn_add_murajaah">Catat Murajaah Baru</string>
+    <string name="stats_btn_add_murajaah">Buat / Lihat Murajaah</string>
 
     <!-- Error & Warning Mapping (PP-4) -->
     <string name="error_location_required">Lokasi pengguna belum diatur. Menyetel lokasi default (Jakarta).</string>
@@ -236,4 +236,44 @@
     <string name="error_report_invalid_partial">Rentang ayat yang dilaporkan tidak valid untuk sesi ini.</string>
     <string name="error_report_session_not_found">Sesi tidak ditemukan.</string>
     <string name="error_report_not_reportable">Sesi ini belum dapat dilaporkan.</string>
+    <string name="revision_title">Murajaah</string>
+    <string name="revision_subtitle">Terpisah dari hafalan baru. Pilih ayat apa saja dan jeda pengulangannya.</string>
+    <string name="revision_hint_start_surah">Surah awal</string>
+    <string name="revision_hint_start_ayah">Ayat awal</string>
+    <string name="revision_hint_end_surah">Surah akhir</string>
+    <string name="revision_hint_end_ayah">Ayat akhir</string>
+    <string name="revision_intervals_label">Ulangi setelah (boleh pilih lebih dari satu)</string>
+    <string name="revision_interval_1">1 hari</string>
+    <string name="revision_interval_3">3 hari</string>
+    <string name="revision_interval_7">7 hari</string>
+    <string name="revision_interval_14">14 hari</string>
+    <string name="revision_interval_30">30 hari</string>
+    <string name="revision_interval_60">60 hari</string>
+    <string name="revision_interval_90">90 hari</string>
+    <string name="revision_btn_create">Buat Jadwal Murajaah</string>
+    <string name="revision_btn_done">Selesai</string>
+    <string name="revision_section_pending">Mendatang &amp; terlewat</string>
+    <string name="revision_section_done">Selesai</string>
+    <string name="revision_pending_empty">Belum ada jadwal murajaah.</string>
+    <string name="revision_done_empty">Belum ada murajaah yang selesai.</string>
+    <string name="revision_created">%1$d jadwal murajaah dibuat.</string>
+    <string name="revision_completed">Murajaah ditandai selesai.</string>
+    <string name="revision_badge_overdue">TERLEWAT</string>
+    <string name="revision_badge_today">HARI INI</string>
+    <string name="revision_badge_upcoming">MENDATANG</string>
+    <string name="revision_badge_done">SELESAI</string>
+    <string name="revision_meta_pending">%1$s • tahap %2$d</string>
+    <string name="revision_meta_done">Dijadwalkan %1$s • tahap %2$d</string>
+    <string name="revision_err_ayah_input">Isi nomor ayat awal dan akhir dengan angka.</string>
+    <string name="revision_err_ayah_missing">Surah %1$d ayat %2$d tidak ditemukan.</string>
+    <string name="revision_err_surah_pick">Pilih surah awal dan akhir.</string>
+    <string name="error_revision_no_goal">Belum ada target aktif. Buat target dulu sebelum menjadwalkan murajaah.</string>
+    <string name="error_revision_invalid_range">Ayat akhir tidak boleh sebelum ayat awal.</string>
+    <string name="error_revision_ayah_not_found">Ayat tidak ditemukan di database Al-Qur\'an.</string>
+    <string name="error_revision_no_interval">Pilih minimal satu jeda.</string>
+    <string name="error_revision_not_found">Jadwal murajaah tidak ditemukan.</string>
+    <string name="error_revision_already_done">Murajaah ini sudah selesai.</string>
+    <string name="stats_no_goal">Belum ada target aktif.</string>
+    <string name="stats_murajaah_summary">Terlewat: %1$d • Hari ini: %2$d • Mendatang: %3$d • Selesai: %4$d</string>
+    <string name="stats_btn_open_murajaah">Buka Murajaah</string>
 </resources>

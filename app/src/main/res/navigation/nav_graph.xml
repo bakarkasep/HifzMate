@@ -68,12 +68,21 @@
     <fragment
         android:id="@+id/historyFragment"
         android:name="lat.palm.hifzmate.ui.history.HistoryFragment"
-        android:label="Riwayat Progres" />
+        android:label="Riwayat Progres">
+        <action android:id="@+id/action_history_to_report" app:destination="@id/reportFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/statsFragment"
         android:name="lat.palm.hifzmate.ui.stats.StatsFragment"
-        android:label="Statistik &amp; Murajaah" />
+        android:label="Statistik &amp; Murajaah">
+        <action android:id="@+id/action_stats_to_revision" app:destination="@id/revisionFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/revisionFragment"
+        android:name="lat.palm.hifzmate.ui.revision.RevisionFragment"
+        android:label="Murajaah" />
 
     <fragment
         android:id="@+id/profileFragment"
