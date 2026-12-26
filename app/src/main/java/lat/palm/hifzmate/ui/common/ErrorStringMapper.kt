@@ -7,6 +7,7 @@ import lat.palm.hifzmate.domain.model.GoalPlanResult
 import lat.palm.hifzmate.domain.model.PlanWarning
 import lat.palm.hifzmate.domain.model.PlanWarningType
 import lat.palm.hifzmate.domain.model.ReportError
+import lat.palm.hifzmate.domain.model.RevisionError
 import lat.palm.hifzmate.domain.model.ScheduleError
 import lat.palm.hifzmate.domain.model.SurahAyahRange
 
@@ -30,6 +31,17 @@ object ErrorStringMapper {
             ReportError.INVALID_PARTIAL_RANGE -> R.string.error_report_invalid_partial
             ReportError.SESSION_NOT_FOUND -> R.string.error_report_session_not_found
             ReportError.SESSION_NOT_REPORTABLE -> R.string.error_report_not_reportable
+        }
+    }
+
+    fun getRevisionErrorMessage(error: RevisionError): Int {
+        return when (error) {
+            RevisionError.NO_ACTIVE_GOAL -> R.string.error_revision_no_goal
+            RevisionError.INVALID_RANGE -> R.string.error_revision_invalid_range
+            RevisionError.AYAH_NOT_FOUND -> R.string.error_revision_ayah_not_found
+            RevisionError.NO_INTERVAL_SELECTED -> R.string.error_revision_no_interval
+            RevisionError.ITEM_NOT_FOUND -> R.string.error_revision_not_found
+            RevisionError.ALREADY_DONE -> R.string.error_revision_already_done
         }
     }
 

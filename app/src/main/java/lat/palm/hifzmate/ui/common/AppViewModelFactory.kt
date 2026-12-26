@@ -8,6 +8,8 @@ import lat.palm.hifzmate.ui.history.HistoryViewModel
 import lat.palm.hifzmate.ui.plan.PlanViewModel
 import lat.palm.hifzmate.ui.profile.ProfileViewModel
 import lat.palm.hifzmate.ui.report.ReportViewModel
+import lat.palm.hifzmate.ui.revision.RevisionViewModel
+import lat.palm.hifzmate.ui.stats.StatsViewModel
 import lat.palm.hifzmate.ui.schedule.ScheduleViewModel
 import lat.palm.hifzmate.ui.session.SessionViewModel
 import lat.palm.hifzmate.ui.target.TargetViewModel
@@ -91,6 +93,25 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                             )
                         }
                     }
+                ) as T
+            }
+            modelClass.isAssignableFrom(RevisionViewModel::class.java) -> {
+                RevisionViewModel(
+                    createRevisionPlanUseCase = container.createRevisionPlanUseCase,
+                    completeRevisionUseCase = container.completeRevisionUseCase,
+                    revisionRepository = container.revisionRepository,
+                    quranReader = container.quranReader,
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    clock = container.clock,
+                    currentUserId = { container.currentUserId() }
+                ) as T
+            }
+            modelClass.isAssignableFrom(StatsViewModel::class.java) -> {
+                StatsViewModel(
+                    getDashboardStateUseCase = container.getDashboardStateUseCase,
+                    revisionRepository = container.revisionRepository,
+                    clock = container.clock,
+                    currentUserId = { container.currentUserId() }
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

@@ -56,7 +56,12 @@ class HistoryViewModel(
                         rangeText = goal.title,
                         slotDate = dateFormatter.format(ev.eventAt),
                         statusLabel = statusLabel,
-                        detailNote = detail
+                        detailNote = detail,
+                        sessionId = ev.sessionId,
+                        canCorrect = ev.sessionId != null && (
+                            ev.type == ProgressEventType.SESSION_REPORTED ||
+                                ev.type == ProgressEventType.REPORT_CORRECTED
+                            )
                     )
                 }
                 _historyState.postValue(UiState.Success(items))

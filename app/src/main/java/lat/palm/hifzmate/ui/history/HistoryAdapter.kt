@@ -1,13 +1,16 @@
 package lat.palm.hifzmate.ui.history
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.ItemHistoryReportBinding
 import lat.palm.hifzmate.ui.common.HistoryReportItem
 
-class HistoryAdapter : RecyclerView.Adapter<HistoryAdapter.VH>() {
+class HistoryAdapter(
+    private val onCorrect: (sessionId: Long) -> Unit
+) : RecyclerView.Adapter<HistoryAdapter.VH>() {
     private val items = mutableListOf<HistoryReportItem>()
 
     fun submitList(list: List<HistoryReportItem>) {
@@ -20,14 +23,17 @@ class HistoryAdapter : RecyclerView.Adapter<HistoryAdapter.VH>() {
         val binding = ItemHistoryReportBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return VH(binding)
+        return VH(binding, onCorrect)
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(items[position])
 
     override fun getItemCount(): Int = items.size
 
-    class VH(private val binding: ItemHistoryReportBinding) : RecyclerView.ViewHolder(binding.root) {
+    class VH(
+        private val binding: ItemHistoryReportBinding,
+        private val onCorrect: (Long) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: HistoryReportItem) {
             binding.tvHistoryRange.text = item.rangeText
             binding.tvHistoryStatus.text = item.statusLabel
@@ -39,8 +45,11 @@ class HistoryAdapter : RecyclerView.Adapter<HistoryAdapter.VH>() {
                     else -> R.drawable.bg_badge_amber
                 }
             )
-            binding.btnKoreksi.isEnabled = false
-            binding.btnBatalkan.isEnabled = false
+            val sessionId = item.sessionId
+            binding.btnKoreksi.visibility = if (item.canCorrect && sessionId != null) View.VISIBLE else View.GONE
+            binding.btnKoreksi.setOnClickListener { sessionId?.let(onCorrect) }
+            // Pembatalan laporan belum punya use case di domain, jadi tombolnya tidak ditampilkan.
+            binding.btnBatalkan.visibility = View.GONE
         }
     }
 }

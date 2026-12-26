@@ -44,7 +44,11 @@ data class HistoryReportItem(
     val rangeText: String,
     val slotDate: String,
     val statusLabel: String,
-    val detailNote: String
+    val detailNote: String,
+    /** Sesi asal laporan; null untuk event non-laporan. */
+    val sessionId: Long? = null,
+    /** True bila event ini laporan sesi yang bisa dikoreksi lewat layar Lapor. */
+    val canCorrect: Boolean = false
 )
 
 data class MurajaahItem(
