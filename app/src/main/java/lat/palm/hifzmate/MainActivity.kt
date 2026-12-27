@@ -21,15 +21,36 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.ActivityMainBinding
+import lat.palm.hifzmate.ui.common.LocationPermissionRequester
 import lat.palm.hifzmate.ui.common.PermissionDialogHelper
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), LocationPermissionRequester {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* Permission state is refreshed automatically in DashboardFragment.onResume() */ }
+
+    private var pendingLocationCallback: ((Boolean) -> Unit)? = null
+
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val granted = results.values.any { it }
+        pendingLocationCallback?.invoke(granted)
+        pendingLocationCallback = null
+    }
+
+    override fun requestLocationPermission(onResult: (Boolean) -> Unit) {
+        pendingLocationCallback = onResult
+        locationPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
 
     private val bottomBarDestinations = setOf(
         R.id.dashboardFragment,

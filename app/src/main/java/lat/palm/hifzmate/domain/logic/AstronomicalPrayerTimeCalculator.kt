@@ -9,6 +9,9 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.math.roundToLong
 
+// Sudut matahari terbenam (refraksi + jari-jari piringan matahari)
+private const val SUNSET_ANGLE_DEG = 0.833
+
 class AstronomicalPrayerTimeCalculator :
     PrayerTimeCalculator {
 
@@ -40,7 +43,14 @@ class AstronomicalPrayerTimeCalculator :
             decl
         )
 
+        val sunsetOffset = SolarMath.hourAngle(
+            SUNSET_ANGLE_DEG,
+            location.latitude,
+            decl
+        )
+
         require(fajrOffset.isFinite())
+        require(sunsetOffset.isFinite())
         require(ishaOffset.isFinite())
 
         val correction =
@@ -55,10 +65,14 @@ class AstronomicalPrayerTimeCalculator :
         val ishaUtc =
             dhuhrUtc + ishaOffset + correction
 
+        val maghribUtc =
+            dhuhrUtc + sunsetOffset + correction
+
         return PrayerTimes(
             fajr = toInstant(date, fajrUtc),
             dhuhr = toInstant(date, correctedDhuhrUtc),
-            isha = toInstant(date, ishaUtc)
+            isha = toInstant(date, ishaUtc),
+            maghrib = toInstant(date, maghribUtc)
         )
     }
 

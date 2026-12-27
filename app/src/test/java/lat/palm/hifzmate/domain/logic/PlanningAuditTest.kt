@@ -209,7 +209,7 @@ class PlanningAuditTest {
         )
 
         assertEquals(
-            listOf(Verse(289, 128.0), Verse(6081, 3.0)),
+            listOf(Verse(289, 128.0, 48), Verse(6081, 3.0, 596)),
             examples.map { it.toVerse() }
         )
 

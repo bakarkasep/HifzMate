@@ -276,4 +276,16 @@
     <string name="stats_no_goal">Belum ada target aktif.</string>
     <string name="stats_murajaah_summary">Terlewat: %1$d • Hari ini: %2$d • Mendatang: %3$d • Selesai: %4$d</string>
     <string name="stats_btn_open_murajaah">Buka Murajaah</string>
+    <string name="target_err_unexpected">Terjadi kesalahan saat menyimpan target. Coba lagi; bila terulang, hubungi pengembang.</string>
+    <string name="schedule_err_unexpected">Terjadi kesalahan saat menyimpan jadwal. Coba lagi.</string>
+
+    <string name="location_btn_use_gps">Gunakan lokasi saya (GPS)</string>
+    <string name="location_gps_hint">Atau isi manual di bawah.</string>
+    <string name="location_gps_searching">Mencari lokasi…</string>
+    <string name="location_gps_found">Lokasi ditemukan. Periksa nama kota lalu simpan.</string>
+    <string name="location_gps_found_no_city">Lokasi ditemukan, tetapi nama kota belum diketahui. Isi nama kota lalu simpan.</string>
+    <string name="location_gps_denied">Izin lokasi ditolak. Izinkan di pengaturan, atau isi manual.</string>
+    <string name="location_gps_disabled">GPS mati. Nyalakan lokasi di pengaturan perangkat, atau isi manual.</string>
+    <string name="location_gps_timeout">Lokasi belum ditemukan. Coba di tempat terbuka, atau isi manual.</string>
+    <string name="location_gps_failed">Gagal mengambil lokasi. Isi manual.</string>
 </resources>

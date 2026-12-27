@@ -1,6 +1,14 @@
 package lat.palm.hifzmate.ui.common
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.view.View
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import lat.palm.hifzmate.HifzMateApp
+import lat.palm.hifzmate.domain.model.DeviceLocationResult
 import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -32,6 +40,8 @@ object LocationDialogHelper {
             .setNegativeButton(R.string.location_dialog_cancel, null)
             .setPositiveButton(R.string.location_dialog_save, null)
             .create()
+
+        setupGps(context, binding, dialog)
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -84,5 +94,72 @@ object LocationDialogHelper {
             }
         }
         dialog.show()
+    }
+
+    private fun findActivity(context: Context): Activity? {
+        var c: Context? = context
+        while (c is ContextWrapper) {
+            if (c is Activity) return c
+            c = c.baseContext
+        }
+        return null
+    }
+
+    /** Tombol "Gunakan lokasi saya": minta izin bila perlu, ambil lokasi, isi kolom (belum disimpan). */
+    private fun setupGps(context: Context, binding: DialogLocationBinding, dialog: AlertDialog) {
+        val activity = findActivity(context)
+        val provider = (context.applicationContext as? HifzMateApp)?.container?.deviceLocationProvider
+        val owner = activity as? LifecycleOwner
+        if (provider == null || owner == null) {
+            binding.btnUseGps.visibility = View.GONE
+            binding.tvGpsStatus.visibility = View.GONE
+            return
+        }
+
+        fun setStatus(resId: Int) = binding.tvGpsStatus.setText(resId)
+
+        fun fetch() {
+            binding.btnUseGps.isEnabled = false
+            setStatus(R.string.location_gps_searching)
+            owner.lifecycleScope.launch {
+                val result = provider.getCurrentLocation()
+                if (!dialog.isShowing) return@launch
+                binding.btnUseGps.isEnabled = true
+                when (result) {
+                    is DeviceLocationResult.Found -> {
+                        val loc = result.location
+                        binding.etLatitude.setText(String.format(java.util.Locale.US, "%.6f", loc.latitude))
+                        binding.etLongitude.setText(String.format(java.util.Locale.US, "%.6f", loc.longitude))
+                        binding.etZoneId.setText(loc.zoneId.id)
+                        if (loc.cityName != null) {
+                            binding.etCityName.setText(loc.cityName)
+                            setStatus(R.string.location_gps_found)
+                        } else {
+                            setStatus(R.string.location_gps_found_no_city)
+                        }
+                    }
+                    is DeviceLocationResult.PermissionDenied -> setStatus(R.string.location_gps_denied)
+                    is DeviceLocationResult.ProviderDisabled -> setStatus(R.string.location_gps_disabled)
+                    is DeviceLocationResult.Timeout -> setStatus(R.string.location_gps_timeout)
+                    is DeviceLocationResult.Failed -> setStatus(R.string.location_gps_failed)
+                }
+            }
+        }
+
+        binding.btnUseGps.setOnClickListener {
+            if (provider.hasPermission()) {
+                fetch()
+            } else {
+                val requester = activity as? LocationPermissionRequester
+                if (requester == null) {
+                    setStatus(R.string.location_gps_denied)
+                } else {
+                    requester.requestLocationPermission { granted ->
+                        if (!dialog.isShowing) return@requestLocationPermission
+                        if (granted) fetch() else setStatus(R.string.location_gps_denied)
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,9 +1,11 @@
 package lat.palm.hifzmate.ui.target
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 import lat.palm.hifzmate.domain.model.ChangeGoalResult
 import lat.palm.hifzmate.domain.model.CreateGoalResult
@@ -59,6 +61,19 @@ class TargetViewModel(
     private val currentUserId: suspend () -> Long
 ) : ViewModel() {
 
+    /**
+     * Penjaga terakhir: exception tak terduga (database, alarm, dsb.) tidak boleh mematikan aplikasi.
+     * Penyebab asli dicatat ke logcat dengan tag "HifzMateTarget".
+     */
+    private val errorHandler = CoroutineExceptionHandler { _, e ->
+        Log.e("HifzMateTarget", "Kesalahan tak terduga pada layar Target", e)
+        _targetState.postValue(
+            TargetResultState.Error(
+                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_unexpected)
+            )
+        )
+    }
+
     private val _targetState = MutableLiveData<TargetResultState>(TargetResultState.Idle)
     val targetState: LiveData<TargetResultState> = _targetState
 
@@ -70,13 +85,13 @@ class TargetViewModel(
     }
 
     fun loadLocation() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             _currentLocation.postValue(userSettingsRepository.get().location)
         }
     }
 
     fun saveLocation(location: GeoLocation) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             userSettingsRepository.saveLocation(location)
             _currentLocation.postValue(location)
         }
@@ -95,7 +110,7 @@ class TargetViewModel(
         durationMonths: Int,
         capacity: Double
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             _targetState.value = TargetResultState.Loading
             val settings = userSettingsRepository.get()
             val location = settings.location
@@ -238,14 +253,14 @@ class TargetViewModel(
     }
 
     fun confirmCreateGoal(title: String, request: GoalPlanRequest) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             _targetState.value = TargetResultState.Loading
             executeCreateGoal(title, request, acceptWarnings = true)
         }
     }
 
     fun confirmChangeGoal(preview: ChangeGoalResult.Preview) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             _targetState.value = TargetResultState.Loading
             when (val res = changeGoalUseCase.confirm(preview, confirmed = true)) {
                 is ChangeGoalResult.Changed -> {

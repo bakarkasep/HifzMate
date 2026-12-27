@@ -15,11 +15,13 @@ class SlotBuilder(
         existing: Map<Pair<LocalDate, Long>, ExistingSession>,
         startDate: LocalDate,
         deadline: LocalDate,
-        location: GeoLocation,
-        method: MethodParams
+        location: GeoLocation?,
+        method: MethodParams?,
+        zone: ZoneId? = null
     ): List<SessionSlot> {
 
-        val zone = location.zoneId
+        // Tanpa lokasi (hanya jadwal jam bebas) zona waktu perangkat dipakai.
+        val zone = zone ?: location?.zoneId ?: ZoneId.systemDefault()
 
         val slots = ArrayList<SessionSlot>()
 
@@ -38,7 +40,15 @@ class SlotBuilder(
                     it.kind == ScheduleKind.PRAYER_BASED
                 }
             ) {
-                prayer.calculate(d, location, method)
+                prayer.calculate(
+                    d,
+                    requireNotNull(location) {
+                        "Lokasi wajib untuk jadwal berbasis waktu salat"
+                    },
+                    requireNotNull(method) {
+                        "Metode waktu salat wajib untuk jadwal berbasis waktu salat"
+                    }
+                )
             } else {
                 null
             }
@@ -84,6 +94,9 @@ class SlotBuilder(
             PrayerKey.FAJR -> t.fajr
 
             PrayerKey.ISHA -> t.isha
+
+            PrayerKey.MAGHRIB -> t.maghrib
+                ?: error("Waktu Maghrib belum dihitung")
 
             else -> error(
                 "prayerKey wajib untuk PRAYER_BASED"

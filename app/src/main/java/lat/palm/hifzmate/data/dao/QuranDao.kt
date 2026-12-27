@@ -88,6 +88,14 @@ interface QuranDao {
     suspend fun getFirstAyahIdFromPage(page: Int): Int?
 
     @Query("""
+        SELECT page AS page, SUM(word_count) AS total
+        FROM quran_ayah
+        WHERE page IN (:pages)
+        GROUP BY page
+    """)
+    suspend fun getPageWordTotals(pages: List<Int>): List<PageWordTotal>
+
+    @Query("""
         SELECT id FROM quran_ayah
         WHERE page <= :page
         ORDER BY id DESC
@@ -95,3 +103,10 @@ interface QuranDao {
     """)
     suspend fun getLastAyahIdUpToPage(page: Int): Int?
 }
+
+
+/** Hasil agregasi total kata per halaman. */
+data class PageWordTotal(
+    val page: Int,
+    val total: Int
+)

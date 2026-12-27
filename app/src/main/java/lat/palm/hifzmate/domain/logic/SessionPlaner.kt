@@ -11,7 +11,8 @@ fun planSessions(
     slots: List<SessionSlot>,
     activeScheduleCount: Int,
     t: Instant,
-    capacity: Double?
+    capacity: Double?,
+    pageWordTotals: Map<Int, Int> = emptyMap()
 ): Plan {
 
     if (remaining.isEmpty()) {
@@ -38,7 +39,8 @@ fun planSessions(
 
     val segments = splitVerses(
         remaining,
-        sp
+        sp,
+        pageWordTotals
     )
 
     val warnings = RealismChecker.check(

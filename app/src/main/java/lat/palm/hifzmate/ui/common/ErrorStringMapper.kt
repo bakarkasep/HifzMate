@@ -1,6 +1,7 @@
 package lat.palm.hifzmate.ui.common
 
 import android.content.Context
+import java.util.Locale
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.domain.model.CreateGoalError
 import lat.palm.hifzmate.domain.model.GoalPlanResult
@@ -77,9 +78,22 @@ object ErrorStringMapper {
                 PlanWarningType.SINGLE_AYAH_OVER_CAPACITY,
                 PlanWarningType.SEGMENT_OVER_CAPACITY ->
                     context.getString(R.string.dashboard_warning_realism)
+                PlanWarningType.HEAVY_SESSION ->
+                    context.getString(
+                        R.string.warning_heavy_session,
+                        formatPages(warning.maxPages)
+                    )
+                PlanWarningType.VERY_HEAVY_SESSION ->
+                    context.getString(
+                        R.string.warning_very_heavy_session,
+                        formatPages(warning.maxPages)
+                    )
             }
         }
     }
+
+    private fun formatPages(pages: Double?): String =
+        String.format(Locale.forLanguageTag("id-ID"), "%.1f", pages ?: 0.0)
 
     fun formatRange(context: Context, ranges: List<SurahAyahRange>): String {
         if (ranges.isEmpty()) return context.getString(R.string.dashboard_no_session_range)
