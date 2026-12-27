@@ -3,6 +3,7 @@ package lat.palm.hifzmate.domain.usecase
 import lat.palm.hifzmate.domain.logic.*
 import lat.palm.hifzmate.domain.model.*
 import lat.palm.hifzmate.domain.repository.*
+import java.time.ZoneId
 
 class GetDashboardStateUseCase(
     private val goals: GoalRepository,
@@ -161,6 +162,10 @@ class GetDashboardStateUseCase(
                 settings.prayerMethodKey
             )
 
+            // Lokasi dan metode hanya wajib untuk jadwal berbasis waktu salat
+            val needsLocation =
+                TargetSchedules.needsLocation(activeSchedules)
+
             val scheduleStatus = when {
 
                 remaining.isEmpty() ->
@@ -173,20 +178,23 @@ class GetDashboardStateUseCase(
                     DashboardScheduleStatus
                         .NO_ACTIVE_SCHEDULE
 
-                location == null ->
+                needsLocation && location == null ->
 
                     DashboardScheduleStatus
                         .LOCATION_REQUIRED
 
-                method == null ->
+                needsLocation && method == null ->
 
                     DashboardScheduleStatus
                         .UNSUPPORTED_PRAYER_METHOD
 
                 else -> {
 
+                    val zone = location?.zoneId
+                        ?: ZoneId.systemDefault()
+
                     val today = now
-                        .atZone(location.zoneId)
+                        .atZone(zone)
                         .toLocalDate()
 
                     val existingForSlots =
@@ -210,8 +218,14 @@ class GetDashboardStateUseCase(
                         ),
                         deadline = goal.deadlineDate,
                         location = location,
-                        method = method
+                        method = method,
+                        zone = zone
                     )
+
+                    val pageWordTotals =
+                        quranReader.getPageWordTotals(
+                            remainingAyahs.map { it.page }.toSet()
+                        )
 
                     availableSlotCount =
                         availableSlots(slots, now).size
@@ -223,7 +237,8 @@ class GetDashboardStateUseCase(
                             activeScheduleCount =
                                 activeSchedules.size,
                             t = now,
-                            capacity = goal.capacityPerSession
+                            capacity = goal.capacityPerSession,
+                            pageWordTotals = pageWordTotals
                         )
                     ) {
 

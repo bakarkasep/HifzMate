@@ -185,17 +185,31 @@ class RecalculatePlanUseCase(
             // 7. Ambil lokasi dan metode waktu salat
             val settings = settingsRepository.get()
 
+            // Lokasi dan metode hanya wajib untuk jadwal berbasis waktu salat
+            val needsLocation =
+                TargetSchedules.needsLocation(activeSchedules)
+
             val location = settings.location
-                ?: return RecalculatePlanResult.LocationRequired
 
-            val method = methodResolver(
-                settings.prayerMethodKey
-            ) ?: return RecalculatePlanResult
-                .UnsupportedPrayerMethod(
+            if (needsLocation && location == null) {
+                return RecalculatePlanResult.LocationRequired
+            }
+
+            val method: MethodParams? = if (needsLocation) {
+                methodResolver(
                     settings.prayerMethodKey
-                )
+                ) ?: return RecalculatePlanResult
+                    .UnsupportedPrayerMethod(
+                        settings.prayerMethodKey
+                    )
+            } else {
+                null
+            }
 
-            val today = now.atZone(location.zoneId)
+            val zone = location?.zoneId
+                ?: java.time.ZoneId.systemDefault()
+
+            val today = now.atZone(zone)
                 .toLocalDate()
 
             val firstDate = maxOf(
@@ -222,7 +236,12 @@ class RecalculatePlanUseCase(
                 startDate = firstDate,
                 deadline = goal.deadlineDate,
                 location = location,
-                method = method
+                method = method,
+                zone = zone
+            )
+
+            val pageWordTotals = quranReader.getPageWordTotals(
+                ayahs.map { it.page }.toSet()
             )
 
             // 9. Hitung ulang pembagian materi
@@ -231,7 +250,8 @@ class RecalculatePlanUseCase(
                 slots = slots,
                 activeScheduleCount = activeSchedules.size,
                 t = now,
-                capacity = goal.capacityPerSession
+                capacity = goal.capacityPerSession,
+                pageWordTotals = pageWordTotals
             )
         }
 

@@ -89,6 +89,10 @@ class ScheduleFragment : Fragment() {
                     Toast.makeText(requireContext(), R.string.schedule_restored, Toast.LENGTH_SHORT).show()
                     viewModel.clearEvent()
                 }
+                is ScheduleActionEvent.Failed -> {
+                    Toast.makeText(requireContext(), R.string.schedule_err_unexpected, Toast.LENGTH_LONG).show()
+                    viewModel.clearEvent()
+                }
                 is ScheduleActionEvent.Error -> {
                     val msg = getString(ErrorStringMapper.getScheduleErrorMessage(event.code))
                     Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()

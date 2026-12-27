@@ -13,6 +13,7 @@ data class QuranAyah(
 fun QuranAyah.toVerse(): Verse {
     return Verse(
         id = id,
-        weight = wordCount.toDouble()
+        weight = wordCount.toDouble(),
+        page = page
     )
 }

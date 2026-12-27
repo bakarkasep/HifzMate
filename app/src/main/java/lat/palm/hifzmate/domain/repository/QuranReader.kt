@@ -27,4 +27,13 @@ interface QuranReader {
     suspend fun getLastAyahIdUpToPage(page: Int): Int?
 
     suspend fun ayahExists(id: Int): Boolean
+
+    /**
+     * Total kata tiap halaman Mushaf (halaman utuh, bukan hanya rentang target).
+     * Dipakai untuk memperkirakan beban sesi dalam halaman. Implementasi bawaan
+     * mengembalikan peta kosong (perencana lalu memakai total dari rentang saja).
+     */
+    suspend fun getPageWordTotals(
+        pages: Collection<Int>
+    ): Map<Int, Int> = emptyMap()
 }

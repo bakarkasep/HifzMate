@@ -3,6 +3,7 @@ package lat.palm.hifzmate.domain.usecase
 import lat.palm.hifzmate.domain.logic.*
 import lat.palm.hifzmate.domain.model.*
 import lat.palm.hifzmate.domain.repository.*
+import java.time.ZoneId
 
 class CalculatePlanUseCase(
     private val quranReader: QuranReader,
@@ -23,8 +24,8 @@ class CalculatePlanUseCase(
         request: GoalPlanRequest
     ): GoalPlanResult {
 
-        // 1. Validasi tenggat
-        if (!request.deadlineDate.isAfter(request.startDate)) {
+        // 1. Validasi tenggat (tenggat hari ini diperbolehkan)
+        if (request.deadlineDate.isBefore(request.startDate)) {
             return GoalPlanResult.Rejected(
                 CreateGoalError.INVALID_DEADLINE
             )
@@ -42,16 +43,30 @@ class CalculatePlanUseCase(
         // 3. Ambil pengaturan pengguna
         val settings = settingsRepository.get()
 
+        // Lokasi dan metode salat hanya wajib bila ada jadwal berbasis waktu salat.
+        val needsLocation = TargetSchedules.needsLocation(
+            request.schedules ?: defaultSchedules()
+        )
+
         val location = settings.location
-            ?: return GoalPlanResult.Rejected(
+
+        if (needsLocation && location == null) {
+            return GoalPlanResult.Rejected(
                 CreateGoalError.LOCATION_REQUIRED
             )
+        }
 
-        val method = methodResolver(
-            settings.prayerMethodKey
-        ) ?: return GoalPlanResult.UnsupportedPrayerMethod(
-            settings.prayerMethodKey
-        )
+        val method: MethodParams? = if (needsLocation) {
+            methodResolver(
+                settings.prayerMethodKey
+            ) ?: return GoalPlanResult.UnsupportedPrayerMethod(
+                settings.prayerMethodKey
+            )
+        } else {
+            null
+        }
+
+        val zone = location?.zoneId ?: ZoneId.systemDefault()
 
         // 4. Validasi rentang ayat
         val range = request.range as? RangeResult.Valid
@@ -161,12 +176,12 @@ class CalculatePlanUseCase(
         val t = referenceTime(
             now,
             request.startDate,
-            location.zoneId
+            zone
         )
 
         val firstDate = maxOf(
             request.startDate,
-            t.atZone(location.zoneId).toLocalDate()
+            t.atZone(zone).toLocalDate()
         )
 
         // 10. Bangun slot sesi
@@ -176,16 +191,22 @@ class CalculatePlanUseCase(
             startDate = firstDate,
             deadline = request.deadlineDate,
             location = location,
-            method = method
+            method = method,
+            zone = zone
         )
 
         // 11. Hitung rencana hafalan
+        val pageWordTotals = quranReader.getPageWordTotals(
+            ayahs.map { it.page }.toSet()
+        )
+
         val plan = planSessions(
             remaining = remaining,
             slots = slots,
             activeScheduleCount = activeScheduleCount,
             t = t,
-            capacity = request.capacityPerSession
+            capacity = request.capacityPerSession,
+            pageWordTotals = pageWordTotals
         )
 
         // 12. Kembalikan hasil

@@ -28,7 +28,9 @@ import lat.palm.hifzmate.domain.logic.AstronomicalPrayerTimeCalculator
 import lat.palm.hifzmate.domain.logic.SessionRangeFormatter
 import lat.palm.hifzmate.domain.logic.SlotBuilder
 import lat.palm.hifzmate.domain.model.DashboardReminderPermissions
+import lat.palm.hifzmate.data.location.AndroidDeviceLocationProvider
 import lat.palm.hifzmate.domain.repository.Clock
+import lat.palm.hifzmate.domain.repository.DeviceLocationProvider
 import lat.palm.hifzmate.domain.repository.ReminderScheduler
 import lat.palm.hifzmate.domain.usecase.CalculatePlanUseCase
 import lat.palm.hifzmate.domain.usecase.ChangeGoalUseCase
@@ -104,6 +106,11 @@ class AppContainer(context: Context) {
 
     val quranReader by lazy {
         QuranReaderImpl(quranRepository)
+    }
+
+    /** Lokasi perangkat (GPS lewat LocationManager). */
+    val deviceLocationProvider: DeviceLocationProvider by lazy {
+        AndroidDeviceLocationProvider(appContext)
     }
 
     val transactionRunner: TransactionRunner by lazy {

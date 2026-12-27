@@ -69,4 +69,13 @@ class QuranRepository(
     suspend fun getLastAyahIdUpToPage(page: Int): Int? {
         return quranDao.getLastAyahIdUpToPage(page)
     }
+
+    suspend fun getPageWordTotals(
+        pages: Collection<Int>
+    ): Map<Int, Int> {
+        if (pages.isEmpty()) return emptyMap()
+        return pages.distinct().chunked(500).flatMap {
+            quranDao.getPageWordTotals(it)
+        }.associate { it.page to it.total }
+    }
 }

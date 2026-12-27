@@ -26,6 +26,17 @@ sealed interface GoalPlanResult {
 
         val hasWarning: Boolean
             get() = plan.hasWarning
+
+        /** Rata-rata beban per sesi (halaman); 0,0 bila halaman tidak diketahui. */
+        val averagePagesPerSession: Double
+            get() = plan.assignments
+                .map { it.second.estimatedPages }
+                .let { if (it.isEmpty()) 0.0 else it.average() }
+
+        /** Beban sesi terberat (halaman); 0,0 bila halaman tidak diketahui. */
+        val maxPagesPerSession: Double
+            get() = plan.assignments
+                .maxOfOrNull { it.second.estimatedPages } ?: 0.0
     }
 
     data class Rejected(

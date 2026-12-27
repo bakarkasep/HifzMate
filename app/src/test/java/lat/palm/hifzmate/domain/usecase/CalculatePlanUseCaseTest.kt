@@ -163,12 +163,65 @@ class CalculatePlanUseCaseTest {
     fun rejectInvalidDeadline() = runBlocking {
 
         val result = useCase(
-            request().copy(deadlineDate = monday)
+            request().copy(deadlineDate = monday.minusDays(1))
         )
 
         assertEquals(
             GoalPlanResult.Rejected(
                 CreateGoalError.INVALID_DEADLINE
+            ),
+            result
+        )
+    }
+
+    @Test
+    fun acceptDeadlineToday() = runBlocking {
+
+        // Senin 10:00: Subuh sudah lewat, hanya Isya (19:00) yang tersisa
+        val result = useCase(
+            request().copy(deadlineDate = monday)
+        )
+
+        assertTrue(result is GoalPlanResult.Ready)
+
+        assertEquals(
+            1,
+            (result as GoalPlanResult.Ready).availableSlotCount
+        )
+    }
+
+    @Test
+    fun freeHourScheduleNeedsNoLocation() = runBlocking {
+
+        location = null
+
+        val result = useCase(
+            request().copy(
+                schedules = listOf(customSchedule(minute = 1080))
+            )
+        )
+
+        assertTrue(result is GoalPlanResult.Ready)
+
+        assertTrue(
+            (result as GoalPlanResult.Ready).sessionCount >= 1
+        )
+    }
+
+    @Test
+    fun prayerScheduleStillNeedsLocation() = runBlocking {
+
+        location = null
+
+        val result = useCase(
+            request().copy(
+                schedules = listOf(TargetSchedules.subuh())
+            )
+        )
+
+        assertEquals(
+            GoalPlanResult.Rejected(
+                CreateGoalError.LOCATION_REQUIRED
             ),
             result
         )

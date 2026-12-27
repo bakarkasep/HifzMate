@@ -507,7 +507,7 @@ class CreateGoalUseCaseTest {
 
         val result = useCase(
             "Target Hafalan",
-            request().copy(deadlineDate = startDate)
+            request().copy(deadlineDate = startDate.minusDays(1))
         )
 
         assertTrue(

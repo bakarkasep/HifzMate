@@ -8,6 +8,12 @@ import kotlin.math.ceil
 
 object RealismChecker {
 
+    /** Batas beban sesi (halaman Mushaf). */
+    const val HEAVY_PAGES = 1.0
+    const val VERY_HEAVY_PAGES = 2.0
+
+    private const val EPS = 1e-6
+
     fun check(
         remaining: List<Verse>,
         availableSlotCount: Int,
@@ -63,6 +69,30 @@ object RealismChecker {
 
             // SEGMENT_OVER_CAPACITY:
             // Menunggu persetujuan O-19.
+        }
+
+        // Beban per sesi dalam halaman Mushaf (tanpa masukan kapasitas)
+        val maxPages = segments.maxOfOrNull { it.estimatedPages } ?: 0.0
+
+        if (maxPages > VERY_HEAVY_PAGES + EPS) {
+
+            warnings += PlanWarning(
+                type = PlanWarningType.VERY_HEAVY_SESSION,
+                heavySessionCount = segments.count {
+                    it.estimatedPages > VERY_HEAVY_PAGES + EPS
+                },
+                maxPages = maxPages
+            )
+
+        } else if (maxPages > HEAVY_PAGES + EPS) {
+
+            warnings += PlanWarning(
+                type = PlanWarningType.HEAVY_SESSION,
+                heavySessionCount = segments.count {
+                    it.estimatedPages > HEAVY_PAGES + EPS
+                },
+                maxPages = maxPages
+            )
         }
 
         return warnings

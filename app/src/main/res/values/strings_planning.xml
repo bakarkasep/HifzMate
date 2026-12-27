@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="warning_heavy_session">Ada sesi yang cukup berat (sekitar %1$s halaman). Pertimbangkan tenggat yang lebih panjang.</string>
+    <string name="warning_very_heavy_session">Ada sesi yang sangat berat (sekitar %1$s halaman). Sebaiknya perpanjang tenggat atau perkecil rentang ayat.</string>
+</resources>

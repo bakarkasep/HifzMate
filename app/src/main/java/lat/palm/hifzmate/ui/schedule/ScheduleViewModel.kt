@@ -1,10 +1,12 @@
 package lat.palm.hifzmate.ui.schedule
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 import lat.palm.hifzmate.domain.model.GeoLocation
 import lat.palm.hifzmate.domain.model.Outcome
@@ -31,6 +33,8 @@ sealed interface ScheduleActionEvent {
     object Saved : ScheduleActionEvent
     object Restored : ScheduleActionEvent
     data class Error(val code: ScheduleError) : ScheduleActionEvent
+    /** Kesalahan tak terduga; penyebab asli ada di logcat (tag HifzMateSchedule). */
+    object Failed : ScheduleActionEvent
 }
 
 class ScheduleViewModel(
@@ -42,6 +46,11 @@ class ScheduleViewModel(
 
     private val _uiState = MutableLiveData<UiState<ScheduleUiData>>(UiState.Loading)
     val uiState: LiveData<UiState<ScheduleUiData>> = _uiState
+
+    private val errorHandler = CoroutineExceptionHandler { _, e ->
+        Log.e("HifzMateSchedule", "Kesalahan tak terduga pada layar Jadwal", e)
+        _actionEvent.postValue(ScheduleActionEvent.Failed)
+    }
 
     private val _actionEvent = MutableLiveData<ScheduleActionEvent?>()
     val actionEvent: LiveData<ScheduleActionEvent?> = _actionEvent
@@ -107,7 +116,7 @@ class ScheduleViewModel(
     }
 
     fun saveLocation(location: GeoLocation) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             userSettingsRepository.saveLocation(location)
             currentLocation = location
             val existing = (_uiState.value as? UiState.Success)?.data
@@ -120,7 +129,7 @@ class ScheduleViewModel(
     fun setScheduleEnabled(schedule: ReminderSchedule?, enabled: Boolean) {
         val goalId = activeGoalId ?: return
         val target = schedule ?: return
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             when (val res = manageReminderScheduleUseCase.setEnabled(goalId, target.id, enabled)) {
                 is Outcome.Success -> _actionEvent.postValue(ScheduleActionEvent.Saved)
                 is Outcome.Failure -> _actionEvent.postValue(ScheduleActionEvent.Error(res.code))
@@ -130,7 +139,7 @@ class ScheduleViewModel(
 
     fun restoreDefaults() {
         val goalId = activeGoalId ?: return
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             when (val res = manageReminderScheduleUseCase.restoreDefaults(goalId)) {
                 is Outcome.Success -> _actionEvent.postValue(ScheduleActionEvent.Restored)
                 is Outcome.Failure -> _actionEvent.postValue(ScheduleActionEvent.Error(res.code))

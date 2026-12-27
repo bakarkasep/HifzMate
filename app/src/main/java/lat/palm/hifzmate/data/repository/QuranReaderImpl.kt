@@ -58,6 +58,12 @@ class QuranReaderImpl(
         return quranRepository.getAyahById(id) != null
     }
 
+    override suspend fun getPageWordTotals(
+        pages: Collection<Int>
+    ): Map<Int, Int> {
+        return quranRepository.getPageWordTotals(pages)
+    }
+
     private fun QuranAyahEntity.toDomain(): QuranAyah {
         return QuranAyah(
             id = id,

@@ -576,6 +576,15 @@ class GetDashboardStateUseCaseTest {
     @Test
     fun handleMissingLocation() = runBlocking {
 
+        // Lokasi hanya wajib untuk jadwal berbasis waktu salat
+        storedSchedules[0] = storedSchedules[0].copy(
+            kind = ScheduleKind.PRAYER_BASED,
+            prayerKey = PrayerKey.FAJR,
+            timeOfDayMinutes = null,
+            endRule = EndRule.UNTIL_DHUHR,
+            endMinutes = null
+        )
+
         location = null
 
         val result = useCase() as DashboardState.Ready
@@ -588,6 +597,15 @@ class GetDashboardStateUseCaseTest {
 
     @Test
     fun handleUnsupportedPrayerMethod() = runBlocking {
+
+        // Lokasi hanya wajib untuk jadwal berbasis waktu salat
+        storedSchedules[0] = storedSchedules[0].copy(
+            kind = ScheduleKind.PRAYER_BASED,
+            prayerKey = PrayerKey.FAJR,
+            timeOfDayMinutes = null,
+            endRule = EndRule.UNTIL_DHUHR,
+            endMinutes = null
+        )
 
         methodKey = "UNKNOWN"
 
