@@ -35,17 +35,20 @@ object BackgroundJobs {
      */
     suspend fun dailyPlan(g: BackgroundGraph) {
         g.markMissedSessions()
-        g.goals.getActive()?.let { g.recalculatePlan(it.id) }
+        g.goals.getAllActive().forEach { g.recalculatePlan(it.id) }
         g.scheduler.rescheduleAll()
     }
 
     /**
      * Hitung ulang sekali jalan, misalnya setelah jam atau zona waktu berubah (TC-33).
-     * @param goalId null berarti target aktif
+     * @param goalId null berarti semua target aktif
      */
     suspend fun recalculate(g: BackgroundGraph, goalId: Long?) {
-        val id = goalId ?: g.goals.getActive()?.id
-        if (id != null) g.recalculatePlan(id)
+        if (goalId != null) {
+            g.recalculatePlan(goalId)
+        } else {
+            g.goals.getAllActive().forEach { g.recalculatePlan(it.id) }
+        }
         g.scheduler.rescheduleAll()
     }
 }

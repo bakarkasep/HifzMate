@@ -14,9 +14,10 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.FragmentDashboardBinding
+import lat.palm.hifzmate.databinding.ItemDashboardGoalBinding
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
-import lat.palm.hifzmate.ui.common.DashboardUiModel
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 import lat.palm.hifzmate.ui.common.LocationDialogHelper
 import lat.palm.hifzmate.ui.common.UiState
@@ -29,9 +30,6 @@ class DashboardFragment : Fragment() {
         AppViewModelFactory((requireActivity().application as HifzMateApp).container)
     }
 
-    private var hideStreakBadge = false
-    private var lastDashboard: DashboardUiModel? = null
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
@@ -42,8 +40,8 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnBukaSesi.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_session)
+        binding.btnAddGoal.setOnClickListener {
+            findNavController().navigate(R.id.action_dashboard_to_target)
         }
         binding.btnSetLocation.setOnClickListener {
             LocationDialogHelper.show(requireContext(), viewModel.currentLocation.value) { loc ->
@@ -51,25 +49,16 @@ class DashboardFragment : Fragment() {
                 Toast.makeText(requireContext(), R.string.location_saved, Toast.LENGTH_SHORT).show()
             }
         }
-        binding.tvToggleStreak.setOnClickListener {
-            hideStreakBadge = !hideStreakBadge
-            lastDashboard?.let { renderStreak(it) }
-        }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
             when (state) {
-                is UiState.Loading -> {
-                    binding.tvDashboardData.text = getString(R.string.dashboard_loading)
-                    binding.tvDashboardSubtitle.text = ""
-                }
+                is UiState.Loading -> Unit
                 is UiState.Error -> {
-                    binding.tvDashboardData.text = getString(R.string.dashboard_data_error)
-                    binding.tvDashboardSubtitle.text = state.message
+                    binding.goalCardContainer.removeAllViews()
+                    binding.tvDashboardEmpty.visibility = View.VISIBLE
+                    binding.tvDashboardEmpty.text = getString(R.string.dashboard_data_error)
                 }
-                is UiState.Success -> {
-                    lastDashboard = state.data
-                    renderDashboard(state.data)
-                }
+                is UiState.Success -> render(state.data)
             }
         }
     }
@@ -79,57 +68,10 @@ class DashboardFragment : Fragment() {
         viewModel.loadDashboardState()
     }
 
-    private fun renderDashboard(d: DashboardUiModel) {
+    private fun render(d: DashboardScreenUi) {
         val ctx = requireContext()
 
-        if (!d.hasActiveGoal) {
-            binding.tvTargetBannerLabel.text = getString(R.string.dashboard_no_target)
-            binding.tvDashboardData.text = if (d.isDataError) {
-                getString(R.string.dashboard_data_error)
-            } else {
-                getString(R.string.dashboard_no_target)
-            }
-            binding.tvDashboardSubtitle.text = if (d.isDataError) {
-                getString(R.string.dashboard_data_error_desc)
-            } else {
-                getString(R.string.dashboard_no_target_desc)
-            }
-            binding.progressBar.progress = 0
-            binding.tvTodayRange.text = getString(R.string.dashboard_no_session_range)
-            binding.tvTodaySlot.text = getString(R.string.dashboard_no_slot_active)
-            binding.cardRealismWarning.visibility = View.GONE
-            binding.cardPermissionWarning.visibility = View.GONE
-            binding.tvStreakBadge.visibility = View.GONE
-            binding.tvToggleStreak.visibility = View.GONE
-            binding.cardLocationWarning.visibility = if (d.locationRequired) View.VISIBLE else View.GONE
-            return
-        }
-
-        binding.cardLocationWarning.visibility = View.GONE
-        binding.tvTargetBannerLabel.text = getString(R.string.dashboard_active_target)
-        binding.tvDashboardData.text = d.targetTitle
-        binding.tvDashboardSubtitle.text = getString(
-            R.string.dashboard_progress_format,
-            d.masteredAyahCount,
-            d.totalAyahCount,
-            d.remainingAyahCount
-        )
-        binding.progressBar.progress = d.progressPercent
-
-        renderStreak(d)
-
-        val warningMessages = buildList {
-            if (d.showNoActiveScheduleWarning) add(getString(R.string.dashboard_warning_no_schedule))
-            if (d.showNoTimeLeftWarning) add(getString(R.string.dashboard_warning_no_time_left))
-            val realism = ErrorStringMapper.formatWarnings(ctx, d.warnings)
-            if (realism.isNotEmpty()) add(realism)
-        }
-        if (warningMessages.isNotEmpty()) {
-            binding.cardRealismWarning.visibility = View.VISIBLE
-            binding.tvRealismWarning.text = warningMessages.joinToString("\n")
-        } else {
-            binding.cardRealismWarning.visibility = View.GONE
-        }
+        binding.cardLocationWarning.visibility = if (d.locationRequired) View.VISIBLE else View.GONE
 
         val permissionMessages = buildList {
             if (d.showNotificationWarning) add(getString(R.string.warning_permissions_notif))
@@ -146,34 +88,67 @@ class DashboardFragment : Fragment() {
             binding.cardPermissionWarning.visibility = View.GONE
         }
 
-        binding.tvTodayRange.text = ErrorStringMapper.formatRange(ctx, d.nextSessionRanges)
-        binding.tvTodaySlot.text = d.nextSessionSlotLabel?.let { label ->
-            getString(R.string.dashboard_slot_format, label, d.nextSessionAyahCount)
-        } ?: getString(R.string.dashboard_no_slot_active)
-    }
-
-    private fun renderStreak(d: DashboardUiModel) {
-        if (!d.hasActiveGoal) {
-            binding.tvStreakBadge.visibility = View.GONE
-            binding.tvToggleStreak.visibility = View.GONE
+        binding.goalCardContainer.removeAllViews()
+        if (d.cards.isEmpty()) {
+            binding.tvDashboardEmpty.visibility = View.VISIBLE
+            binding.tvDashboardEmpty.text = getString(
+                if (d.isDataError) R.string.dashboard_data_error_desc else R.string.mt_dashboard_empty
+            )
             return
         }
-        binding.tvToggleStreak.visibility = View.VISIBLE
-        if (hideStreakBadge) {
-            binding.tvStreakBadge.visibility = View.GONE
-            binding.tvToggleStreak.text = getString(R.string.dashboard_streak_toggle_show)
-        } else {
-            binding.tvStreakBadge.visibility = View.VISIBLE
-            binding.tvToggleStreak.text = getString(R.string.dashboard_streak_toggle_hide)
-            binding.tvStreakBadge.text = if (d.streakDays > 0) {
-                getString(R.string.dashboard_streak_format, d.streakDays)
-            } else {
-                getString(R.string.dashboard_streak_gentle_zero)
+        binding.tvDashboardEmpty.visibility = View.GONE
+
+        val inflater = LayoutInflater.from(ctx)
+        for (card in d.cards) {
+            val item = ItemDashboardGoalBinding.inflate(inflater, binding.goalCardContainer, false)
+            item.tvGoalTitle.text = card.title
+            item.tvGoalProgress.text = getString(
+                R.string.dashboard_progress_format,
+                card.masteredAyahCount,
+                card.totalAyahCount,
+                card.remainingAyahCount
+            )
+            item.progressGoal.progress = card.progressPercent
+
+            val warningMessages = buildList {
+                if (card.showNoActiveScheduleWarning) add(getString(R.string.dashboard_warning_no_schedule))
+                if (card.showNoTimeLeftWarning) add(getString(R.string.dashboard_warning_no_time_left))
+                val realism = ErrorStringMapper.formatWarnings(ctx, card.warnings)
+                if (realism.isNotEmpty()) add(realism)
             }
+            if (warningMessages.isNotEmpty()) {
+                item.tvGoalWarning.visibility = View.VISIBLE
+                item.tvGoalWarning.text = warningMessages.joinToString("\n")
+            } else {
+                item.tvGoalWarning.visibility = View.GONE
+            }
+
+            item.tvGoalRange.text = ErrorStringMapper.formatRange(ctx, card.nextSessionRanges)
+            item.tvGoalSlot.text = card.nextSessionSlotLabel?.let { label ->
+                getString(R.string.dashboard_slot_format, label, card.nextSessionAyahCount)
+            } ?: getString(R.string.dashboard_no_slot_active)
+
+            val sessionId = card.nextSessionId
+            item.btnGoalOpenSession.isEnabled = sessionId != null
+            item.btnGoalOpenSession.setOnClickListener {
+                if (sessionId != null) {
+                    findNavController().navigate(
+                        R.id.action_dashboard_to_session,
+                        Bundle().apply { putLong(EXTRA_SESSION_ID, sessionId) }
+                    )
+                }
+            }
+            item.btnGoalManage.setOnClickListener {
+                findNavController().navigate(
+                    R.id.goalDetailFragment,
+                    Bundle().apply { putLong("goalId", card.goalId) }
+                )
+            }
+            binding.goalCardContainer.addView(item.root)
         }
     }
 
-    private fun openRelevantPermissionSettings(d: DashboardUiModel) {
+    private fun openRelevantPermissionSettings(d: DashboardScreenUi) {
         val pkg = requireContext().packageName
         val intent = when {
             d.showNotificationWarning && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> {

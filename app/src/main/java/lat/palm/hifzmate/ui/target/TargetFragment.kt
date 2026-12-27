@@ -10,20 +10,34 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.chip.Chip
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.launch
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.FragmentTargetBinding
+import lat.palm.hifzmate.domain.logic.ScheduleValidator
+import lat.palm.hifzmate.domain.model.CreateGoalError
+import lat.palm.hifzmate.domain.model.GoalPlanResult
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 import lat.palm.hifzmate.ui.common.LocationDialogHelper
 import lat.palm.hifzmate.ui.common.SurahNames
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 /**
- * Layar Target. Tampilan memakai desain baru (dropdown juz/halaman/surah),
- * sedangkan seluruh logika (validasi, hitung rencana, simpan, ganti target)
- * tetap lewat [TargetViewModel] dan use case domain.
+ * Layar Target satu layar: surah dan ayat (dari-sampai), tanggal selesai, waktu hafalan,
+ * lalu pratinjau rencana. Logika (validasi, hitung rencana, simpan) ada di [TargetViewModel].
  */
 class TargetFragment : Fragment() {
     private var _binding: FragmentTargetBinding? = null
@@ -36,24 +50,20 @@ class TargetFragment : Fragment() {
     private val quranReader
         get() = (requireActivity().application as HifzMateApp).container.quranReader
 
-    private val juzOptions = (1..30).map { it.toString() }
-    private val pageOptions = (1..604).map { it.toString() }
-    private val durationOptions = listOf("1", "2", "3", "4", "6", "9", "12", "18", "24")
-    private val capacityOptions = listOf("5", "10", "15", "20", "25", "30")
+    private val idLocale: Locale = Locale.forLanguageTag("id-ID")
 
-    private data class SurahInJuz(
-        val surahId: Int,
-        val name: String,
-        val firstAyah: Int,
-        val lastAyah: Int,
-        val totalAyahInSurah: Int
-    ) {
-        val label: String
-            get() = "$surahId. $name (ayat $firstAyah–$lastAyah)"
-    }
+    private val surahLabels = (1..114).map { "$it. ${SurahNames.get(it)}" }
 
-    private var surahsInSelectedJuz: List<SurahInJuz> = emptyList()
-    private var selectedSurah: SurahInJuz? = null
+    private var startSurah = DEFAULT_SURAH
+    private var startAyah = 1
+    private var startAyahCount = 0
+    private var endSurah = DEFAULT_SURAH
+    private var endAyah = 1
+    private var endAyahCount = 0
+
+    private var deadline: LocalDate = LocalDate.now().plusDays(DEFAULT_DAYS)
+    private var timeChoice = TargetTimeChoice.BOTH
+    private val customMinutes = mutableListOf<Int>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -65,312 +75,349 @@ class TargetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setupStaticDropdowns()
-        setupUnitDropdowns(isPage = false)
-        setupSurahJuzDropdown()
+        val surahAdapter = { ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, surahLabels) }
+        binding.etStartSurah.setAdapter(surahAdapter())
+        binding.etEndSurah.setAdapter(surahAdapter())
 
-        binding.rgTargetType.setOnCheckedChangeListener { _, checkedId ->
-            val isSurahMode = checkedId == R.id.rbSurah
-            binding.layoutUnitInputs.visibility = if (isSurahMode) View.GONE else View.VISIBLE
-            binding.layoutSurahInputs.visibility = if (isSurahMode) View.VISIBLE else View.GONE
-            when (checkedId) {
-                R.id.rbJuz -> setupUnitDropdowns(isPage = false)
-                R.id.rbPage -> setupUnitDropdowns(isPage = true)
-                R.id.rbSurah -> {
-                    val currentJuz = binding.etSurahJuz.text?.toString()?.toIntOrNull() ?: 30
-                    loadSurahsForJuz(currentJuz)
-                }
+        binding.etStartSurah.setOnItemClickListener { _, _, position, _ -> pickStartSurah(position + 1) }
+        binding.etEndSurah.setOnItemClickListener { _, _, position, _ -> pickEndSurah(position + 1) }
+
+        binding.etStartAyah.setOnItemClickListener { _, _, position, _ ->
+            startAyah = position + 1
+            if (endSurah == startSurah && endAyah < startAyah) {
+                endAyah = startAyah
+                binding.etEndAyah.setText(endAyah.toString(), false)
             }
-            updateEstimate()
+            refreshPreview()
+        }
+        binding.etEndAyah.setOnItemClickListener { _, _, position, _ ->
+            endAyah = position + 1
+            refreshPreview()
+        }
+        binding.btnToSurahEnd.setOnClickListener {
+            if (endAyahCount > 0) {
+                endAyah = endAyahCount
+                binding.etEndAyah.setText(endAyah.toString(), false)
+                refreshPreview()
+            }
         }
 
-        binding.etSurahJuz.setOnItemClickListener { _, _, position, _ ->
-            val juz = juzOptions.getOrNull(position)?.toIntOrNull() ?: return@setOnItemClickListener
-            loadSurahsForJuz(juz)
+        updateDateTexts()
+        binding.btnPickDate.setOnClickListener { pickDate() }
+
+        binding.cgTimeChoice.setOnCheckedStateChangeListener { _, checkedIds ->
+            timeChoice = when (checkedIds.firstOrNull()) {
+                R.id.chipSubuh -> TargetTimeChoice.SUBUH
+                R.id.chipMaghrib -> TargetTimeChoice.MAGHRIB
+                R.id.chipCustom -> TargetTimeChoice.CUSTOM
+                else -> TargetTimeChoice.BOTH
+            }
+            binding.layoutCustomTimes.visibility =
+                if (timeChoice == TargetTimeChoice.CUSTOM) View.VISIBLE else View.GONE
+            refreshPreview()
         }
+        binding.btnAddTime.setOnClickListener { addTime() }
 
-        binding.etSurahNumber.setOnItemClickListener { _, _, position, _ ->
-            val surah = surahsInSelectedJuz.getOrNull(position) ?: return@setOnItemClickListener
-            selectSurah(surah)
-        }
-
-        binding.etAyahStart.setOnItemClickListener { _, _, _, _ ->
-            val surah = selectedSurah ?: return@setOnItemClickListener
-            val start = binding.etAyahStart.text?.toString()?.toIntOrNull() ?: surah.firstAyah
-            val end = binding.etAyahEnd.text?.toString()?.toIntOrNull() ?: surah.lastAyah
-            if (end < start) binding.etAyahEnd.setText(start.toString(), false)
-            updateSurahInfoText()
-            updateEstimate()
-        }
-
-        binding.etAyahEnd.setOnItemClickListener { _, _, _, _ ->
-            val surah = selectedSurah ?: return@setOnItemClickListener
-            val start = binding.etAyahStart.text?.toString()?.toIntOrNull() ?: surah.firstAyah
-            val end = binding.etAyahEnd.text?.toString()?.toIntOrNull() ?: surah.lastAyah
-            if (end < start) binding.etAyahStart.setText(end.toString(), false)
-            updateSurahInfoText()
-            updateEstimate()
-        }
-
-        binding.etCapacity.setOnItemClickListener { _, _, _, _ -> updateEstimate() }
-
+        binding.btnSetLocation.setOnClickListener { showLocationDialog() }
         binding.btnSimpanTarget.setOnClickListener { submit() }
 
-        viewModel.targetState.observe(viewLifecycleOwner) { state ->
-            binding.btnSimpanTarget.isEnabled = state !is TargetResultState.Loading
-            when (state) {
-                is TargetResultState.Idle, is TargetResultState.Loading -> Unit
-                is TargetResultState.Created -> {
-                    Toast.makeText(requireContext(), R.string.target_created, Toast.LENGTH_SHORT).show()
-                    viewModel.resetState()
-                    findNavController().navigate(R.id.action_target_to_schedule)
-                }
-                is TargetResultState.Changed -> {
-                    Toast.makeText(requireContext(), R.string.target_changed, Toast.LENGTH_SHORT).show()
-                    viewModel.resetState()
-                    findNavController().navigate(R.id.action_target_to_schedule)
-                }
-                is TargetResultState.LocationRequired -> {
-                    Toast.makeText(requireContext(), R.string.dashboard_warning_location, Toast.LENGTH_LONG).show()
-                    viewModel.resetState()
-                    LocationDialogHelper.show(requireContext(), null) { loc ->
-                        viewModel.saveLocation(loc)
-                        Toast.makeText(requireContext(), R.string.location_saved, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                is TargetResultState.RequiresConfirmation -> {
-                    val preview = state.preview
-                    val warningText = ErrorStringMapper.formatWarnings(requireContext(), preview.plan.warnings)
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.target_confirm_title)
-                        .setMessage(
-                            getString(
-                                R.string.target_confirm_body,
-                                preview.sessionCount,
-                                preview.remainingAyahCount,
-                                warningText
-                            )
-                        )
-                        .setNegativeButton(R.string.target_confirm_cancel) { _, _ -> viewModel.resetState() }
-                        .setPositiveButton(R.string.target_confirm_continue) { _, _ ->
-                            viewModel.confirmCreateGoal(state.title, state.request)
-                        }
-                        .show()
-                }
-                is TargetResultState.RequiresChangeConfirmation -> {
-                    val preview = state.preview
-                    val warningText = ErrorStringMapper.formatWarnings(requireContext(), preview.calculation.plan.warnings)
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.target_confirm_title)
-                        .setMessage(
-                            getString(
-                                R.string.target_confirm_body,
-                                preview.calculation.sessionCount,
-                                preview.calculation.remainingAyahCount,
-                                warningText
-                            )
-                        )
-                        .setNegativeButton(R.string.target_confirm_cancel) { _, _ -> viewModel.resetState() }
-                        .setPositiveButton(R.string.target_confirm_continue) { _, _ ->
-                            viewModel.confirmChangeGoal(preview)
-                        }
-                        .show()
-                }
-                is TargetResultState.PlanRejected -> {
-                    val msg = ErrorStringMapper.formatGoalPlanError(requireContext(), state.result)
-                    Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
-                    viewModel.resetState()
-                }
-                is TargetResultState.FieldError -> {
-                    // Desain baru tidak punya TextInputLayout per kolom, jadi pesan ditampilkan sebagai toast.
-                    Toast.makeText(requireContext(), resolveErrorMessage(state.messageResOrText), Toast.LENGTH_LONG).show()
-                    viewModel.resetState()
-                }
-                is TargetResultState.Error -> {
-                    Toast.makeText(requireContext(), resolveErrorMessage(state.messageRes), Toast.LENGTH_LONG).show()
-                    viewModel.resetState()
-                }
+        viewModel.currentLocation.observe(viewLifecycleOwner) { refreshPreview() }
+        viewModel.preview.observe(viewLifecycleOwner) { render(it) }
+        viewModel.targetState.observe(viewLifecycleOwner) { handleState(it) }
+
+        pickStartSurah(DEFAULT_SURAH)
+    }
+
+    // ---------------------------------------------------------------- surah & ayat
+
+    private suspend fun ayahCountOf(surah: Int): Int =
+        runCatching { quranReader.getSurahAyahCount(surah) }.getOrNull() ?: 1
+
+    private fun ayahAdapter(count: Int) = ArrayAdapter(
+        requireContext(),
+        android.R.layout.simple_dropdown_item_1line,
+        (1..count).map { it.toString() }
+    )
+
+    /** Memilih surah awal: ayat awal 1, akhir = akhir surah yang sama (bisa diubah). */
+    private fun pickStartSurah(surah: Int) {
+        startSurah = surah
+        startAyah = 1
+        endSurah = surah
+        binding.etStartSurah.setText(surahLabels[surah - 1], false)
+        binding.etEndSurah.setText(surahLabels[surah - 1], false)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val count = ayahCountOf(surah)
+            if (_binding == null) return@launch
+            startAyahCount = count
+            endAyahCount = count
+            endAyah = count
+            binding.etStartAyah.setAdapter(ayahAdapter(count))
+            binding.etStartAyah.setText("1", false)
+            binding.etEndAyah.setAdapter(ayahAdapter(count))
+            binding.etEndAyah.setText(count.toString(), false)
+            refreshPreview()
+        }
+    }
+
+    /** Memilih surah akhir: ayat akhir = akhir surah itu. */
+    private fun pickEndSurah(surah: Int) {
+        endSurah = surah
+        viewLifecycleOwner.lifecycleScope.launch {
+            val count = ayahCountOf(surah)
+            if (_binding == null) return@launch
+            endAyahCount = count
+            endAyah = count
+            binding.etEndAyah.setAdapter(ayahAdapter(count))
+            binding.etEndAyah.setText(count.toString(), false)
+            refreshPreview()
+        }
+    }
+
+    // ---------------------------------------------------------------- tanggal & waktu
+
+    private fun updateDateTexts() {
+        binding.btnPickDate.text = deadline.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", idLocale))
+        val days = ChronoUnit.DAYS.between(LocalDate.now(), deadline).toInt()
+        binding.tvDaysLeft.text =
+            if (days <= 0) getString(R.string.target_form_days_today)
+            else getString(R.string.target_form_days_left, days)
+    }
+
+    private fun pickDate() {
+        val todayMs = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val deadlineMs = deadline.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val constraints = CalendarConstraints.Builder()
+            .setStart(todayMs)
+            .setValidator(DateValidatorPointForward.from(todayMs))
+            .build()
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText(R.string.target_form_pick_date)
+            .setSelection(maxOf(deadlineMs, todayMs))
+            .setCalendarConstraints(constraints)
+            .build()
+        picker.addOnPositiveButtonClickListener { ms ->
+            deadline = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+            updateDateTexts()
+            refreshPreview()
+        }
+        picker.show(childFragmentManager, "deadline")
+    }
+
+    private fun addTime() {
+        val max = ScheduleValidator.MAX_ACTIVE_SCHEDULES
+        if (customMinutes.size >= max) {
+            Toast.makeText(requireContext(), getString(R.string.target_form_max_times, max), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val picker = MaterialTimePicker.Builder()
+            .setTimeFormat(TimeFormat.CLOCK_24H)
+            .setHour(8)
+            .setMinute(0)
+            .setTitleText(R.string.target_form_time_title)
+            .build()
+        picker.addOnPositiveButtonClickListener {
+            val minutes = picker.hour * 60 + picker.minute
+            if (minutes !in customMinutes) {
+                customMinutes.add(minutes)
+                customMinutes.sort()
+                renderCustomChips()
+                refreshPreview()
             }
         }
+        picker.show(childFragmentManager, "time")
+    }
 
-        updateEstimate()
+    private fun renderCustomChips() {
+        binding.cgCustomTimes.removeAllViews()
+        for (minutes in customMinutes.toList()) {
+            val chip = Chip(requireContext()).apply {
+                text = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)
+                isCloseIconVisible = true
+                setOnCloseIconClickListener {
+                    customMinutes.remove(minutes)
+                    renderCustomChips()
+                    refreshPreview()
+                }
+            }
+            binding.cgCustomTimes.addView(chip)
+        }
+    }
+
+    // ---------------------------------------------------------------- pratinjau & simpan
+
+    private fun currentInput() = TargetFormInput(
+        startSurah = startSurah,
+        startAyah = startAyah,
+        endSurah = endSurah,
+        endAyah = endAyah,
+        deadline = deadline,
+        timeChoice = timeChoice,
+        customMinutes = customMinutes.toList()
+    )
+
+    private fun refreshPreview() {
+        if (_binding == null || startAyahCount == 0 || endAyahCount == 0) return
+        binding.tvPreviewMain.text = getString(R.string.target_form_preview_loading)
+        binding.tvPreviewDetail.text = ""
+        binding.tvPreviewWarning.visibility = View.GONE
+        binding.btnSetLocation.visibility = View.GONE
+        viewModel.updatePreview(currentInput())
+    }
+
+    private fun formatPages(v: Double) = String.format(idLocale, "%.1f", v)
+
+    private fun render(state: TargetPreviewState) {
+        if (_binding == null) return
+        binding.tvPreviewWarning.visibility = View.GONE
+        binding.btnSetLocation.visibility = View.GONE
+        when (state) {
+            is TargetPreviewState.None -> {
+                binding.tvPreviewMain.text = ""
+                binding.tvPreviewDetail.text = ""
+            }
+            is TargetPreviewState.Ready -> {
+                binding.tvPreviewMain.text =
+                    if (state.maxPages > 0.0) {
+                        getString(
+                            R.string.target_form_preview_main,
+                            state.sessionCount,
+                            formatPages(state.averagePages),
+                            formatPages(state.maxPages)
+                        )
+                    } else {
+                        getString(R.string.target_form_preview_main_nopage, state.sessionCount, state.ayahCount)
+                    }
+                val first = state.firstSessionAt
+                binding.tvPreviewDetail.text =
+                    if (first != null) {
+                        getString(
+                            R.string.target_form_preview_first,
+                            DateTimeFormatter.ofPattern("EEEE, d MMM yyyy HH:mm", idLocale)
+                                .withZone(state.zone)
+                                .format(first)
+                        )
+                    } else {
+                        getString(R.string.target_form_preview_ayah, state.ayahCount)
+                    }
+                val warning = ErrorStringMapper.formatWarnings(requireContext(), state.warnings)
+                if (warning.isNotBlank()) {
+                    binding.tvPreviewWarning.text = warning
+                    binding.tvPreviewWarning.visibility = View.VISIBLE
+                }
+            }
+            is TargetPreviewState.Rejected -> {
+                val r = state.result
+                binding.tvPreviewDetail.text = ""
+                if (r is GoalPlanResult.Rejected && r.code == CreateGoalError.LOCATION_REQUIRED) {
+                    binding.tvPreviewMain.text = getString(R.string.target_form_need_location)
+                    binding.btnSetLocation.visibility = View.VISIBLE
+                } else {
+                    binding.tvPreviewMain.text = ErrorStringMapper.formatGoalPlanError(requireContext(), r)
+                }
+            }
+            is TargetPreviewState.Invalid -> {
+                binding.tvPreviewMain.text = resolveErrorMessage(state.message)
+                binding.tvPreviewDetail.text = ""
+            }
+        }
+    }
+
+    private fun buildTitle(): String {
+        val first = SurahNames.get(startSurah)
+        return if (startSurah == endSurah) {
+            when {
+                startAyah == 1 && endAyah == endAyahCount -> first
+                startAyah == endAyah -> "$first ayat $startAyah"
+                else -> "$first ayat $startAyah–$endAyah"
+            }
+        } else {
+            "$first $startAyah – ${SurahNames.get(endSurah)} $endAyah"
+        }
     }
 
     private fun submit() {
-        val duration = binding.etDurationMonths.text?.toString()?.trim()?.toIntOrNull()
-        if (duration == null || duration <= 0) {
-            Toast.makeText(requireContext(), R.string.target_err_duration, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val capacity = binding.etCapacity.text?.toString()?.trim()?.toDoubleOrNull()
-        if (capacity == null || capacity <= 0.0) {
-            Toast.makeText(requireContext(), R.string.target_err_capacity, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (startAyahCount == 0 || endAyahCount == 0) return
+        viewModel.submitTarget(buildTitle(), currentInput())
+    }
 
-        when (binding.rgTargetType.checkedRadioButtonId) {
-            R.id.rbSurah -> {
-                val surah = selectedSurah
-                val start = binding.etAyahStart.text?.toString()?.trim()?.toIntOrNull()
-                val end = binding.etAyahEnd.text?.toString()?.trim()?.toIntOrNull()
-                if (surah == null || start == null || end == null) {
-                    Toast.makeText(requireContext(), R.string.target_err_surah, Toast.LENGTH_SHORT).show()
-                    return
-                }
-                viewModel.submitTarget(
-                    title = "Surah ${surah.surahId} (${SurahNames.get(surah.surahId)}), ayat $start–$end",
-                    mode = TargetMode.SURAH,
-                    firstValue = start,
-                    secondValue = end,
-                    surahNumber = surah.surahId,
-                    durationMonths = duration,
-                    capacity = capacity
-                )
+    private fun showLocationDialog() {
+        LocationDialogHelper.show(requireContext(), viewModel.currentLocation.value) { loc ->
+            viewModel.saveLocation(loc)
+            Toast.makeText(requireContext(), R.string.location_saved, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun handleState(state: TargetResultState) {
+        binding.btnSimpanTarget.isEnabled = state !is TargetResultState.Loading
+        when (state) {
+            is TargetResultState.Idle, is TargetResultState.Loading -> Unit
+            is TargetResultState.Created -> {
+                Toast.makeText(requireContext(), R.string.target_created, Toast.LENGTH_SHORT).show()
+                viewModel.resetState()
+                findNavController().navigate(R.id.action_target_to_dashboard)
             }
-            else -> {
-                val isJuz = binding.rbJuz.isChecked
-                val first = binding.etStartUnit.text?.toString()?.trim()?.toIntOrNull()
-                val second = binding.etEndUnit.text?.toString()?.trim()?.toIntOrNull()
-                val maxUnit = if (isJuz) 30 else 604
-                val unitLabel = getString(if (isJuz) R.string.target_type_juz else R.string.target_type_page)
-                if (first == null || first !in 1..maxUnit || second == null || second !in 1..maxUnit) {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.target_err_unit_range, unitLabel, maxUnit),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return
-                }
-                if (second < first) {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.target_err_unit_order, unitLabel),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return
-                }
-                val title = when {
-                    isJuz && first == second -> "Juz $first"
-                    isJuz -> "Juz $first–$second"
-                    first == second -> "Halaman $first"
-                    else -> "Halaman $first–$second"
-                }
-                viewModel.submitTarget(
-                    title = title,
-                    mode = if (isJuz) TargetMode.JUZ else TargetMode.PAGE,
-                    firstValue = first,
-                    secondValue = second,
-                    surahNumber = null,
-                    durationMonths = duration,
-                    capacity = capacity
-                )
+            is TargetResultState.Changed -> {
+                Toast.makeText(requireContext(), R.string.target_changed, Toast.LENGTH_SHORT).show()
+                viewModel.resetState()
+                findNavController().navigate(R.id.action_target_to_dashboard)
             }
-        }
-    }
-
-    private fun setupStaticDropdowns() {
-        val ctx = requireContext()
-        binding.etDurationMonths.setAdapter(
-            ArrayAdapter(ctx, android.R.layout.simple_dropdown_item_1line, durationOptions)
-        )
-        binding.etDurationMonths.setText("6", false)
-        binding.etCapacity.setAdapter(
-            ArrayAdapter(ctx, android.R.layout.simple_dropdown_item_1line, capacityOptions)
-        )
-        binding.etCapacity.setText("15", false)
-    }
-
-    private fun setupUnitDropdowns(isPage: Boolean) {
-        val options = if (isPage) pageOptions else juzOptions
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, options)
-        binding.etStartUnit.setAdapter(adapter)
-        binding.etEndUnit.setAdapter(adapter)
-        val defaultVal = if (isPage) "1" else "30"
-        binding.etStartUnit.setText(defaultVal, false)
-        binding.etEndUnit.setText(defaultVal, false)
-    }
-
-    private fun setupSurahJuzDropdown() {
-        binding.etSurahJuz.setAdapter(
-            ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, juzOptions)
-        )
-        binding.etSurahJuz.setText("30", false)
-    }
-
-    /** Daftar surah dalam satu juz, dibaca lewat QuranReader (lapisan domain). */
-    private fun loadSurahsForJuz(juz: Int) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            runCatching {
-                val firstId = quranReader.getFirstAyahIdOfJuz(juz) ?: error("Juz $juz tidak ditemukan")
-                val lastId = quranReader.getLastAyahIdOfJuz(juz) ?: error("Juz $juz tidak ditemukan")
-                quranReader.getAyahsInRange(firstId, lastId)
-                    .groupBy { it.surahId }
-                    .toSortedMap()
-                    .map { (surahId, list) ->
-                        val minAyah = list.minOf { it.ayahNumber }
-                        val maxAyah = list.maxOf { it.ayahNumber }
-                        SurahInJuz(
-                            surahId = surahId,
-                            name = SurahNames.get(surahId),
-                            firstAyah = minAyah,
-                            lastAyah = maxAyah,
-                            totalAyahInSurah = quranReader.getSurahAyahCount(surahId) ?: maxAyah
+            is TargetResultState.LocationRequired -> {
+                Toast.makeText(requireContext(), R.string.target_form_need_location, Toast.LENGTH_LONG).show()
+                viewModel.resetState()
+                showLocationDialog()
+            }
+            is TargetResultState.RequiresConfirmation -> {
+                val preview = state.preview
+                val warningText = ErrorStringMapper.formatWarnings(requireContext(), preview.plan.warnings)
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.target_confirm_title)
+                    .setMessage(
+                        getString(
+                            R.string.target_confirm_body,
+                            preview.sessionCount,
+                            preview.remainingAyahCount,
+                            warningText
                         )
-                    }
-            }.onSuccess { list ->
-                if (_binding == null) return@onSuccess
-                surahsInSelectedJuz = list
-                binding.etSurahNumber.setAdapter(
-                    ArrayAdapter(
-                        requireContext(),
-                        android.R.layout.simple_dropdown_item_1line,
-                        list.map { it.label }
                     )
-                )
-                val defaultSurah = list.firstOrNull { it.surahId == 93 } ?: list.firstOrNull()
-                if (defaultSurah != null) selectSurah(defaultSurah)
-            }.onFailure { e ->
-                if (_binding == null) return@onFailure
-                binding.tvSurahAyahInfo.text = "Gagal memuat surah Juz $juz: ${e.message}"
+                    .setNegativeButton(R.string.target_confirm_cancel) { _, _ -> viewModel.resetState() }
+                    .setPositiveButton(R.string.target_confirm_continue) { _, _ ->
+                        viewModel.confirmCreateGoal(state.title, state.request)
+                    }
+                    .show()
             }
-        }
-    }
-
-    private fun selectSurah(surah: SurahInJuz) {
-        selectedSurah = surah
-        binding.etSurahNumber.setText(surah.label, false)
-
-        val ayahOptions = (surah.firstAyah..surah.lastAyah).map { it.toString() }
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, ayahOptions)
-        binding.etAyahStart.setAdapter(adapter)
-        binding.etAyahEnd.setAdapter(adapter)
-        binding.etAyahStart.setText(surah.firstAyah.toString(), false)
-        binding.etAyahEnd.setText(surah.lastAyah.toString(), false)
-
-        updateSurahInfoText()
-        updateEstimate()
-    }
-
-    private fun updateSurahInfoText() {
-        val surah = selectedSurah ?: return
-        val start = binding.etAyahStart.text?.toString()?.toIntOrNull() ?: surah.firstAyah
-        val end = binding.etAyahEnd.text?.toString()?.toIntOrNull() ?: surah.lastAyah
-        val selectedCount = (end - start + 1).coerceAtLeast(0)
-        binding.tvSurahAyahInfo.text =
-            "${surah.name}: total ${surah.totalAyahInSurah} ayat (di Juz ini ayat ${surah.firstAyah}–${surah.lastAyah}) • Dipilih $selectedCount ayat"
-    }
-
-    private fun updateEstimate() {
-        val cap = binding.etCapacity.text?.toString()?.toIntOrNull() ?: 15
-        val s = selectedSurah
-        if (binding.rgTargetType.checkedRadioButtonId == R.id.rbSurah && s != null) {
-            val start = binding.etAyahStart.text?.toString()?.toIntOrNull() ?: s.firstAyah
-            val end = binding.etAyahEnd.text?.toString()?.toIntOrNull() ?: s.lastAyah
-            val count = (end - start + 1).coerceAtLeast(1)
-            binding.tvTargetEstimate.text =
-                "Estimasi: ${s.name} ayat $start–$end ($count ayat) • Kapasitas $cap bobot/sesi"
-        } else {
-            binding.tvTargetEstimate.text = "Estimasi kapasitas: $cap bobot ayat per sesi • Ayat tidak dipotong"
+            is TargetResultState.RequiresChangeConfirmation -> {
+                val preview = state.preview
+                val warningText = ErrorStringMapper.formatWarnings(requireContext(), preview.calculation.plan.warnings)
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.target_confirm_title)
+                    .setMessage(
+                        getString(
+                            R.string.target_confirm_body,
+                            preview.calculation.sessionCount,
+                            preview.calculation.remainingAyahCount,
+                            warningText
+                        )
+                    )
+                    .setNegativeButton(R.string.target_confirm_cancel) { _, _ -> viewModel.resetState() }
+                    .setPositiveButton(R.string.target_confirm_continue) { _, _ ->
+                        viewModel.confirmChangeGoal(preview)
+                    }
+                    .show()
+            }
+            is TargetResultState.PlanRejected -> {
+                val msg = ErrorStringMapper.formatGoalPlanError(requireContext(), state.result)
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+                viewModel.resetState()
+            }
+            is TargetResultState.FieldError -> {
+                Toast.makeText(requireContext(), resolveErrorMessage(state.messageResOrText), Toast.LENGTH_LONG).show()
+                viewModel.resetState()
+            }
+            is TargetResultState.Error -> {
+                Toast.makeText(requireContext(), resolveErrorMessage(state.messageRes), Toast.LENGTH_LONG).show()
+                viewModel.resetState()
+            }
         }
     }
 
@@ -386,5 +433,10 @@ class TargetFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val DEFAULT_SURAH = 93
+        const val DEFAULT_DAYS = 30L
     }
 }

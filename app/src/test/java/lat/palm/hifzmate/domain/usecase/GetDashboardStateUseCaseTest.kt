@@ -558,6 +558,15 @@ class GetDashboardStateUseCaseTest {
     }
 
     @Test
+    fun forAllActiveReturnsOneStatePerActiveGoal() = runBlocking {
+
+        val states = useCase.forAllActive()
+
+        assertEquals(1, states.size)
+        assertTrue(states.single() is DashboardState.Ready)
+    }
+
+    @Test
     fun showCapacityWarning() = runBlocking {
 
         goal = goal!!.copy(

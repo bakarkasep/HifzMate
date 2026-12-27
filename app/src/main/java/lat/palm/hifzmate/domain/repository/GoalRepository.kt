@@ -5,7 +5,12 @@ import lat.palm.hifzmate.domain.model.MemorizationGoal
 
 interface GoalRepository {
 
+    /** Target aktif terbaru (untuk fitur yang hanya butuh satu target, mis. Murajaah). */
     suspend fun getActive(): MemorizationGoal?
+
+    /** Seluruh target aktif, urut dari yang paling lama dibuat. */
+    suspend fun getAllActive(): List<MemorizationGoal> =
+        listOfNotNull(getActive())
 
     suspend fun getById(id: Long): MemorizationGoal?
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tut_banner">MODE LATIHAN — contoh saja, tidak ada data atau pengingat yang disimpan.</string>
+    <string name="tut_step_format">Langkah %1$d dari %2$d</string>
+    <string name="tut_1_title">1. Buat target</string>
+    <string name="tut_1_body">Kamu memilih surah dan ayat yang ingin dihafal, lalu tenggatnya. Aplikasi membagi ayat itu menjadi sesi-sesi kecil per hari. Kamu bisa punya beberapa target sekaligus.</string>
+    <string name="tut_1_btn">Buat target contoh</string>
+    <string name="tut_mock_goal_title">Surah 93, ayat 1 sampai 11</string>
+    <string name="tut_mock_goal_detail">11 ayat • tenggat 3 hari • pengingat Subuh</string>
+    <string name="tut_2_title">2. Sesi hari ini</string>
+    <string name="tut_2_body">Di Beranda, setiap target punya kartu dengan sesi berikutnya. Pengingat berbunyi sesuai jadwal targetnya. Ketuk tombol untuk membuka sesi.</string>
+    <string name="tut_2_btn">Buka Sesi &amp; Lapor</string>
+    <string name="tut_mock_session_title">Surah 93, ayat 1 sampai 4</string>
+    <string name="tut_mock_session_detail">Subuh • 4 ayat</string>
+    <string name="tut_3_title">3. Hafalkan, lalu lapor</string>
+    <string name="tut_3_body">Baca dan hafalkan ayat sesi ini. Setelah selesai, laporkan jujur hasilnya. Coba pilih salah satu.</string>
+    <string name="tut_3_full">Hafal semua</string>
+    <string name="tut_3_partial">Sebagian saja</string>
+    <string name="tut_3_none">Belum hafal</string>
+    <string name="tut_mock_report_title">Bagaimana hasil sesimu?</string>
+    <string name="tut_mock_report_detail">Surah 93, ayat 1 sampai 4</string>
+    <string name="tut_4_title">4. Progres ikut berubah</string>
+    <string name="tut_4_body_full">Mantap! Keempat ayat dihitung dikuasai. Sesi berikutnya langsung lanjut ke ayat 5.</string>
+    <string name="tut_4_body_partial">Tidak apa-apa. Ayat yang sudah hafal dihitung, sisanya dijadwalkan ulang bersama sesi berikutnya.</string>
+    <string name="tut_4_body_none">Tidak apa-apa. Ayat-ayat itu diulang di sesi berikutnya dan rencana disesuaikan. Tidak ada yang hilang.</string>
+    <string name="tut_mock_progress_title">Progres target contoh</string>
+    <string name="tut_mock_progress_detail">%1$d dari %2$d ayat dikuasai</string>
+    <string name="tut_mock_progress_note">Di aplikasi sungguhan, progres ini tersimpan dan terlihat di Beranda dan Riwayat.</string>
+    <string name="tut_4_btn">Selesai latihan</string>
+    <string name="tut_4_retry">Coba lagi</string>
+    <string name="tut_open_from_onboarding">Coba latihan dulu (1 menit)</string>
+    <string name="tut_replay">Ulangi tutorial</string>
+</resources>

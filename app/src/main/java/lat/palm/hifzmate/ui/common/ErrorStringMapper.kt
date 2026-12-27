@@ -99,11 +99,11 @@ object ErrorStringMapper {
         if (ranges.isEmpty()) return context.getString(R.string.dashboard_no_session_range)
         return ranges.joinToString(" • ") { range ->
             if (range.firstAyah == range.lastAyah) {
-                context.getString(R.string.range_format_single, range.surahId, range.firstAyah)
+                context.getString(R.string.range_format_single, SurahNames.get(range.surahId), range.firstAyah)
             } else {
                 context.getString(
                     R.string.range_format_multi,
-                    range.surahId,
+                    SurahNames.get(range.surahId),
                     range.firstAyah,
                     range.lastAyah
                 )

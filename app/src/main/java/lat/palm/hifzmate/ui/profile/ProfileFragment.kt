@@ -1,14 +1,21 @@
 package lat.palm.hifzmate.ui.profile
 
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.button.MaterialButton
 import lat.palm.hifzmate.HifzMateApp
+import lat.palm.hifzmate.R
 import lat.palm.hifzmate.databinding.FragmentProfileBinding
+import lat.palm.hifzmate.domain.model.PrayerCorrections
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.UiState
 
@@ -49,6 +56,7 @@ class ProfileFragment : Fragment() {
                     binding.etLatitude.setText(p.latitude?.toString().orEmpty())
                     binding.etLongitude.setText(p.longitude?.toString().orEmpty())
                     binding.etPrayerMethod.setText(p.prayerMethodKey)
+                    setCorrections(p.corrections)
                 }
             }
         }
@@ -57,6 +65,30 @@ class ProfileFragment : Fragment() {
             if (ok) {
                 Toast.makeText(requireContext(), "Profil berhasil disimpan", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        setupCorrectionRows()
+        binding.btnReplayTutorial.setOnClickListener {
+            findNavController().navigate(R.id.tutorialFragment)
+        }
+        viewModel.prayerPreview.observe(viewLifecycleOwner) { text ->
+            binding.tvPrayerPreview.text = if (text == null) {
+                getString(R.string.pc_preview_none)
+            } else {
+                getString(R.string.pc_preview_format, text)
+            }
+        }
+        viewModel.correctionsSaved.observe(viewLifecycleOwner) { ok ->
+            if (ok == null) return@observe
+            Toast.makeText(
+                requireContext(),
+                if (ok) R.string.pc_saved else R.string.pc_save_failed,
+                Toast.LENGTH_LONG
+            ).show()
+            viewModel.clearCorrectionsEvent()
+        }
+        binding.btnSaveCorrections.setOnClickListener {
+            viewModel.saveCorrectionValues(currentCorrections())
         }
 
         // Domain baru mendukung metode KEMENAG saja, jadi kolom ini hanya informasi.
@@ -87,6 +119,84 @@ class ProfileFragment : Fragment() {
                 longitude = lon
             )
         }
+    }
+
+    // Urutan: Subuh, Dzuhur, Maghrib, Isya.
+    private val correctionValues = intArrayOf(0, 0, 0, 0)
+    private val correctionLabels = ArrayList<TextView>()
+
+    private fun currentCorrections() = PrayerCorrections(
+        fajr = correctionValues[0],
+        dhuhr = correctionValues[1],
+        maghrib = correctionValues[2],
+        isha = correctionValues[3]
+    )
+
+    private fun setCorrections(c: PrayerCorrections) {
+        correctionValues[0] = c.fajr
+        correctionValues[1] = c.dhuhr
+        correctionValues[2] = c.maghrib
+        correctionValues[3] = c.isha
+        refreshCorrectionLabels()
+    }
+
+    private fun refreshCorrectionLabels() {
+        for (i in correctionValues.indices) {
+            correctionLabels.getOrNull(i)?.text =
+                getString(R.string.pc_minutes_format, correctionValues[i])
+        }
+        viewModel.updatePreview(currentCorrections())
+    }
+
+    private fun setupCorrectionRows() {
+        val ctx = requireContext()
+        val names = intArrayOf(R.string.pc_fajr, R.string.pc_dhuhr, R.string.pc_maghrib, R.string.pc_isha)
+        binding.correctionContainer.removeAllViews()
+        correctionLabels.clear()
+        for (i in names.indices) {
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val name = TextView(ctx).apply {
+                setText(names[i])
+                textSize = 15f
+                setTextColor(ctx.getColor(R.color.text_primary))
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val minus = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = "−"
+                contentDescription = getString(R.string.pc_minus_desc)
+                setOnClickListener {
+                    correctionValues[i] = (correctionValues[i] - 1).coerceAtLeast(-PrayerCorrections.MAX_MINUTES)
+                    refreshCorrectionLabels()
+                }
+            }
+            val value = TextView(ctx).apply {
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(ctx.getColor(R.color.text_primary))
+                layoutParams = LinearLayout.LayoutParams(
+                    (84 * resources.displayMetrics.density).toInt(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+            val plus = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = "+"
+                contentDescription = getString(R.string.pc_plus_desc)
+                setOnClickListener {
+                    correctionValues[i] = (correctionValues[i] + 1).coerceAtMost(PrayerCorrections.MAX_MINUTES)
+                    refreshCorrectionLabels()
+                }
+            }
+            correctionLabels.add(value)
+            row.addView(name)
+            row.addView(minus)
+            row.addView(value)
+            row.addView(plus)
+            binding.correctionContainer.addView(row)
+        }
+        refreshCorrectionLabels()
     }
 
     override fun onDestroyView() {

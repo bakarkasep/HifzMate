@@ -19,6 +19,16 @@ data class ReportSessionInfo(
     val ranges: List<SurahAyahRange>
 ) {
     val ayahCount: Int get() = endAyahId - startAyahId + 1
+
+    /** Sesi dalam satu surah: pengguna mengisi nomor ayat asli. Lintas surah: urutan ayat dalam sesi. */
+    val usesRealAyahNumbers: Boolean get() = ranges.size == 1
+
+    val firstLabel: Int get() = if (usesRealAyahNumbers) ranges[0].firstAyah else 1
+    val lastLabel: Int get() = if (usesRealAyahNumbers) ranges[0].lastAyah else ayahCount
+
+    /** Id ayat untuk nomor/urutan yang diisi pengguna; null bila di luar sesi. */
+    fun ayahIdForLabel(label: Int): Int? =
+        if (label in firstLabel..lastLabel) startAyahId + (label - firstLabel) else null
 }
 
 sealed class ReportSubmitState {
@@ -32,8 +42,8 @@ sealed class ReportSubmitState {
 /** Pilihan pengguna di layar; dipetakan ke [SessionReport] oleh ViewModel. */
 sealed class ReportChoice {
     object Completed : ReportChoice()
-    /** Jumlah ayat yang dikuasai, dihitung dari awal sesi. */
-    data class Partial(val masteredFromStart: Int) : ReportChoice()
+    /** Rentang ayat yang dikuasai (id ayat), boleh di tengah atau akhir sesi. */
+    data class Partial(val startAyahId: Int, val endAyahId: Int) : ReportChoice()
     object Failed : ReportChoice()
 }
 
@@ -75,8 +85,8 @@ class ReportViewModel(
             ReportChoice.Completed -> SessionReport.Completed
             ReportChoice.Failed -> SessionReport.Failed
             is ReportChoice.Partial -> SessionReport.Partial(
-                startAyahId = info.startAyahId,
-                endAyahId = info.startAyahId + choice.masteredFromStart - 1
+                startAyahId = choice.startAyahId,
+                endAyahId = choice.endAyahId
             )
         }
 

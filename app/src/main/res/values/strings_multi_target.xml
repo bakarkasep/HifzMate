@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mt_dashboard_title">Hafalan Hari Ini</string>
+    <string name="mt_dashboard_empty">Belum ada target hafalan. Tambahkan target pertamamu.</string>
+    <string name="mt_btn_add_goal">Tambah Target</string>
+    <string name="mt_btn_manage">Kelola target</string>
+    <string name="mt_goals_title">Target Hafalan</string>
+    <string name="mt_goals_hint">Kamu bisa punya beberapa target sekaligus. Ketuk target untuk mengatur jadwal atau menghapusnya.</string>
+    <string name="mt_deadline_format">Tenggat %1$s</string>
+    <string name="mt_detail_schedules">Jadwal pengingat target ini</string>
+    <string name="mt_detail_sessions">Sesi berikutnya</string>
+    <string name="mt_btn_add_schedule">Tambah jadwal</string>
+    <string name="mt_btn_recalc">Hitung ulang rencana</string>
+    <string name="mt_btn_delete_goal">Hapus target</string>
+    <string name="mt_schedule_remove">Hapus jadwal</string>
+    <string name="mt_add_title">Tambah jadwal</string>
+    <string name="mt_add_subuh">Subuh</string>
+    <string name="mt_add_maghrib">Maghrib</string>
+    <string name="mt_add_free">Jam sendiri…</string>
+    <string name="mt_cancel">Batal</string>
+    <string name="mt_delete_title">Hapus target?</string>
+    <string name="mt_delete_message">Target \"%1$s\" akan dihentikan. Sesi dan pengingatnya dibatalkan. Riwayat laporan dan ayat yang sudah dikuasai tetap tersimpan.</string>
+    <string name="mt_delete_confirm">Hapus</string>
+    <string name="mt_deleted">Target dihapus.</string>
+    <string name="mt_goal_gone">Target ini sudah tidak aktif.</string>
+    <string name="mt_recalculated">Rencana dihitung ulang.</string>
+    <string name="mt_failed">Gagal menyimpan perubahan. Periksa lokasi di Profil lalu coba lagi.</string>
+    <string name="mt_no_sessions">Belum ada sesi terjadwal.</string>
+    <string name="mt_no_schedules">Belum ada jadwal. Tambahkan minimal satu agar sesi tersusun.</string>
+    <string name="mt_need_location">Jadwal Subuh/Maghrib butuh lokasi. Atur lokasi di Profil atau lewat Beranda.</string>
+    <string name="mt_session_row_format">%1$s • %2$s • %3$s</string>
+</resources>

@@ -48,8 +48,6 @@ class HistoryAdapter(
             val sessionId = item.sessionId
             binding.btnKoreksi.visibility = if (item.canCorrect && sessionId != null) View.VISIBLE else View.GONE
             binding.btnKoreksi.setOnClickListener { sessionId?.let(onCorrect) }
-            // Pembatalan laporan belum punya use case di domain, jadi tombolnya tidak ditampilkan.
-            binding.btnBatalkan.visibility = View.GONE
         }
     }
 }

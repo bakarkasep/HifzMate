@@ -17,8 +17,15 @@ sealed interface CreateGoalResult {
         val preview: GoalPlanResult.Ready
     ) : CreateGoalResult
 
-    data class ActiveGoalExists(
-        val goalId: Long
+    /** Rentang ayat bertumpang tindih dengan target aktif lain. */
+    data class RangeOverlaps(
+        val goalId: Long,
+        val goalTitle: String
+    ) : CreateGoalResult
+
+    /** Jumlah target aktif sudah mencapai batas. */
+    data class TooManyActiveGoals(
+        val max: Int
     ) : CreateGoalResult
 
     object EmptyTitle : CreateGoalResult

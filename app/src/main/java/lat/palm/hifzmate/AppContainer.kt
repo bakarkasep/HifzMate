@@ -24,7 +24,11 @@ import lat.palm.hifzmate.data.user.repository.RoomReminderScheduleRepository
 import lat.palm.hifzmate.data.user.repository.RoomRevisionRepository
 import lat.palm.hifzmate.data.user.repository.RoomSessionRepository
 import lat.palm.hifzmate.data.user.repository.RoomUserSettingsRepository
+import lat.palm.hifzmate.data.user.repository.SharedPrefsPrayerCorrectionStore
 import lat.palm.hifzmate.domain.logic.AstronomicalPrayerTimeCalculator
+import lat.palm.hifzmate.domain.logic.PrayerMethods
+import lat.palm.hifzmate.domain.model.MethodParams
+import lat.palm.hifzmate.domain.repository.PrayerCorrectionStore
 import lat.palm.hifzmate.domain.logic.SessionRangeFormatter
 import lat.palm.hifzmate.domain.logic.SlotBuilder
 import lat.palm.hifzmate.domain.model.DashboardReminderPermissions
@@ -40,6 +44,7 @@ import lat.palm.hifzmate.domain.usecase.CreateRevisionPlanUseCase
 import lat.palm.hifzmate.domain.usecase.GetDashboardStateUseCase
 import lat.palm.hifzmate.domain.usecase.ManageReminderScheduleUseCase
 import lat.palm.hifzmate.domain.usecase.MarkMissedSessionsUseCase
+import lat.palm.hifzmate.domain.usecase.DeleteGoalUseCase
 import lat.palm.hifzmate.domain.usecase.RecalculatePlanUseCase
 import lat.palm.hifzmate.domain.usecase.ReportSessionResultUseCase
 import lat.palm.hifzmate.domain.repository.GoalRepository
@@ -174,8 +179,21 @@ class AppContainer(context: Context) {
     /** Satu Mutex untuk semua operasi yang mengubah rencana (hitung ulang dan ganti target). */
     private val planMutex = Mutex()
 
+    val prayerTimeCalculator by lazy { AstronomicalPrayerTimeCalculator() }
+
+    /** Koreksi menit salat pilihan pengguna (SharedPreferences, tanpa migrasi Room). */
+    val prayerCorrectionStore: PrayerCorrectionStore by lazy {
+        SharedPrefsPrayerCorrectionStore(appContext)
+    }
+
+    /** Metode salat dasar (KEMENAG) ditambah koreksi pengguna; dipakai semua perhitungan jadwal. */
+    val prayerMethodResolver: (String) -> MethodParams? = { key ->
+        PrayerMethods.KEMENAG.takeIf { it.key == key }
+            ?.let { prayerCorrectionStore.get().applyTo(it) }
+    }
+
     private val slotBuilder by lazy {
-        SlotBuilder(AstronomicalPrayerTimeCalculator())
+        SlotBuilder(prayerTimeCalculator)
     }
 
     private val getMasteredIds: suspend (Long, Int, Int) -> Set<Int> = { userId, startId, endId ->
@@ -213,7 +231,8 @@ class AppContainer(context: Context) {
             settingsRepository = userSettingsRepository,
             slotBuilder = slotBuilder,
             clock = clock,
-            getMasteredIds = getMasteredIds
+            getMasteredIds = getMasteredIds,
+            methodResolver = prayerMethodResolver
         )
     }
 
@@ -243,7 +262,8 @@ class AppContainer(context: Context) {
             recordRecalculated = { goal, remaining, plan ->
                 progressRecorder.planRecalculated(goal, remaining, plan)
             },
-            recordGoalCompleted = { goal -> progressRecorder.goalCompleted(goal) }
+            recordGoalCompleted = { goal -> progressRecorder.goalCompleted(goal) },
+            methodResolver = prayerMethodResolver
         )
     }
 
@@ -271,6 +291,17 @@ class AppContainer(context: Context) {
             recordGoalChanged = { old, new, skipped ->
                 progressRecorder.goalChanged(old, new, skipped)
             }
+        )
+    }
+
+    /** Menghentikan satu target aktif (riwayat dan ayat yang dihafal tetap tersimpan). */
+    val deleteGoalUseCase by lazy {
+        DeleteGoalUseCase(
+            goals = goalRepository,
+            sessions = sessionRepository,
+            transactionRunner = transactionRunner,
+            scheduler = reminderScheduler,
+            clock = clock
         )
     }
 
@@ -335,7 +366,8 @@ class AppContainer(context: Context) {
             transactionRunner = transactionRunner,
             clock = clock,
             getMasteredIds = getMasteredIds,
-            getReminderPermissions = getReminderPermissions
+            getReminderPermissions = getReminderPermissions,
+            methodResolver = prayerMethodResolver
         )
     }
 

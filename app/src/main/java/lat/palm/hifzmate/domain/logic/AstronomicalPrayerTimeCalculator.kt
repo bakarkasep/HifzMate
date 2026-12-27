@@ -57,16 +57,20 @@ class AstronomicalPrayerTimeCalculator :
             method.ihtiyathMinutes / 60.0
 
         val fajrUtc =
-            dhuhrUtc - fajrOffset + correction
+            dhuhrUtc - fajrOffset + correction +
+                    method.fajrCorrectionMinutes / 60.0
 
         val correctedDhuhrUtc =
-            dhuhrUtc + correction
+            dhuhrUtc + correction +
+                    method.dhuhrCorrectionMinutes / 60.0
 
         val ishaUtc =
-            dhuhrUtc + ishaOffset + correction
+            dhuhrUtc + ishaOffset + correction +
+                    method.ishaCorrectionMinutes / 60.0
 
         val maghribUtc =
-            dhuhrUtc + sunsetOffset + correction
+            dhuhrUtc + sunsetOffset + correction +
+                    method.maghribCorrectionMinutes / 60.0
 
         return PrayerTimes(
             fajr = toInstant(date, fajrUtc),

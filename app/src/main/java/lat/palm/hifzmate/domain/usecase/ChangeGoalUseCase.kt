@@ -39,7 +39,7 @@ class ChangeGoalUseCase(
 
         if (
             oldGoal.status != GoalStatus.ACTIVE ||
-            goals.getActive()?.id != goalId
+            goals.getAllActive().none { it.id == goalId }
         ) {
             return ChangeGoalResult.GoalNotActive
         }

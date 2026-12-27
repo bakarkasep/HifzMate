@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_title">Koreksi Waktu Salat</string>
+    <string name="pc_hint">Jam dihitung aplikasi dari lokasimu. Bila selisih dengan jadwal masjid atau Kemenag setempat, atur koreksi menit di sini (mis. Maghrib +4 di dataran tinggi). Rencana semua target dihitung ulang saat disimpan.</string>
+    <string name="pc_preview_format">Hari ini: %1$s</string>
+    <string name="pc_preview_none">Atur lokasi dulu untuk melihat jam salat hasil hitungan.</string>
+    <string name="pc_fajr">Subuh</string>
+    <string name="pc_dhuhr">Dzuhur</string>
+    <string name="pc_maghrib">Maghrib</string>
+    <string name="pc_isha">Isya</string>
+    <string name="pc_minutes_format">%1$+d menit</string>
+    <string name="pc_btn_save">Simpan Koreksi</string>
+    <string name="pc_saved">Koreksi disimpan dan rencana dihitung ulang.</string>
+    <string name="pc_save_failed">Koreksi tersimpan, tapi rencana gagal dihitung ulang. Periksa lokasi lalu hitung ulang dari detail target.</string>
+    <string name="pc_minus_desc">Kurangi satu menit</string>
+    <string name="pc_plus_desc">Tambah satu menit</string>
+</resources>

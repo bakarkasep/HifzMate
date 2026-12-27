@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
+import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,6 +55,20 @@ class ReminderDeviceTest {
         testIds.forEach { gateway.cancel(it) }
         val manager = context.getSystemService(NotificationManager::class.java)
         testIds.forEach { manager.cancel(it.toInt()) }
+    }
+
+    /**
+     * `notify` bekerja asinkron, jadi notifikasi baru muncul di `activeNotifications` sesaat
+     * kemudian. Menunggu sampai 3 detik mencegah tes gagal acak (dulu terlihat pada TC36).
+     */
+    private fun awaitNotification(id: Int, timeoutMs: Long = 3000): StatusBarNotification? {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (true) {
+            manager.activeNotifications.firstOrNull { it.id == id }?.let { return it }
+            if (SystemClock.uptimeMillis() >= deadline) return null
+            Thread.sleep(50)
+        }
     }
 
     private fun alarmExists(sessionId: Long): Boolean {
@@ -113,8 +129,7 @@ class ReminderDeviceTest {
             .postSessionReminder(fakeSession(9001, label = "Setelah Maghrib"), listOf(SurahAyahRange(93, 2, 6)))
 
         assertTrue(posted)
-        val n = context.getSystemService(NotificationManager::class.java)
-            .activeNotifications.firstOrNull { it.id == 9001 }
+        val n = awaitNotification(9001)
         assertNotNull(n)
         val extras = n!!.notification.extras
         assertEquals("Setelah Maghrib", extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
@@ -130,8 +145,7 @@ class ReminderDeviceTest {
             listOf(SurahAyahRange(2, 285, 286), SurahAyahRange(3, 1, 10))
         )
 
-        val n = context.getSystemService(NotificationManager::class.java)
-            .activeNotifications.firstOrNull { it.id == 9002 }
+        val n = awaitNotification(9002)
         assertNotNull(n)
         assertEquals(
             "Surah 2, ayat 285 sampai 286 (2 ayat)\nSurah 3, ayat 1 sampai 10 (10 ayat)",
@@ -145,8 +159,7 @@ class ReminderDeviceTest {
 
         NotificationHelper(context).postSessionReminder(fakeSession(9003), emptyList())
 
-        val n = context.getSystemService(NotificationManager::class.java)
-            .activeNotifications.firstOrNull { it.id == 9003 }
+        val n = awaitNotification(9003)
         assertNotNull(n)
         assertEquals(
             context.getString(R.string.notif_text_fallback),

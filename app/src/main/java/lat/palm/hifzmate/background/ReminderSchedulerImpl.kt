@@ -95,10 +95,13 @@ class ReminderSchedulerImpl(
     }
 
     private suspend fun selectWindow(now: Instant): List<MemorizationSession> {
-        val goal = goals.getActive()?.takeIf { it.status == GoalStatus.ACTIVE } ?: return emptyList()
+        val activeIds = goals.getAllActive()
+            .filter { it.status == GoalStatus.ACTIVE }
+            .mapTo(HashSet()) { it.id }
+        if (activeIds.isEmpty()) return emptyList()
         return sessions.getNextSessions(now, windowSize * FETCH_FACTOR)
             .asSequence()
-            .filter { it.goalId == goal.id }
+            .filter { it.goalId in activeIds }
             .filter { it.status == SessionStatus.SCHEDULED || it.status == SessionStatus.NOTIFIED }
             .filter { it.scheduledAt.isAfter(now) }
             .distinctBy { it.id }

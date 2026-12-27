@@ -3,14 +3,15 @@ package lat.palm.hifzmate.ui.common
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import lat.palm.hifzmate.AppContainer
+import lat.palm.hifzmate.domain.logic.PrayerMethods
 import lat.palm.hifzmate.ui.dashboard.DashboardViewModel
+import lat.palm.hifzmate.ui.goals.GoalDetailViewModel
 import lat.palm.hifzmate.ui.history.HistoryViewModel
-import lat.palm.hifzmate.ui.plan.PlanViewModel
+import lat.palm.hifzmate.ui.home.OnboardingViewModel
 import lat.palm.hifzmate.ui.profile.ProfileViewModel
 import lat.palm.hifzmate.ui.report.ReportViewModel
 import lat.palm.hifzmate.ui.revision.RevisionViewModel
 import lat.palm.hifzmate.ui.stats.StatsViewModel
-import lat.palm.hifzmate.ui.schedule.ScheduleViewModel
 import lat.palm.hifzmate.ui.session.SessionViewModel
 import lat.palm.hifzmate.ui.target.TargetViewModel
 
@@ -28,28 +29,12 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                 TargetViewModel(
                     createGoalUseCase = container.createGoalUseCase,
                     changeGoalUseCase = container.changeGoalUseCase,
+                    calculatePlanUseCase = container.calculatePlanUseCase,
                     userSettingsRepository = container.userSettingsRepository,
                     quranReader = container.quranReader,
                     goalRepository = container.goalRepository,
                     clock = container.clock,
                     currentUserId = { container.currentUserId() }
-                ) as T
-            }
-            modelClass.isAssignableFrom(ScheduleViewModel::class.java) -> {
-                ScheduleViewModel(
-                    manageReminderScheduleUseCase = container.manageReminderScheduleUseCase,
-                    reminderScheduleRepository = container.reminderScheduleRepository,
-                    userSettingsRepository = container.userSettingsRepository,
-                    goalRepository = container.goalRepository
-                ) as T
-            }
-            modelClass.isAssignableFrom(PlanViewModel::class.java) -> {
-                PlanViewModel(
-                    sessionRepository = container.sessionRepository,
-                    goalRepository = container.goalRepository,
-                    recalculatePlanUseCase = container.recalculatePlanUseCase,
-                    sessionRangeFormatter = container.sessionRangeFormatter,
-                    clock = container.clock
                 ) as T
             }
             modelClass.isAssignableFrom(SessionViewModel::class.java) -> {
@@ -64,7 +49,8 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                 HistoryViewModel(
                     goalRepository = container.goalRepository,
                     progressRepository = container.progressRepository,
-                    sessionRangeFormatter = container.sessionRangeFormatter
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    sessionRepository = container.sessionRepository
                 ) as T
             }
             modelClass.isAssignableFrom(ReportViewModel::class.java) -> {
@@ -92,6 +78,20 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                                 )
                             )
                         }
+                    },
+                    loadCorrections = { container.prayerCorrectionStore.get() },
+                    saveCorrections = { c ->
+                        container.prayerCorrectionStore.save(c)
+                        container.goalRepository.getAllActive().forEach {
+                            container.recalculatePlanUseCase(it.id)
+                        }
+                    },
+                    previewTimes = { loc, c ->
+                        container.prayerTimeCalculator.calculate(
+                            container.clock.now().atZone(loc.zoneId).toLocalDate(),
+                            loc,
+                            c.applyTo(PrayerMethods.KEMENAG)
+                        )
                     }
                 ) as T
             }
@@ -112,6 +112,41 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                     revisionRepository = container.revisionRepository,
                     clock = container.clock,
                     currentUserId = { container.currentUserId() }
+                ) as T
+            }
+            modelClass.isAssignableFrom(GoalDetailViewModel::class.java) -> {
+                GoalDetailViewModel(
+                    goalRepository = container.goalRepository,
+                    sessionRepository = container.sessionRepository,
+                    reminderScheduleRepository = container.reminderScheduleRepository,
+                    userSettingsRepository = container.userSettingsRepository,
+                    getDashboardStateUseCase = container.getDashboardStateUseCase,
+                    manageReminderScheduleUseCase = container.manageReminderScheduleUseCase,
+                    recalculatePlanUseCase = container.recalculatePlanUseCase,
+                    deleteGoalUseCase = container.deleteGoalUseCase,
+                    sessionRangeFormatter = container.sessionRangeFormatter,
+                    clock = container.clock
+                ) as T
+            }
+            modelClass.isAssignableFrom(OnboardingViewModel::class.java) -> {
+                OnboardingViewModel(
+                    userSettingsRepository = container.userSettingsRepository,
+                    loadDisplayName = {
+                        container.currentUserId()
+                        container.userProfileDao.getProfile()?.displayName
+                    },
+                    saveDisplayName = { name ->
+                        container.currentUserId()
+                        val profile = container.userProfileDao.getProfile()
+                        if (profile != null) {
+                            container.userProfileDao.update(
+                                profile.copy(
+                                    displayName = name,
+                                    updatedAt = container.clock.now().toEpochMilli()
+                                )
+                            )
+                        }
+                    }
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

@@ -65,6 +65,15 @@ class ReportFragment : Fragment() {
                     ErrorStringMapper.formatRange(requireContext(), info.ranges)
                 )
                 binding.btnSubmitReport.isEnabled = viewModel.submitState.value !is ReportSubmitState.Saving
+                binding.tvPartialHelp.text = if (info.usesRealAyahNumbers) {
+                    getString(R.string.rp_hint_single, info.firstLabel, info.lastLabel)
+                } else {
+                    getString(R.string.rp_hint_multi, info.lastLabel)
+                }
+                // Isian awal: seluruh sesi, supaya pengguna tinggal mengubah bagian yang berbeda.
+                if (binding.etPartialFromAyah.text.isNullOrEmpty()) {
+                    binding.etPartialFromAyah.setText(info.firstLabel.toString())
+                }
             }
         }
 
@@ -111,18 +120,20 @@ class ReportFragment : Fragment() {
     private fun submit() {
         val choice = when {
             binding.rbStatusPartial.isChecked -> {
-                val max = viewModel.session.value?.ayahCount ?: return
-                val count = binding.etPartialEndAyah.text?.toString()?.trim()?.toIntOrNull()
-                // Sesi dengan 1 ayat tidak punya "sebagian"; use case juga menolak, ini hanya pesan lebih jelas.
-                if (count == null || count !in 1..max) {
+                val info = viewModel.session.value ?: return
+                val from = binding.etPartialFromAyah.text?.toString()?.trim()?.toIntOrNull()
+                val to = binding.etPartialToAyah.text?.toString()?.trim()?.toIntOrNull()
+                val startId = from?.let { info.ayahIdForLabel(it) }
+                val endId = to?.let { info.ayahIdForLabel(it) }
+                if (startId == null || endId == null || startId > endId) {
                     Toast.makeText(
                         requireContext(),
-                        getString(R.string.report_err_partial_count, max),
-                        Toast.LENGTH_SHORT
+                        getString(R.string.rp_err_partial, info.firstLabel, info.lastLabel),
+                        Toast.LENGTH_LONG
                     ).show()
                     return
                 }
-                ReportChoice.Partial(count)
+                ReportChoice.Partial(startId, endId)
             }
             binding.rbStatusMissed.isChecked -> ReportChoice.Failed
             else -> ReportChoice.Completed

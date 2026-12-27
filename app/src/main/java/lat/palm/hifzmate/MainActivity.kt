@@ -54,9 +54,7 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
 
     private val bottomBarDestinations = setOf(
         R.id.dashboardFragment,
-        R.id.targetFragment,
-        R.id.scheduleFragment,
-        R.id.planFragment,
+        R.id.goalsFragment,
         R.id.historyFragment,
         R.id.statsFragment
     )
@@ -104,6 +102,8 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
         if (granted) return
 
         val prefs = getSharedPreferences("hifzmate_prefs", MODE_PRIVATE)
+        // Pada pemakaian pertama, izin notifikasi diminta oleh layar sambutan.
+        if (!prefs.getBoolean("onboarding_done", false)) return
         val dismissed = prefs.getBoolean("notif_dialog_dismissed", false)
         if (dismissed) return
 
@@ -130,18 +130,8 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
             }
         }
         binding.navTarget.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.targetFragment) {
-                navController.navigate(R.id.targetFragment, null, navOptions)
-            }
-        }
-        binding.navSchedule.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.scheduleFragment) {
-                navController.navigate(R.id.scheduleFragment, null, navOptions)
-            }
-        }
-        binding.navPlan.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.planFragment) {
-                navController.navigate(R.id.planFragment, null, navOptions)
+            if (navController.currentDestination?.id != R.id.goalsFragment) {
+                navController.navigate(R.id.goalsFragment, null, navOptions)
             }
         }
         binding.navHistory.setOnClickListener {
@@ -182,9 +172,7 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
 
         val tabs = listOf(
             Triple(R.id.dashboardFragment, binding.pillDashboard, binding.labelDashboard),
-            Triple(R.id.targetFragment, binding.pillTarget, binding.labelTarget),
-            Triple(R.id.scheduleFragment, binding.pillSchedule, binding.labelSchedule),
-            Triple(R.id.planFragment, binding.pillPlan, binding.labelPlan),
+            Triple(R.id.goalsFragment, binding.pillTarget, binding.labelTarget),
             Triple(R.id.historyFragment, binding.pillHistory, binding.labelHistory),
             Triple(R.id.statsFragment, binding.pillStats, binding.labelStats)
         )
