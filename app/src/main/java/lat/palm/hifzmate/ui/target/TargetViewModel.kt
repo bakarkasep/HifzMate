@@ -6,19 +6,29 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import lat.palm.hifzmate.domain.logic.TargetSchedules
 import lat.palm.hifzmate.domain.model.ChangeGoalResult
+import lat.palm.hifzmate.domain.model.CreateGoalError
 import lat.palm.hifzmate.domain.model.CreateGoalResult
 import lat.palm.hifzmate.domain.model.GeoLocation
 import lat.palm.hifzmate.domain.model.GoalPlanRequest
 import lat.palm.hifzmate.domain.model.GoalPlanResult
+import lat.palm.hifzmate.domain.model.PlanWarning
 import lat.palm.hifzmate.domain.model.RangeResult
+import lat.palm.hifzmate.domain.model.ReminderSchedule
 import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.repository.GoalRepository
 import lat.palm.hifzmate.domain.repository.QuranReader
 import lat.palm.hifzmate.domain.repository.UserSettingsRepository
+import lat.palm.hifzmate.domain.usecase.CalculatePlanUseCase
 import lat.palm.hifzmate.domain.usecase.ChangeGoalUseCase
 import lat.palm.hifzmate.domain.usecase.CreateGoalUseCase
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 sealed interface TargetResultState {
     object Idle : TargetResultState
@@ -40,7 +50,7 @@ sealed interface TargetResultState {
 }
 
 enum class TargetField {
-    TITLE, SURAH, AYAH_START, AYAH_END, START_UNIT, END_UNIT
+    TITLE, SURAH, AYAH_START, AYAH_END
 }
 
 sealed interface TargetErrorMessage {
@@ -49,11 +59,41 @@ sealed interface TargetErrorMessage {
     data class Text(val value: String) : TargetErrorMessage
 }
 
-enum class TargetMode { JUZ, PAGE, SURAH }
+/** Pilihan waktu hafalan pada form Target. */
+enum class TargetTimeChoice { SUBUH, MAGHRIB, BOTH, CUSTOM }
+
+/** Isian form Target (satu layar). */
+data class TargetFormInput(
+    val startSurah: Int,
+    val startAyah: Int,
+    val endSurah: Int,
+    val endAyah: Int,
+    val deadline: LocalDate,
+    val timeChoice: TargetTimeChoice,
+    /** Menit dalam sehari (0..1439), dipakai bila [timeChoice] = CUSTOM. */
+    val customMinutes: List<Int> = emptyList()
+)
+
+/** Pratinjau rencana yang tampil langsung di bawah form. */
+sealed interface TargetPreviewState {
+    object None : TargetPreviewState
+    data class Ready(
+        val ayahCount: Int,
+        val sessionCount: Int,
+        val averagePages: Double,
+        val maxPages: Double,
+        val firstSessionAt: Instant?,
+        val zone: ZoneId,
+        val warnings: List<PlanWarning>
+    ) : TargetPreviewState
+    data class Rejected(val result: GoalPlanResult) : TargetPreviewState
+    data class Invalid(val message: TargetErrorMessage) : TargetPreviewState
+}
 
 class TargetViewModel(
     private val createGoalUseCase: CreateGoalUseCase,
     private val changeGoalUseCase: ChangeGoalUseCase,
+    private val calculatePlanUseCase: CalculatePlanUseCase,
     private val userSettingsRepository: UserSettingsRepository,
     private val quranReader: QuranReader,
     private val goalRepository: GoalRepository,
@@ -77,8 +117,13 @@ class TargetViewModel(
     private val _targetState = MutableLiveData<TargetResultState>(TargetResultState.Idle)
     val targetState: LiveData<TargetResultState> = _targetState
 
+    private val _preview = MutableLiveData<TargetPreviewState>(TargetPreviewState.None)
+    val preview: LiveData<TargetPreviewState> = _preview
+
     private val _currentLocation = MutableLiveData<GeoLocation?>()
     val currentLocation: LiveData<GeoLocation?> = _currentLocation
+
+    private var previewJob: Job? = null
 
     init {
         loadLocation()
@@ -101,154 +146,159 @@ class TargetViewModel(
         _targetState.value = TargetResultState.Idle
     }
 
-    fun submitTarget(
-        title: String,
-        mode: TargetMode,
-        firstValue: Int,
-        secondValue: Int,
-        surahNumber: Int?,
-        durationMonths: Int,
-        capacity: Double
-    ) {
-        viewModelScope.launch(errorHandler) {
-            _targetState.value = TargetResultState.Loading
-            val settings = userSettingsRepository.get()
-            val location = settings.location
-            if (location == null) {
-                _targetState.postValue(TargetResultState.LocationRequired)
+    private fun rejectedState(result: GoalPlanResult): TargetResultState =
+        if (result is GoalPlanResult.Rejected &&
+            result.code == CreateGoalError.LOCATION_REQUIRED
+        ) {
+            TargetResultState.LocationRequired
+        } else {
+            TargetResultState.PlanRejected(result)
+        }
+
+    private sealed interface Built {
+        data class Ok(val request: GoalPlanRequest) : Built
+        data class Bad(val message: TargetErrorMessage, val field: TargetField?) : Built
+    }
+
+    private fun res(id: Int) = TargetErrorMessage.Res(id)
+
+    /** Memvalidasi isian form lalu membentuk permintaan rencana (belum menyimpan apa pun). */
+    private suspend fun build(input: TargetFormInput): Built {
+
+        val startMax = quranReader.getSurahAyahCount(input.startSurah)
+            ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
+        val endMax = quranReader.getSurahAyahCount(input.endSurah)
+            ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
+
+        if (input.startAyah !in 1..startMax) {
+            return Built.Bad(
+                TargetErrorMessage.SurahMaxAyah(input.startSurah, startMax),
+                TargetField.AYAH_START
+            )
+        }
+        if (input.endAyah !in 1..endMax) {
+            return Built.Bad(
+                TargetErrorMessage.SurahMaxAyah(input.endSurah, endMax),
+                TargetField.AYAH_END
+            )
+        }
+
+        val startId = quranReader.findAyahId(input.startSurah, input.startAyah)
+        val endId = quranReader.findAyahId(input.endSurah, input.endAyah)
+
+        if (startId == null || endId == null) {
+            return Built.Bad(res(lat.palm.hifzmate.R.string.error_ayah_not_found), null)
+        }
+        if (startId > endId) {
+            return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_order), TargetField.AYAH_END)
+        }
+
+        val schedules: List<ReminderSchedule> = when (input.timeChoice) {
+            TargetTimeChoice.SUBUH -> listOf(TargetSchedules.subuh())
+            TargetTimeChoice.MAGHRIB -> listOf(TargetSchedules.maghrib())
+            TargetTimeChoice.BOTH -> listOf(TargetSchedules.subuh(), TargetSchedules.maghrib())
+            TargetTimeChoice.CUSTOM -> input.customMinutes
+                .filter { it in 0..1439 }
+                .distinct()
+                .sorted()
+                .map { TargetSchedules.freeHour(it) }
+        }
+
+        if (schedules.isEmpty()) {
+            return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_no_time), null)
+        }
+
+        val zone = userSettingsRepository.get().location?.zoneId ?: ZoneId.systemDefault()
+        val startDate = clock.now().atZone(zone).toLocalDate()
+
+        return Built.Ok(
+            GoalPlanRequest(
+                userId = currentUserId(),
+                range = RangeResult.Valid(startId, endId),
+                startDate = startDate,
+                deadlineDate = input.deadline,
+                capacityPerSession = null,
+                schedules = schedules
+            )
+        )
+    }
+
+    /** Pesan bila target baru tidak boleh dibuat (batas jumlah atau ayat tumpang tindih); null bila boleh. */
+    private suspend fun blockedMessage(request: GoalPlanRequest): String? {
+        val active = goalRepository.getAllActive()
+        if (active.size >= CreateGoalUseCase.MAX_ACTIVE_GOALS) {
+            return "Target aktif sudah ${CreateGoalUseCase.MAX_ACTIVE_GOALS}. Hapus salah satu dulu."
+        }
+        val range = request.range as? RangeResult.Valid ?: return null
+        val clash = active.firstOrNull {
+            range.startId <= it.endAyahId && it.startAyahId <= range.endId
+        } ?: return null
+        return "Ayat ini sudah ada di target \"${clash.title}\". Pilih ayat yang lain."
+    }
+
+    /** Menghitung pratinjau (tanpa menyimpan) setiap isian berubah; panggilan beruntun dibatalkan. */
+    fun updatePreview(input: TargetFormInput) {
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch(errorHandler) {
+            delay(250)
+
+            val request = when (val built = build(input)) {
+                is Built.Bad -> {
+                    _preview.postValue(TargetPreviewState.Invalid(built.message))
+                    return@launch
+                }
+                is Built.Ok -> built.request
+            }
+
+            val blocked = blockedMessage(request)
+            if (blocked != null) {
+                _preview.postValue(TargetPreviewState.Invalid(TargetErrorMessage.Text(blocked)))
                 return@launch
             }
 
-            val range: RangeResult.Valid = when (mode) {
-                TargetMode.JUZ -> {
-                    val startId = quranReader.getFirstAyahIdOfJuz(firstValue)
-                    val endId = quranReader.getLastAyahIdOfJuz(secondValue)
-                    if (startId == null || endId == null || startId > endId) {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.error_invalid_range)
-                            )
+            val result: GoalPlanResult = calculatePlanUseCase(request)
+
+            when (result) {
+                is GoalPlanResult.Ready -> {
+                    val zone = userSettingsRepository.get().location?.zoneId
+                        ?: ZoneId.systemDefault()
+                    _preview.postValue(
+                        TargetPreviewState.Ready(
+                            ayahCount = result.remainingAyahCount,
+                            sessionCount = result.sessionCount,
+                            averagePages = result.averagePagesPerSession,
+                            maxPages = result.maxPagesPerSession,
+                            firstSessionAt = result.plan.assignments
+                                .firstOrNull()?.first?.scheduledAt,
+                            zone = zone,
+                            warnings = result.plan.warnings
                         )
-                        return@launch
-                    }
-                    RangeResult.Valid(startId, endId)
+                    )
                 }
-                TargetMode.PAGE -> {
-                    val startId = quranReader.getFirstAyahIdFromPage(firstValue)
-                    val endId = quranReader.getLastAyahIdUpToPage(secondValue)
-                    if (startId == null || endId == null || startId > endId) {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.error_invalid_range)
-                            )
-                        )
-                        return@launch
-                    }
-                    RangeResult.Valid(startId, endId)
+                else -> _preview.postValue(TargetPreviewState.Rejected(result))
+            }
+        }
+    }
+
+    fun submitTarget(title: String, input: TargetFormInput) {
+        viewModelScope.launch(errorHandler) {
+            _targetState.value = TargetResultState.Loading
+
+            val request = when (val built = build(input)) {
+                is Built.Bad -> {
+                    _targetState.postValue(
+                        if (built.field != null) {
+                            TargetResultState.FieldError(built.field, built.message)
+                        } else {
+                            TargetResultState.Error(built.message)
+                        }
+                    )
+                    return@launch
                 }
-                TargetMode.SURAH -> {
-                    val surah = surahNumber ?: return@launch
-                    val maxAyah = quranReader.getSurahAyahCount(surah)
-                    if (maxAyah == null) {
-                        _targetState.postValue(
-                            TargetResultState.FieldError(
-                                TargetField.SURAH,
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_surah)
-                            )
-                        )
-                        return@launch
-                    }
-                    if (firstValue > maxAyah) {
-                        _targetState.postValue(
-                            TargetResultState.FieldError(
-                                TargetField.AYAH_START,
-                                TargetErrorMessage.SurahMaxAyah(surah, maxAyah)
-                            )
-                        )
-                        return@launch
-                    }
-                    if (secondValue > maxAyah) {
-                        _targetState.postValue(
-                            TargetResultState.FieldError(
-                                TargetField.AYAH_END,
-                                TargetErrorMessage.SurahMaxAyah(surah, maxAyah)
-                            )
-                        )
-                        return@launch
-                    }
-                    val startId = quranReader.findAyahId(surah, firstValue)
-                    val endId = quranReader.findAyahId(surah, secondValue)
-                    if (startId == null || endId == null || startId > endId) {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.error_ayah_not_found)
-                            )
-                        )
-                        return@launch
-                    }
-                    RangeResult.Valid(startId, endId)
-                }
+                is Built.Ok -> built.request
             }
 
-            val startDate = clock.now().atZone(location.zoneId).toLocalDate()
-            val deadlineDate = startDate.plusMonths(durationMonths.toLong())
-            val request = GoalPlanRequest(
-                userId = currentUserId(),
-                range = range,
-                startDate = startDate,
-                deadlineDate = deadlineDate,
-                capacityPerSession = capacity,
-                schedules = null
-            )
-
-            val activeGoal = goalRepository.getActive()
-            if (activeGoal != null) {
-                when (val previewRes = changeGoalUseCase.preview(activeGoal.id, title, request)) {
-                    is ChangeGoalResult.Preview -> {
-                        _targetState.postValue(TargetResultState.RequiresChangeConfirmation(previewRes))
-                    }
-                    is ChangeGoalResult.PreviewRejected -> {
-                        _targetState.postValue(TargetResultState.PlanRejected(previewRes.result))
-                    }
-                    is ChangeGoalResult.EmptyTitle -> {
-                        _targetState.postValue(
-                            TargetResultState.FieldError(
-                                TargetField.TITLE,
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_empty_title)
-                            )
-                        )
-                    }
-                    is ChangeGoalResult.GoalNotFound -> {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_goal_not_found)
-                            )
-                        )
-                    }
-                    is ChangeGoalResult.GoalNotActive -> {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_goal_not_active)
-                            )
-                        )
-                    }
-                    is ChangeGoalResult.Changed -> {
-                        _targetState.postValue(TargetResultState.Changed(previewRes.newGoalId))
-                    }
-                    is ChangeGoalResult.PreviewChanged -> {
-                        _targetState.postValue(TargetResultState.RequiresChangeConfirmation(previewRes.updatedPreview))
-                    }
-                    is ChangeGoalResult.ConfirmationRequired -> {
-                        _targetState.postValue(
-                            TargetResultState.Error(
-                                TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_confirmation_required)
-                            )
-                        )
-                    }
-                }
-            } else {
-                executeCreateGoal(title, request, acceptWarnings = false)
-            }
+            executeCreateGoal(title, request, acceptWarnings = false)
         }
     }
 
@@ -270,7 +320,7 @@ class TargetViewModel(
                     _targetState.postValue(TargetResultState.RequiresChangeConfirmation(res.updatedPreview))
                 }
                 is ChangeGoalResult.PreviewRejected -> {
-                    _targetState.postValue(TargetResultState.PlanRejected(res.result))
+                    _targetState.postValue(rejectedState(res.result))
                 }
                 is ChangeGoalResult.GoalNotFound -> {
                     _targetState.postValue(
@@ -323,12 +373,23 @@ class TargetViewModel(
                 )
             }
             is CreateGoalResult.PreviewRejected -> {
-                _targetState.postValue(TargetResultState.PlanRejected(result.result))
+                _targetState.postValue(rejectedState(result.result))
             }
-            is CreateGoalResult.ActiveGoalExists -> {
+            is CreateGoalResult.RangeOverlaps -> {
                 _targetState.postValue(
                     TargetResultState.Error(
-                        TargetErrorMessage.Res(lat.palm.hifzmate.R.string.target_err_active_exists)
+                        TargetErrorMessage.Text(
+                            "Ayat ini sudah ada di target \"${result.goalTitle}\". Pilih ayat yang lain."
+                        )
+                    )
+                )
+            }
+            is CreateGoalResult.TooManyActiveGoals -> {
+                _targetState.postValue(
+                    TargetResultState.Error(
+                        TargetErrorMessage.Text(
+                            "Target aktif sudah ${result.max}. Hapus salah satu dulu."
+                        )
                     )
                 )
             }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="target_form_section_range">Yang ingin dihafal</string>
+    <string name="target_form_start_surah">Surah awal</string>
+    <string name="target_form_start_ayah">Ayat</string>
+    <string name="target_form_end_surah">Sampai surah</string>
+    <string name="target_form_end_ayah">Ayat</string>
+    <string name="target_form_to_surah_end">Sampai akhir surah</string>
+    <string name="target_form_section_deadline">Selesai pada tanggal</string>
+    <string name="target_form_pick_date">Pilih tanggal selesai</string>
+    <string name="target_form_days_left">%1$d hari lagi</string>
+    <string name="target_form_days_today">Hari ini</string>
+    <string name="target_form_section_time">Kapan ingin menghafal?</string>
+    <string name="target_form_time_subuh">Subuh</string>
+    <string name="target_form_time_maghrib">Maghrib</string>
+    <string name="target_form_time_both">Subuh dan Maghrib</string>
+    <string name="target_form_time_custom">Atur jam sendiri</string>
+    <string name="target_form_add_time">Tambah jam</string>
+    <string name="target_form_time_title">Pilih jam hafalan</string>
+    <string name="target_form_max_times">Paling banyak %1$d jam.</string>
+    <string name="target_form_start">Mulai Target</string>
+    <string name="target_form_preview_loading">Menghitung rencana…</string>
+    <string name="target_form_preview_main">%1$d sesi • rata-rata %2$s halaman • terberat %3$s halaman</string>
+    <string name="target_form_preview_main_nopage">%1$d sesi untuk %2$d ayat</string>
+    <string name="target_form_preview_first">Sesi pertama: %1$s</string>
+    <string name="target_form_preview_ayah">%1$d ayat akan dihafal.</string>
+    <string name="target_form_need_location">Untuk Subuh atau Maghrib, lokasi diperlukan agar waktu salat dihitung. Atur lokasi atau pilih jam sendiri.</string>
+    <string name="target_form_err_order">Akhir hafalan harus setelah awal hafalan.</string>
+    <string name="target_form_err_no_time">Tambahkan minimal satu jam hafalan.</string>
+</resources>

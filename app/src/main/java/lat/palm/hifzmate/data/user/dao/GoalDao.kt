@@ -25,6 +25,13 @@ interface GoalDao {
     """)
     suspend fun getActiveGoal(userId: Long): MemorizationGoalEntity?
 
+    @Query("""
+        SELECT * FROM memorization_goal
+        WHERE user_id = :userId AND status = 'ACTIVE'
+        ORDER BY id ASC
+    """)
+    suspend fun getActiveGoals(userId: Long): List<MemorizationGoalEntity>
+
     @Query("SELECT * FROM memorization_goal WHERE id = :goalId LIMIT 1")
     suspend fun getById(goalId: Long): MemorizationGoalEntity?
 

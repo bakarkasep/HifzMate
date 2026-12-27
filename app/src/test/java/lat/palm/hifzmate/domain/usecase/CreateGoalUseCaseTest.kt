@@ -50,6 +50,13 @@ class CreateGoalUseCaseTest {
             }
         }
 
+        override suspend fun getAllActive(): List<MemorizationGoal> {
+
+            return storedGoals.filter {
+                it.status == GoalStatus.ACTIVE
+            }
+        }
+
         override suspend fun getById(
             id: Long
         ): MemorizationGoal? {
@@ -73,7 +80,18 @@ class CreateGoalUseCaseTest {
         override suspend fun archive(
             goalId: Long,
             now: Instant
-        ) {}
+        ) {
+
+            val index = storedGoals.indexOfFirst { it.id == goalId }
+
+            if (index >= 0) {
+                storedGoals[index] = storedGoals[index].copy(
+                    status = GoalStatus.ARCHIVED
+                )
+            }
+
+            events.add("archive")
+        }
 
         override suspend fun updateCalc(
             goalId: Long,
@@ -341,6 +359,16 @@ class CreateGoalUseCaseTest {
         getMasteredIds = { _, _, _ -> masteredIds }
     )
 
+    private val deleteUseCase by lazy {
+        DeleteGoalUseCase(
+            goals = goals,
+            sessions = sessions,
+            transactionRunner = transactionRunner,
+            scheduler = scheduler,
+            clock = clock
+        )
+    }
+
     private val useCase = CreateGoalUseCase(
         calculatePlan = calculator,
         goals = goals,
@@ -522,21 +550,101 @@ class CreateGoalUseCaseTest {
     }
 
     @Test
-    fun rejectSecondActiveGoal() = runBlocking {
+    fun allowSecondGoalWithDifferentRange() = runBlocking {
 
-        useCase("Target Pertama", request())
+        useCase("Target Pertama", request().copy(range = RangeResult.Valid(1, 10)))
 
         val result = useCase(
             "Target Kedua",
-            request()
+            request().copy(range = RangeResult.Valid(11, 20))
+        )
+
+        assertTrue(result is CreateGoalResult.Created)
+
+        assertEquals(2, storedGoals.size)
+        assertEquals(2, goals.getAllActive().size)
+    }
+
+    @Test
+    fun rejectOverlappingRange() = runBlocking {
+
+        useCase("Target Pertama", request().copy(range = RangeResult.Valid(1, 10)))
+
+        val result = useCase(
+            "Target Kedua",
+            request().copy(range = RangeResult.Valid(10, 20))
         )
 
         assertEquals(
-            CreateGoalResult.ActiveGoalExists(1L),
+            CreateGoalResult.RangeOverlaps(1L, "Target Pertama"),
             result
         )
 
         assertEquals(1, storedGoals.size)
+    }
+
+    @Test
+    fun rejectMoreThanFiveActiveGoals() = runBlocking {
+
+        for (i in 0 until 5) {
+
+            // 4 ayat untuk 9 slot memicu peringatan TOO_MANY_SLOTS, jadi diterima
+            val result = useCase(
+                "Target $i",
+                request().copy(
+                    range = RangeResult.Valid(i * 4 + 1, i * 4 + 4)
+                ),
+                acceptWarnings = true
+            )
+
+            assertTrue(result is CreateGoalResult.Created)
+        }
+
+        val sixth = useCase(
+            "Target 6",
+            request().copy(range = RangeResult.Valid(1, 2))
+        )
+
+        assertEquals(
+            CreateGoalResult.TooManyActiveGoals(
+                CreateGoalUseCase.MAX_ACTIVE_GOALS
+            ),
+            sixth
+        )
+
+        assertEquals(5, storedGoals.size)
+    }
+
+    @Test
+    fun deleteGoalArchivesAndReschedules() = runBlocking {
+
+        useCase("Target Pertama", request().copy(range = RangeResult.Valid(1, 10)))
+        useCase("Target Kedua", request().copy(range = RangeResult.Valid(11, 20)))
+
+        events.clear()
+
+        val result = deleteUseCase(1L)
+
+        assertEquals(DeleteGoalResult.Deleted(1L), result)
+
+        assertEquals(
+            listOf(2L),
+            goals.getAllActive().map { it.id }
+        )
+
+        assertTrue(events.contains("archive"))
+        assertTrue(events.contains("reschedule"))
+    }
+
+    @Test
+    fun deleteUnknownOrInactiveGoal() = runBlocking {
+
+        assertEquals(DeleteGoalResult.GoalNotFound, deleteUseCase(99L))
+
+        useCase("Target", request())
+        deleteUseCase(1L)
+
+        assertEquals(DeleteGoalResult.GoalNotActive, deleteUseCase(1L))
     }
 
     @Test

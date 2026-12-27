@@ -51,9 +51,8 @@ class HistoryFragment : Fragment() {
                 }
                 is UiState.Success -> {
                     adapter.submitList(state.data)
-                    if (state.data.isEmpty()) {
-                        Toast.makeText(requireContext(), R.string.history_empty, Toast.LENGTH_SHORT).show()
-                    }
+                    binding.tvHistoryEmpty.visibility =
+                        if (state.data.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
         }

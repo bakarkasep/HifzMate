@@ -21,6 +21,11 @@ class RoomGoalRepository(
         return goalDao.getActiveGoal(profile.id)?.toDomain()
     }
 
+    override suspend fun getAllActive(): List<MemorizationGoal> {
+        val profile = userProfileDao.getProfile() ?: return emptyList()
+        return goalDao.getActiveGoals(profile.id).map { it.toDomain() }
+    }
+
     override suspend fun getById(id: Long): MemorizationGoal? =
         goalDao.getById(id)?.toDomain()
 

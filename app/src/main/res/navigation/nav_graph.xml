@@ -10,16 +10,22 @@
         android:label="HifzMate">
         <action
             android:id="@+id/action_home_to_dashboard"
-            app:destination="@id/dashboardFragment" />
+            app:destination="@id/dashboardFragment"
+            app:popUpTo="@id/homeFragment"
+            app:popUpToInclusive="true" />
+        <action android:id="@+id/action_home_to_tutorial" app:destination="@id/tutorialFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/tutorialFragment"
+        android:name="lat.palm.hifzmate.ui.tutorial.TutorialFragment"
+        android:label="Latihan" />
 
     <fragment
         android:id="@+id/dashboardFragment"
         android:name="lat.palm.hifzmate.ui.dashboard.DashboardFragment"
         android:label="Dashboard">
         <action android:id="@+id/action_dashboard_to_target" app:destination="@id/targetFragment" />
-        <action android:id="@+id/action_dashboard_to_schedule" app:destination="@id/scheduleFragment" />
-        <action android:id="@+id/action_dashboard_to_plan" app:destination="@id/planFragment" />
         <action android:id="@+id/action_dashboard_to_session" app:destination="@id/sessionFragment" />
         <action android:id="@+id/action_dashboard_to_history" app:destination="@id/historyFragment" />
         <action android:id="@+id/action_dashboard_to_stats" app:destination="@id/statsFragment" />
@@ -28,23 +34,31 @@
     <fragment
         android:id="@+id/targetFragment"
         android:name="lat.palm.hifzmate.ui.target.TargetFragment"
-        android:label="Buat Target">
-        <action android:id="@+id/action_target_to_schedule" app:destination="@id/scheduleFragment" />
+        android:label="Target Baru">
+        <action
+            android:id="@+id/action_target_to_dashboard"
+            app:destination="@id/dashboardFragment"
+            app:popUpTo="@id/dashboardFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
-        android:id="@+id/scheduleFragment"
-        android:name="lat.palm.hifzmate.ui.schedule.ScheduleFragment"
-        android:label="Jadwal Pengingat">
-        <action android:id="@+id/action_schedule_to_plan" app:destination="@id/planFragment" />
+        android:id="@+id/goalsFragment"
+        android:name="lat.palm.hifzmate.ui.goals.GoalsFragment"
+        android:label="Target Hafalan">
+        <action android:id="@+id/action_goals_to_target" app:destination="@id/targetFragment" />
+        <action android:id="@+id/action_goals_to_detail" app:destination="@id/goalDetailFragment" />
     </fragment>
 
     <fragment
-        android:id="@+id/planFragment"
-        android:name="lat.palm.hifzmate.ui.plan.PlanFragment"
-        android:label="Rencana Hafalan">
-        <action android:id="@+id/action_plan_to_session" app:destination="@id/sessionFragment" />
-        <action android:id="@+id/action_plan_to_schedule" app:destination="@id/scheduleFragment" />
+        android:id="@+id/goalDetailFragment"
+        android:name="lat.palm.hifzmate.ui.goals.GoalDetailFragment"
+        android:label="Detail Target">
+        <argument
+            android:name="goalId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <action android:id="@+id/action_detail_to_session" app:destination="@id/sessionFragment" />
     </fragment>
 
     <fragment

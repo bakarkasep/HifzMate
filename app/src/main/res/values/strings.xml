@@ -72,19 +72,18 @@
 
     <!-- Report -->
     <string name="report_title">Lapor Hasil Hafalan</string>
-    <string name="report_status_mastered">Berhasil — Semua ayat dikuasai (MASTERED)</string>
-    <string name="report_status_partial">Berhasil Sebagian — Sebagian ayat dikuasai</string>
-    <string name="report_status_missed">Belum Menghafal — Sesi terlewat</string>
-    <string name="report_partial_end_ayah_title">Jumlah ayat yang dikuasai, dihitung dari awal sesi</string>
+    <string name="report_status_mastered">Hafal semua ayat</string>
+    <string name="report_status_partial">Hafal sebagian</string>
+    <string name="report_status_missed">Belum hafal</string>
+    <string name="report_partial_end_ayah_title">Ayat mana yang sudah kamu hafal?</string>
     <string name="report_hint_end_ayah">Jumlah ayat</string>
-    <string name="report_btn_submit">Simpan Laporan &amp; Perbarui Progres</string>
+    <string name="report_btn_submit">Simpan Laporan</string>
     <string name="report_btn_cancel">Batal</string>
 
     <!-- History -->
     <string name="history_title">Riwayat Progres</string>
-    <string name="history_subtitle">Laporan dapat dikoreksi dari sini.</string>
+    <string name="history_subtitle">Semua target aktifmu. Laporan bisa dikoreksi dari sini.</string>
     <string name="history_btn_correct">Koreksi</string>
-    <string name="history_btn_cancel">Batalkan</string>
 
     <!-- Stats -->
     <string name="stats_title">Statistik &amp; Murajaah</string>
@@ -133,17 +132,17 @@
 
     <!-- Dashboard Extra -->
     <string name="dashboard_loading">Memuat data…</string>
-    <string name="dashboard_no_target_desc">Ketuk Buat / Ubah Target untuk mulai merencanakan hafalan.</string>
+    <string name="dashboard_no_target_desc">Tambahkan target untuk mulai merencanakan hafalan.</string>
     <string name="dashboard_data_error">Gagal memuat target</string>
     <string name="dashboard_data_error_desc">Terjadi kesalahan saat memuat data target.</string>
     <string name="dashboard_progress_format">%1$d dari %2$d ayat dikuasai • Sisa %3$d ayat</string>
     <string name="dashboard_no_session_range">Belum ada materi sesi hari ini</string>
-    <string name="dashboard_no_slot_active">Belum ada slot aktif</string>
-    <string name="dashboard_slot_format">Slot %1$s • %2$d ayat</string>
+    <string name="dashboard_no_slot_active">Belum ada jadwal pengingat aktif</string>
+    <string name="dashboard_slot_format">%1$s • %2$d ayat</string>
     <string name="dashboard_streak_gentle_zero">Mulai lagi pelan-pelan hari ini</string>
     <string name="dashboard_streak_toggle_hide">Sembunyikan lencana</string>
     <string name="dashboard_streak_toggle_show">Tampilkan lencana</string>
-    <string name="dashboard_warning_location">Lokasi salat belum diatur. Atur lokasi sebelum membuat target.</string>
+    <string name="dashboard_warning_location">Lokasi belum diatur. Atur lokasi agar waktu Subuh dan Maghrib dihitung dengan benar.</string>
     <string name="dashboard_warning_no_schedule">Belum ada jadwal pengingat aktif. Atur jadwal untuk menyusun sesi.</string>
     <string name="dashboard_warning_no_time_left">Tenggat waktu sudah terlalu dekat dengan sisa ayat.</string>
     <string name="dashboard_warning_realism">Beban sesi harian cukup padat. Anda dapat menambah tenggat atau menyesuaikan jadwal.</string>
@@ -213,12 +212,12 @@
 
     <!-- History Extra -->
     <string name="history_loading">Memuat riwayat…</string>
-    <string name="history_empty">Belum ada riwayat progres untuk target aktif.</string>
-    <string name="history_no_goal">Belum ada target aktif.</string>
+    <string name="history_empty">Belum ada riwayat. Setelah kamu melaporkan sesi hafalan, ringkasannya muncul di sini.</string>
+    <string name="history_no_goal">Belum ada target. Tambahkan target dulu dari tab Target.</string>
 
     <!-- Range Format -->
-    <string name="range_format_multi">Surah %1$d, ayat %2$d sampai %3$d</string>
-    <string name="range_format_single">Surah %1$d, ayat %2$d</string>
+    <string name="range_format_multi">%1$s, ayat %2$d sampai %3$d</string>
+    <string name="range_format_single">%1$s, ayat %2$d</string>
 
     <string name="dashboard_nav_target">Target</string>
     <string name="dashboard_nav_schedule">Jadwal</string>
@@ -230,7 +229,7 @@
     <string name="report_session_loading_failed">Sesi tidak dapat dimuat.</string>
     <string name="report_saved">Laporan tersimpan: %1$d ayat baru dikuasai.</string>
     <string name="report_saved_goal_completed">Laporan tersimpan. Seluruh ayat target sudah dikuasai, alhamdulillah!</string>
-    <string name="report_saved_followup_failed">Laporan sudah tersimpan, tetapi pembaruan alarm atau rencana gagal. Buka Rencana untuk menghitung ulang.</string>
+    <string name="report_saved_followup_failed">Laporan sudah tersimpan, tetapi pengingat atau rencana belum diperbarui. Buka detail targetnya lalu ketuk Hitung ulang rencana.</string>
     <string name="report_err_partial_count">Isi jumlah ayat antara 1 dan %1$d.</string>
     <string name="error_report_goal_completed">Target sudah selesai atau tidak aktif, laporan tidak dapat disimpan.</string>
     <string name="error_report_invalid_partial">Rentang ayat yang dilaporkan tidak valid untuk sesi ini.</string>

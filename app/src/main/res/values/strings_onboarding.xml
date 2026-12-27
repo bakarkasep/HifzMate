@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_welcome_title">Assalamu\'alaikum, selamat datang!</string>
+    <string name="ob_welcome_desc">HifzMate membantumu menjaga hafalan Al-Qur\'an: kamu pilih ayat dan tenggatnya, aplikasi membagi sesi harian dan mengingatkanmu. Siapkan dulu beberapa hal kecil, tidak sampai satu menit.</string>
+    <string name="ob_btn_start">Mulai</string>
+    <string name="ob_name_title">Siapa namamu?</string>
+    <string name="ob_name_desc">Nama dipakai untuk menyapamu di aplikasi. Boleh dikosongkan.</string>
+    <string name="ob_name_hint">Nama panggilan</string>
+    <string name="ob_btn_next">Lanjut</string>
+    <string name="ob_btn_skip">Lewati dulu</string>
+    <string name="ob_loc_title">Di mana kamu berada?</string>
+    <string name="ob_loc_desc">Lokasi dipakai untuk menghitung waktu Subuh dan Maghrib di tempatmu. Pilih \"Atur lokasi\" lalu ketuk \"Gunakan lokasi saya\" untuk mengisi otomatis dari GPS. Jam sendiri tidak butuh lokasi, jadi boleh dilewati.</string>
+    <string name="ob_btn_location">Atur lokasi</string>
+    <string name="ob_location_set">Lokasi: %1$s</string>
+    <string name="ob_notif_title">Izinkan pengingat</string>
+    <string name="ob_notif_desc">Pengingat sesi hafalan muncul sebagai notifikasi. Tanpa izin ini, kamu tidak akan diingatkan.</string>
+    <string name="ob_btn_notif">Izinkan notifikasi</string>
+    <string name="ob_notif_done">Notifikasi sudah diizinkan ✓</string>
+    <string name="ob_btn_finish">Selesai, mulai</string>
+    <string name="ob_step_format">Langkah %1$d dari %2$d</string>
+</resources>

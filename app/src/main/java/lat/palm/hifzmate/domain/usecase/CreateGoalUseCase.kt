@@ -28,14 +28,33 @@ class CreateGoalUseCase(
         val result: CreateGoalResult =
             transactionRunner.run {
 
-                // 1. Cegah pembuatan dua target aktif
-                val activeGoal = goals.getActive()
+                // 1. Batasi jumlah target aktif dan cegah ayat yang sama
+                //    dihafal di dua target sekaligus
+                val activeGoals = goals.getAllActive()
 
-                if (activeGoal != null) {
+                if (activeGoals.size >= MAX_ACTIVE_GOALS) {
 
-                    return@run CreateGoalResult.ActiveGoalExists(
-                        activeGoal.id
+                    return@run CreateGoalResult.TooManyActiveGoals(
+                        MAX_ACTIVE_GOALS
                     )
+                }
+
+                val newRange = request.range as? RangeResult.Valid
+
+                if (newRange != null) {
+
+                    val clash = activeGoals.firstOrNull {
+                        newRange.startId <= it.endAyahId &&
+                                it.startAyahId <= newRange.endId
+                    }
+
+                    if (clash != null) {
+
+                        return@run CreateGoalResult.RangeOverlaps(
+                            clash.id,
+                            clash.title
+                        )
+                    }
                 }
 
                 // 2. Hitung ulang pratinjau
@@ -173,6 +192,12 @@ class CreateGoalUseCase(
         }
 
         return result
+    }
+
+    companion object {
+
+        /** Batas target aktif bersamaan. */
+        const val MAX_ACTIVE_GOALS = 5
     }
 
     private suspend fun saveSchedules(

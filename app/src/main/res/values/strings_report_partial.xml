@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rp_from_hint">Dari ayat</string>
+    <string name="rp_to_hint">Sampai ayat</string>
+    <string name="rp_hint_single">Isi nomor ayat yang sudah kamu hafal, antara %1$d dan %2$d. Boleh di tengah atau di akhir sesi.</string>
+    <string name="rp_hint_multi">Sesi ini melewati lebih dari satu surah, jadi isi urutan ayat dalam sesi (1 sampai %1$d).</string>
+    <string name="rp_err_partial">Isi \"dari\" dan \"sampai\" dengan angka antara %1$d dan %2$d. Angka \"dari\" tidak boleh lebih besar dari \"sampai\".</string>
+</resources>
