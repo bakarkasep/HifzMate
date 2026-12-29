@@ -12,6 +12,7 @@ import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.FragmentReportBinding
+import lat.palm.hifzmate.ui.celebration.CelebrationFragment
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 
@@ -51,6 +52,13 @@ class ReportFragment : Fragment() {
         binding.rbStatusSuccess.setOnClickListener { selectStatus(R.id.rbStatusSuccess) }
         binding.rbStatusPartial.setOnClickListener { selectStatus(R.id.rbStatusPartial) }
         binding.rbStatusMissed.setOnClickListener { selectStatus(R.id.rbStatusMissed) }
+        binding.cardStatusSuccess.setOnClickListener { selectStatus(R.id.rbStatusSuccess) }
+        binding.cardStatusPartial.setOnClickListener { selectStatus(R.id.rbStatusPartial) }
+        binding.cardStatusMissed.setOnClickListener { selectStatus(R.id.rbStatusMissed) }
+        binding.btnFromMinus.setOnClickListener { bump(binding.etPartialFromAyah, -1) }
+        binding.btnFromPlus.setOnClickListener { bump(binding.etPartialFromAyah, 1) }
+        binding.btnToMinus.setOnClickListener { bump(binding.etPartialToAyah, -1) }
+        binding.btnToPlus.setOnClickListener { bump(binding.etPartialToAyah, 1) }
 
         binding.btnCancelReport.setOnClickListener { findNavController().popBackStack() }
         binding.btnSubmitReport.setOnClickListener { submit() }
@@ -91,7 +99,17 @@ class ReportFragment : Fragment() {
                     }
                     Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                     viewModel.resetSubmitState()
-                    findNavController().navigate(R.id.action_report_to_dashboard)
+                    if (!r.replanFailed && (r.newlyMasteredCount > 0 || r.goalCompleted)) {
+                        findNavController().navigate(
+                            R.id.action_report_to_celebration,
+                            Bundle().apply {
+                                putInt(CelebrationFragment.ARG_NEW_AYAH, r.newlyMasteredCount)
+                                putBoolean(CelebrationFragment.ARG_GOAL_DONE, r.goalCompleted)
+                            }
+                        )
+                    } else {
+                        findNavController().navigate(R.id.action_report_to_dashboard)
+                    }
                 }
                 is ReportSubmitState.Rejected -> {
                     Toast.makeText(
@@ -115,6 +133,28 @@ class ReportFragment : Fragment() {
         binding.rbStatusMissed.isChecked = checkedId == R.id.rbStatusMissed
         binding.cardPartialInput.visibility =
             if (checkedId == R.id.rbStatusPartial) View.VISIBLE else View.GONE
+        highlight(binding.cardStatusSuccess, checkedId == R.id.rbStatusSuccess)
+        highlight(binding.cardStatusPartial, checkedId == R.id.rbStatusPartial)
+        highlight(binding.cardStatusMissed, checkedId == R.id.rbStatusMissed)
+    }
+
+    private fun highlight(card: com.google.android.material.card.MaterialCardView, selected: Boolean) {
+        val ctx = requireContext()
+        card.strokeColor = androidx.core.content.ContextCompat.getColor(
+            ctx, if (selected) R.color.green_text else R.color.divider_green
+        )
+        card.strokeWidth = ((if (selected) 2 else 1) * ctx.resources.displayMetrics.density).toInt()
+        card.setCardBackgroundColor(
+            androidx.core.content.ContextCompat.getColor(
+                ctx, if (selected) R.color.surface_variant else R.color.surface_card
+            )
+        )
+    }
+
+    /** Tombol -/+ pada isian ayat; batas sebenarnya tetap diperiksa saat menyimpan. */
+    private fun bump(field: android.widget.EditText, delta: Int) {
+        val current = field.text?.toString()?.trim()?.toIntOrNull() ?: return
+        field.setText((current + delta).coerceAtLeast(1).toString())
     }
 
     private fun submit() {

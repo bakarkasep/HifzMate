@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.button.MaterialButton
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.ui.common.ThemeMode
 import lat.palm.hifzmate.databinding.FragmentProfileBinding
 import lat.palm.hifzmate.domain.model.PrayerCorrections
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
@@ -68,6 +69,20 @@ class ProfileFragment : Fragment() {
         }
 
         setupCorrectionRows()
+        val themeButtons = mapOf(
+            ThemeMode.SYSTEM to R.id.btnThemeSystem,
+            ThemeMode.LIGHT to R.id.btnThemeLight,
+            ThemeMode.DARK to R.id.btnThemeDark
+        )
+        binding.toggleTheme.check(themeButtons.getValue(ThemeMode.load(requireContext())))
+        binding.toggleTheme.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val mode = themeButtons.entries.firstOrNull { it.value == checkedId }?.key ?: return@addOnButtonCheckedListener
+            if (mode != ThemeMode.load(requireContext())) {
+                ThemeMode.save(requireContext(), mode)
+                ThemeMode.apply(mode)
+            }
+        }
         binding.btnReplayTutorial.setOnClickListener {
             findNavController().navigate(R.id.tutorialFragment)
         }

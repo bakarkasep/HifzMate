@@ -63,7 +63,7 @@
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="Dashboard"
+            android:contentDescription="@string/mt_nav_home"
             android:focusable="true"
             android:gravity="center"
             android:minHeight="56dp"
@@ -91,9 +91,9 @@
                 android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Home"
+                android:text="@string/mt_nav_home"
                 android:textColor="@color/text_primary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -135,7 +135,7 @@
                 android:maxLines="1"
                 android:text="@string/dashboard_nav_target"
                 android:textColor="@color/text_primary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -177,7 +177,7 @@
                 android:maxLines="1"
                 android:text="@string/dashboard_nav_history"
                 android:textColor="@color/text_primary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -219,7 +219,7 @@
                 android:maxLines="1"
                 android:text="@string/dashboard_nav_stats"
                 android:textColor="@color/text_primary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

@@ -42,7 +42,7 @@
             android:layout_marginTop="10dp"
             android:max="100"
             android:progressBackgroundTint="@color/surface_variant"
-            android:progressTint="@color/green_primary"
+            android:progressTint="@color/green_button"
             tools:progress="30" />
 
         <TextView

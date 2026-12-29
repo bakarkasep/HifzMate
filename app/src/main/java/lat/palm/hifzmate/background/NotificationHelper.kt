@@ -13,13 +13,13 @@ import lat.palm.hifzmate.MainActivity
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.domain.model.MemorizationSession
 import lat.palm.hifzmate.domain.model.SurahAyahRange
+import lat.palm.hifzmate.ui.common.SurahNames
 
 /**
  * Menampilkan notifikasi (Langkah 6.4).
  *  - Judul = schedule_label sesi (bukan "Subuh" atau "Isya" yang ditanam).
- *  - Isi = surah dan rentang ayat: "Surah 93, ayat 2 sampai 6 (5 ayat)"; sesi lintas surah satu baris per surah.
- *  - Tidak ada desimal halaman dan tidak ada nama surah dari ingatan: nama surah belum tersedia di
- *    database (O-11), jadi yang tampil nomor surah.
+ *  - Isi = nama surah dan rentang ayat: "Ad-Duha, ayat 2 sampai 6 (5 ayat)"; sesi lintas surah satu baris per surah.
+ *  - Tidak ada desimal halaman. Nama surah dari daftar tetap [SurahNames].
  *  - Ketuk notifikasi membuka MainActivity dengan EXTRA_SESSION_ID (diarahkan Anggota 4 ke layar konfirmasi).
  */
 class NotificationHelper(context: Context) : NotificationPoster {
@@ -47,6 +47,29 @@ class NotificationHelper(context: Context) : NotificationPoster {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
         }
         return notifyOrFalse(requestCodeOf(session.id), builder)
+    }
+
+    /** Pengingat Murajaah harian: [dueCount] item menunggu. Ketuk membuka layar Murajaah. */
+    fun postRevisionDue(dueCount: Int): Boolean {
+        if (dueCount <= 0) return false
+        if (!canPost(CHANNEL_REVISION)) return false
+        createChannels(appContext)
+
+        val open = Intent(appContext, MainActivity::class.java)
+            .putExtra(EXTRA_OPEN_REVISION, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val contentIntent = PendingIntent.getActivity(
+            appContext, NOTIF_ID_REVISION, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = NotificationCompat.Builder(appContext, CHANNEL_REVISION)
+            .setSmallIcon(R.drawable.ic_stat_hifzmate)
+            .setContentTitle(appContext.getString(R.string.notif_revision_title))
+            .setContentText(appContext.getString(R.string.notif_revision_text, dueCount))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(contentIntent)
+        return notifyOrFalse(NOTIF_ID_REVISION, builder)
     }
 
     override fun postGoalCompleted(goalTitle: String): Boolean {
@@ -98,9 +121,9 @@ class NotificationHelper(context: Context) : NotificationPoster {
     private fun formatRange(r: SurahAyahRange): String {
         val count = r.lastAyah - r.firstAyah + 1
         return if (count <= 1) {
-            appContext.getString(R.string.notif_range_single, r.surahId, r.firstAyah)
+            appContext.getString(R.string.notif_range_single, SurahNames.get(r.surahId), r.firstAyah)
         } else {
-            appContext.getString(R.string.notif_range_format, r.surahId, r.firstAyah, r.lastAyah, count)
+            appContext.getString(R.string.notif_range_format, SurahNames.get(r.surahId), r.firstAyah, r.lastAyah, count)
         }
     }
 
@@ -119,6 +142,13 @@ class NotificationHelper(context: Context) : NotificationPoster {
                     context.getString(R.string.notif_channel_reminder_name),
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply { description = context.getString(R.string.notif_channel_reminder_desc) }
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_REVISION,
+                    context.getString(R.string.notif_channel_revision_name),
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply { description = context.getString(R.string.notif_channel_revision_desc) }
             )
             manager.createNotificationChannel(
                 NotificationChannel(

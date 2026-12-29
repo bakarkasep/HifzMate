@@ -39,12 +39,18 @@ data class DashboardScreenUi(
     val locationRequired: Boolean = false,
     val showNotificationWarning: Boolean = false,
     val showExactAlarmWarning: Boolean = false,
-    val showBatteryWarning: Boolean = false
+    val showBatteryWarning: Boolean = false,
+    /** Nama panggilan untuk sapaan; null bila belum diisi. */
+    val displayName: String? = null,
+    /** Jumlah murajaah PENDING yang jatuh tempo hari ini atau lebih lama. */
+    val dueRevisionCount: Int = 0
 )
 
 class DashboardViewModel(
     private val getDashboardStateUseCase: GetDashboardStateUseCase,
-    private val userSettingsRepository: UserSettingsRepository
+    private val userSettingsRepository: UserSettingsRepository,
+    private val loadDisplayName: suspend () -> String? = { null },
+    private val countDueRevisions: suspend () -> Int = { 0 }
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData<UiState<DashboardScreenUi>>()
@@ -64,7 +70,12 @@ class DashboardViewModel(
                 val settings = userSettingsRepository.get()
                 _currentLocation.postValue(settings.location)
                 val states = getDashboardStateUseCase.forAllActive()
-                _uiState.postValue(UiState.Success(map(states)))
+                // Pelengkap tampilan: kegagalan membaca nama/murajaah tidak boleh menggagalkan Beranda.
+                val name = runCatching { loadDisplayName() }.getOrNull()?.trim()?.ifBlank { null }
+                val due = runCatching { countDueRevisions() }.getOrDefault(0)
+                _uiState.postValue(
+                    UiState.Success(map(states).copy(displayName = name, dueRevisionCount = due))
+                )
             } catch (e: Exception) {
                 _uiState.postValue(UiState.Error(e.message ?: "Gagal memuat Beranda"))
             }

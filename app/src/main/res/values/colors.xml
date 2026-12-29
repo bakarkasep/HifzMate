@@ -15,8 +15,13 @@
 
     <color name="text_primary">#191C1A</color>
     <color name="text_secondary">#404943</color>
-    <color name="text_hint">#707972</color>
+    <color name="text_hint">#5D665F</color>
     <color name="white">#FFFFFF</color>
+
+    <!-- Warna teks hijau (di mode gelap lebih terang agar terbaca) -->
+    <color name="green_text">#0B5D3B</color>
+    <color name="green_title">#073E27</color>
+    <color name="green_on_secondary_container">#0E1F14</color>
 
     <color name="status_success">#1B873F</color>
     <color name="status_success_bg">#DCFCE7</color>
@@ -27,4 +32,15 @@
     <color name="warning_bg">#FFF7E6</color>
     <color name="warning_border">#F59E0B</color>
     <color name="warning_text">#92400E</color>
+
+    <!-- Token tombol, hero, dan aksen dari desain Stitch -->
+    <color name="green_button">#0B5D3B</color>
+    <color name="on_green_button">#FFFFFF</color>
+    <color name="hero_bg">#0B5D3B</color>
+    <color name="on_hero">#FFFFFF</color>
+    <color name="on_hero_variant">#D2F4E0</color>
+    <color name="hero_icon_bg">#2E7A58</color>
+    <color name="gold_accent">#F5B14C</color>
+    <color name="chip_bg">#D2F4E0</color>
+    <color name="on_chip">#073E27</color>
 </resources>

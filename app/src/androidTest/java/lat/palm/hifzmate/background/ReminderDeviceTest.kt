@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 
 /**
  * Tes di perangkat/emulator untuk bagian PP-3 yang butuh Android sungguhan:
- * PendingIntent alarm (I3-1, I3-2), kanal notifikasi, dan isi notifikasi (judul dan "Surah N, ayat A sampai B (K ayat)").
+ * PendingIntent alarm (I3-1, I3-2), kanal notifikasi, dan isi notifikasi (judul dan "Nama Surah, ayat A sampai B (K ayat)").
  *
  * Tes ini TIDAK memerlukan repository Anggota 1 atau use case Anggota 2. Alarm dipasang jauh di masa depan
  * dan dibersihkan di @After, jadi tidak membunyikan apa pun.
@@ -133,7 +133,7 @@ class ReminderDeviceTest {
         assertNotNull(n)
         val extras = n!!.notification.extras
         assertEquals("Setelah Maghrib", extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-        assertEquals("Surah 93, ayat 2 sampai 6 (5 ayat)", extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+        assertEquals("Ad-Duha, ayat 2 sampai 6 (5 ayat)", extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
     }
 
     @Test
@@ -148,7 +148,7 @@ class ReminderDeviceTest {
         val n = awaitNotification(9002)
         assertNotNull(n)
         assertEquals(
-            "Surah 2, ayat 285 sampai 286 (2 ayat)\nSurah 3, ayat 1 sampai 10 (10 ayat)",
+            "Al-Baqarah, ayat 285 sampai 286 (2 ayat)\nAli 'Imran, ayat 1 sampai 10 (10 ayat)",
             n!!.notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
         )
     }

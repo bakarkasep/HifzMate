@@ -9,6 +9,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -20,6 +23,7 @@ import lat.palm.hifzmate.databinding.ItemDashboardGoalBinding
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 import lat.palm.hifzmate.ui.common.LocationDialogHelper
+import lat.palm.hifzmate.domain.usecase.CreateGoalUseCase
 import lat.palm.hifzmate.ui.common.UiState
 
 class DashboardFragment : Fragment() {
@@ -42,6 +46,9 @@ class DashboardFragment : Fragment() {
 
         binding.btnAddGoal.setOnClickListener {
             findNavController().navigate(R.id.action_dashboard_to_target)
+        }
+        binding.cardRevisionEntry.setOnClickListener {
+            findNavController().navigate(R.id.revisionFragment)
         }
         binding.btnSetLocation.setOnClickListener {
             LocationDialogHelper.show(requireContext(), viewModel.currentLocation.value) { loc ->
@@ -71,6 +78,18 @@ class DashboardFragment : Fragment() {
     private fun render(d: DashboardScreenUi) {
         val ctx = requireContext()
 
+        binding.tvDashboardDate.text = LocalDate.now().format(
+            DateTimeFormatter.ofPattern("EEEE, d MMM", Locale.forLanguageTag("id-ID"))
+        )
+        binding.tvDashboardHeader.text = d.displayName
+            ?.let { getString(R.string.st_greeting_named, it) }
+            ?: getString(R.string.mt_dashboard_title)
+        binding.tvRevisionEntrySub.text = if (d.dueRevisionCount > 0) {
+            getString(R.string.st_revision_sub, d.dueRevisionCount)
+        } else {
+            getString(R.string.st_revision_none)
+        }
+
         binding.cardLocationWarning.visibility = if (d.locationRequired) View.VISIBLE else View.GONE
 
         val permissionMessages = buildList {
@@ -89,6 +108,23 @@ class DashboardFragment : Fragment() {
         }
 
         binding.goalCardContainer.removeAllViews()
+        binding.cardHero.visibility = if (d.cards.isEmpty()) View.GONE else View.VISIBLE
+        binding.rowSectionGoals.visibility = if (d.cards.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvGoalCountInfo.text = getString(
+            R.string.st_goal_count, d.cards.size, CreateGoalUseCase.MAX_ACTIVE_GOALS
+        )
+        val sessionCount = d.cards.count { it.nextSessionId != null }
+        binding.tvHeroTitle.text = if (sessionCount == 0 && d.dueRevisionCount == 0) {
+            getString(R.string.st_hero_calm)
+        } else {
+            getString(R.string.st_hero_title, sessionCount, d.dueRevisionCount)
+        }
+        val slots = d.cards.mapNotNull { it.nextSessionSlotLabel }.distinct()
+        binding.tvHeroSub.text = if (slots.isEmpty()) {
+            getString(R.string.st_hero_sub_none)
+        } else {
+            slots.joinToString(" · ")
+        }
         if (d.cards.isEmpty()) {
             binding.tvDashboardEmpty.visibility = View.VISIBLE
             binding.tvDashboardEmpty.text = getString(
@@ -109,6 +145,7 @@ class DashboardFragment : Fragment() {
                 card.remainingAyahCount
             )
             item.progressGoal.progress = card.progressPercent
+            item.tvGoalPercent.text = getString(R.string.st_percent_format, card.progressPercent)
 
             val warningMessages = buildList {
                 if (card.showNoActiveScheduleWarning) add(getString(R.string.dashboard_warning_no_schedule))
