@@ -51,7 +51,10 @@ class HomeFragment : Fragment() {
 
         val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_DONE, false)) {
-            findNavController().navigate(R.id.action_home_to_dashboard)
+            // Jangan navigasi bila layar lain sudah ditumpuk (mis. dari ketukan notifikasi).
+            if (findNavController().currentDestination?.id == R.id.homeFragment) {
+                findNavController().navigate(R.id.action_home_to_dashboard)
+            }
             return
         }
 

@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Penandatanganan rilis (RAHASIA, jangan di-commit)
+keystore.properties
+*.jks
+*.keystore

@@ -1,5 +1,7 @@
 package lat.palm.hifzmate.ui.profile
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -87,6 +89,16 @@ class ProfileFragment : Fragment() {
             if (mode != ThemeMode.load(requireContext())) {
                 ThemeMode.save(requireContext(), mode)
                 ThemeMode.apply(mode)
+            }
+        }
+        val ctx = requireContext()
+        val versionName = runCatching {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName
+        }.getOrNull() ?: "-"
+        binding.tvAboutVersion.text = getString(R.string.about_version, versionName)
+        binding.btnOpenTanzil.setOnClickListener {
+            runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net")))
             }
         }
         binding.btnReplayTutorial.setOnClickListener {

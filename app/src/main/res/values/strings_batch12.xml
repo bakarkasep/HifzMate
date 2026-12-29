@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Tentang aplikasi &amp; sumber Al-Qur\'an</string>
+    <string name="about_version">HifzMate versi %1$s</string>
+    <string name="about_body">HifzMate bekerja sepenuhnya di perangkatmu. Tidak ada akun, iklan, atau pelacak. Lokasi hanya dipakai di perangkat untuk menghitung waktu salat.</string>
+    <string name="about_quran_notice">Teks Al-Qur\'an: Tanzil Quran Text (Uthmani, Version 1.1).\nCopyright © 2007-2026 Tanzil Project.\nLisensi: Creative Commons Attribution 3.0.\nTeks ini dipakai apa adanya tanpa perubahan. Sumber: Tanzil Project (tanzil.net).</string>
+    <string name="about_open_tanzil">Buka tanzil.net</string>
+</resources>
