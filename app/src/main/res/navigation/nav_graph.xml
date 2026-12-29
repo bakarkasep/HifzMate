@@ -24,7 +24,7 @@
     <fragment
         android:id="@+id/dashboardFragment"
         android:name="lat.palm.hifzmate.ui.dashboard.DashboardFragment"
-        android:label="Dashboard">
+        android:label="Beranda">
         <action android:id="@+id/action_dashboard_to_target" app:destination="@id/targetFragment" />
         <action android:id="@+id/action_dashboard_to_session" app:destination="@id/sessionFragment" />
         <action android:id="@+id/action_dashboard_to_history" app:destination="@id/historyFragment" />

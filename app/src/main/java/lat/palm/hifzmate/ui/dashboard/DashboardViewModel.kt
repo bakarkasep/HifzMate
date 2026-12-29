@@ -43,14 +43,17 @@ data class DashboardScreenUi(
     /** Nama panggilan untuk sapaan; null bila belum diisi. */
     val displayName: String? = null,
     /** Jumlah murajaah PENDING yang jatuh tempo hari ini atau lebih lama. */
-    val dueRevisionCount: Int = 0
+    val dueRevisionCount: Int = 0,
+    /** Target aktif yang datanya gagal dimuat; ditawarkan untuk dihapus agar tidak tertinggal. */
+    val errorGoalIds: List<Long> = emptyList()
 )
 
 class DashboardViewModel(
     private val getDashboardStateUseCase: GetDashboardStateUseCase,
     private val userSettingsRepository: UserSettingsRepository,
     private val loadDisplayName: suspend () -> String? = { null },
-    private val countDueRevisions: suspend () -> Int = { 0 }
+    private val countDueRevisions: suspend () -> Int = { 0 },
+    private val deleteGoal: suspend (Long) -> Unit = { }
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData<UiState<DashboardScreenUi>>()
@@ -79,6 +82,14 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 _uiState.postValue(UiState.Error(e.message ?: "Gagal memuat Beranda"))
             }
+        }
+    }
+
+    /** Mengarsipkan target yang datanya error (sama seperti hapus target biasa), lalu memuat ulang. */
+    fun deleteBrokenGoals(ids: List<Long>) {
+        viewModelScope.launch {
+            ids.forEach { id -> runCatching { deleteGoal(id) } }
+            loadDashboardState()
         }
     }
 
@@ -113,6 +124,7 @@ class DashboardViewModel(
         return DashboardScreenUi(
             cards = cards,
             isDataError = states.any { it is DashboardState.DataError },
+            errorGoalIds = states.filterIsInstance<DashboardState.DataError>().map { it.goalId },
             locationRequired = states.any {
                 (it is DashboardState.NoActiveGoal && it.locationRequired) ||
                     (it is DashboardState.Ready &&

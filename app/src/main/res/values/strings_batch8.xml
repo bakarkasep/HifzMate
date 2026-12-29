@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sfx_title">Efek suara</string>
+    <string name="sfx_desc">Suara lembut di dalam aplikasi (layar syukur, centang, tombol). Matikan bila sedang di masjid atau malam hari. Tidak memengaruhi notifikasi.</string>
+</resources>

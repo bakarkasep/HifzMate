@@ -28,7 +28,8 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                         val today = container.clock.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()
                         container.revisionRepository.getPending(container.currentUserId())
                             .count { !it.scheduledDate.isAfter(today) }
-                    }
+                    },
+                    deleteGoal = { container.deleteGoalUseCase(it) }
                 ) as T
             }
             modelClass.isAssignableFrom(TargetViewModel::class.java) -> {

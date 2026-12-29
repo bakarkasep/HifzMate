@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.button.MaterialButton
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.ui.common.ThemeMode
 import lat.palm.hifzmate.databinding.FragmentProfileBinding
 import lat.palm.hifzmate.domain.model.PrayerCorrections
@@ -74,6 +75,11 @@ class ProfileFragment : Fragment() {
             ThemeMode.LIGHT to R.id.btnThemeLight,
             ThemeMode.DARK to R.id.btnThemeDark
         )
+        binding.switchSfx.isChecked = SoundEffects.isEnabled(requireContext())
+        binding.switchSfx.setOnCheckedChangeListener { _, checked ->
+            SoundEffects.setEnabled(requireContext(), checked)
+            if (checked) SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP) // contoh bunyinya
+        }
         binding.toggleTheme.check(themeButtons.getValue(ThemeMode.load(requireContext())))
         binding.toggleTheme.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener

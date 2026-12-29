@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -49,6 +50,16 @@ class DashboardFragment : Fragment() {
         }
         binding.cardRevisionEntry.setOnClickListener {
             findNavController().navigate(R.id.revisionFragment)
+        }
+        binding.btnDeleteBrokenGoals.setOnClickListener {
+            val ids = (viewModel.uiState.value as? UiState.Success)?.data?.errorGoalIds.orEmpty()
+            if (ids.isEmpty()) return@setOnClickListener
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.b5_broken_dialog_title)
+                .setMessage(R.string.b5_broken_dialog_msg)
+                .setNegativeButton(R.string.b5_cancel, null)
+                .setPositiveButton(R.string.b5_broken_delete) { _, _ -> viewModel.deleteBrokenGoals(ids) }
+                .show()
         }
         binding.btnSetLocation.setOnClickListener {
             LocationDialogHelper.show(requireContext(), viewModel.currentLocation.value) { loc ->
@@ -125,6 +136,13 @@ class DashboardFragment : Fragment() {
         } else {
             slots.joinToString(" · ")
         }
+        binding.btnDeleteBrokenGoals.visibility =
+            if (d.errorGoalIds.isEmpty()) View.GONE else View.VISIBLE
+        if (d.cards.isNotEmpty() && d.errorGoalIds.isNotEmpty()) {
+            // Sebagian target tampil, sebagian gagal dimuat: beri tahu, jangan diam-diam hilang.
+            binding.tvDashboardEmpty.visibility = View.VISIBLE
+            binding.tvDashboardEmpty.text = getString(R.string.b5_broken_some)
+        }
         if (d.cards.isEmpty()) {
             binding.tvDashboardEmpty.visibility = View.VISIBLE
             binding.tvDashboardEmpty.text = getString(
@@ -132,7 +150,7 @@ class DashboardFragment : Fragment() {
             )
             return
         }
-        binding.tvDashboardEmpty.visibility = View.GONE
+        if (d.errorGoalIds.isEmpty()) binding.tvDashboardEmpty.visibility = View.GONE
 
         val inflater = LayoutInflater.from(ctx)
         for (card in d.cards) {

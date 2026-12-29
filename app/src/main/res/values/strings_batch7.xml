@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="target_form_mode_surah">Surah</string>
+    <string name="target_form_mode_juz">Juz</string>
+    <string name="target_form_start_juz">Dari juz</string>
+    <string name="target_form_end_juz">Sampai juz</string>
+    <string name="target_form_juz_item">Juz %1$d</string>
+    <string name="target_form_juz_info">Mulai: %1$s ayat %2$d • Selesai: %3$s ayat %4$d</string>
+    <string name="target_form_err_juz">Juz harus antara 1 dan 30.</string>
+    <string name="target_form_err_juz_order">Juz akhir tidak boleh sebelum juz awal.</string>
+    <string name="target_title_juz_single">Juz %1$d</string>
+    <string name="target_title_juz_range">Juz %1$d–%2$d</string>
+</resources>

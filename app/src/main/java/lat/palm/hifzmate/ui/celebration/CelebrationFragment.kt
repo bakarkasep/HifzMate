@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.databinding.FragmentCelebrationBinding
 
 /**
@@ -29,6 +30,7 @@ class CelebrationFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (savedInstanceState == null) SoundEffects.play(requireContext(), SoundEffects.Sfx.CHIME)
         val newAyah = arguments?.getInt(ARG_NEW_AYAH, 0) ?: 0
         val goalDone = arguments?.getBoolean(ARG_GOAL_DONE, false) ?: false
 
