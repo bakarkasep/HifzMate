@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_revision_name">Murajaah Harian</string>
+    <string name="notif_channel_revision_desc">Pengingat harian untuk mengulang hafalan yang sudah jatuh tempo</string>
+    <string name="notif_revision_title">Waktunya murajaah</string>
+    <string name="notif_revision_text">%1$d murajaah menunggu. Ketuk untuk mulai mengulang.</string>
+    <string name="mt_nav_home">Beranda</string>
+</resources>

@@ -17,10 +17,15 @@ internal const val FETCH_FACTOR = 3
 /** Kanal notifikasi (Langkah 6.4). Nama yang tampil ke pengguna ada di strings.xml (notif_channel_*). */
 const val CHANNEL_REMINDER = "reminder_session"
 const val CHANNEL_GOAL_DONE = "goal_completed"
+const val CHANNEL_REVISION = "revision_daily"
 
 /** Nama pekerjaan unik WorkManager (Langkah 6.8). */
 const val WORK_DAILY_PLAN = "daily_plan"
 const val WORK_RECALCULATE = "recalculate"
+const val WORK_REVISION_DAILY = "revision_daily"
+
+/** Jam (waktu setempat) notifikasi Murajaah harian; WorkManager tidak menjamin ketepatan menit. */
+const val REVISION_REMINDER_HOUR = 6
 
 /** Kunci data masukan RecalculateWorker (opsional; tanpa ini dipakai target aktif). */
 const val KEY_GOAL_ID = "goal_id"
@@ -30,6 +35,12 @@ const val MAX_WORK_ATTEMPTS = 3
 
 /** Id notifikasi "Target Selesai" (hanya satu yang tampil sekaligus). */
 const val NOTIF_ID_GOAL_DONE = Int.MAX_VALUE
+
+/** Id notifikasi Murajaah harian (satu saja; yang baru menggantikan yang lama). */
+const val NOTIF_ID_REVISION = Int.MAX_VALUE - 1
+
+/** Extra pada intent notifikasi Murajaah agar MainActivity membuka layar Murajaah. */
+const val EXTRA_OPEN_REVISION = "lat.palm.hifzmate.EXTRA_OPEN_REVISION"
 
 /**
  * requestCode PendingIntent = id sesi (Langkah 6.3). requestCode bertipe Int sedangkan id sesi Long;

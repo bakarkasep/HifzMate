@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
@@ -12,63 +13,118 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
-            android:id="@+id/tvObStep"
-            android:layout_width="wrap_content"
+        <!-- Indikator langkah -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp"
-            android:visibility="invisible" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <View
+                android:id="@+id/dotOb0"
+                android:layout_width="32dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_dot_active" />
+            <View
+                android:id="@+id/dotOb1"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_dot_inactive" />
+            <View
+                android:id="@+id/dotOb2"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_dot_inactive" />
+            <View
+                android:id="@+id/dotOb3"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_dot_inactive" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvObStep"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_hint"
+                android:textSize="12sp"
+                android:visibility="invisible" />
+        </LinearLayout>
 
         <!-- Langkah 0: sambutan -->
         <LinearLayout
             android:id="@+id/stepWelcome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_header_gradient"
+            android:layout_marginTop="40dp"
             android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="28dp">
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="132dp"
+                android:layout_height="132dp"
+                android:background="@drawable/bg_logo_tile">
+
+                <ImageView
+                    android:layout_width="132dp"
+                    android:layout_height="132dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_launcher_foreground" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.12"
-                android:text="@string/home_brand"
-                android:textColor="@color/green_primary_container"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_pill_chip"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="6dp"
+                android:text="@string/st_ob_chip"
+                android:textColor="@color/on_chip"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="@string/ob_welcome_title"
-                android:textColor="@color/white"
-                android:textSize="24sp"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:text="@string/ob_welcome_desc"
-                android:textColor="@color/green_primary_container"
-                android:textSize="14sp" />
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObStart"
+                style="@style/Widget.HifzMate.Button"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="@color/white"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
                 android:text="@string/ob_btn_start"
-                android:textColor="@color/green_primary"
-                app:cornerRadius="14dp" />
+                app:icon="@drawable/ic_arrow_forward"
+                app:iconGravity="textEnd" />
         </LinearLayout>
 
         <!-- Langkah 1: nama -->
@@ -76,31 +132,50 @@
             android:id="@+id/stepName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="40dp"
             android:orientation="vertical"
             android:visibility="gone">
 
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/green_text" />
+            </FrameLayout>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:text="@string/ob_name_title"
-                android:textColor="@color/green_primary"
-                android:textSize="22sp"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/ob_name_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/ob_name_hint">
+                android:layout_marginTop="20dp"
+                android:hint="@string/ob_name_hint"
+                app:boxCornerRadiusBottomEnd="16dp"
+                app:boxCornerRadiusBottomStart="16dp"
+                app:boxCornerRadiusTopEnd="16dp"
+                app:boxCornerRadiusTopStart="16dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etObName"
@@ -112,18 +187,18 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObNameNext"
+                style="@style/Widget.HifzMate.Button"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
-                android:backgroundTint="@color/green_primary"
-                android:text="@string/ob_btn_next"
-                app:cornerRadius="14dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/ob_btn_next" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObNameSkip"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="@string/ob_btn_skip"
                 android:textColor="@color/text_secondary" />
         </LinearLayout>
@@ -133,22 +208,36 @@
             android:id="@+id/stepLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="40dp"
             android:orientation="vertical"
             android:visibility="gone">
 
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_location"
+                    app:tint="@color/green_text" />
+            </FrameLayout>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:text="@string/ob_loc_title"
-                android:textColor="@color/green_primary"
-                android:textSize="22sp"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/ob_loc_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
@@ -157,31 +246,34 @@
                 android:id="@+id/tvObLocationStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@color/surface_variant"
-                android:padding="12dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_block_soft"
+                android:padding="14dp"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObLocation"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
                 android:text="@string/ob_btn_location"
-                android:textColor="@color/green_primary"
-                app:cornerRadius="14dp" />
+                android:textColor="@color/green_text"
+                app:cornerRadius="26dp"
+                app:icon="@drawable/ic_my_location"
+                app:iconTint="@color/green_text"
+                app:strokeColor="@color/divider_green" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObLocationNext"
+                style="@style/Widget.HifzMate.Button"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:backgroundTint="@color/green_primary"
-                android:text="@string/ob_btn_skip"
-                app:cornerRadius="14dp" />
+                android:text="@string/ob_btn_skip" />
         </LinearLayout>
 
         <!-- Langkah 3: notifikasi -->
@@ -189,46 +281,106 @@
             android:id="@+id/stepNotif"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="40dp"
             android:orientation="vertical"
             android:visibility="gone">
 
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/green_text" />
+            </FrameLayout>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:text="@string/ob_notif_title"
-                android:textColor="@color/green_primary"
-                android:textSize="22sp"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/ob_notif_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
+
+            <!-- Contoh pengingat -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_card_soft"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="2dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/green_text" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/st_ob_sample_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/st_ob_sample_text"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObNotif"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
                 android:text="@string/ob_btn_notif"
-                android:textColor="@color/green_primary"
-                app:cornerRadius="14dp" />
+                android:textColor="@color/green_text"
+                app:cornerRadius="26dp"
+                app:icon="@drawable/ic_notifications"
+                app:iconTint="@color/green_text"
+                app:strokeColor="@color/divider_green" />
 
             <TextView
                 android:id="@+id/tvObNotifDone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@color/surface_variant"
-                android:padding="12dp"
+                android:background="@drawable/bg_status_success_soft"
+                android:padding="14dp"
                 android:text="@string/ob_notif_done"
                 android:textColor="@color/status_success"
                 android:textSize="14sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
@@ -238,16 +390,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/tut_open_from_onboarding"
-                android:textColor="@color/green_primary" />
+                android:textColor="@color/green_text" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnObFinish"
+                style="@style/Widget.HifzMate.Button"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:backgroundTint="@color/green_primary"
-                android:text="@string/ob_btn_finish"
-                app:cornerRadius="14dp" />
+                android:text="@string/ob_btn_finish" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

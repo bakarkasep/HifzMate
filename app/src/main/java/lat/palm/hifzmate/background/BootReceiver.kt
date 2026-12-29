@@ -22,7 +22,10 @@ class BootReceiver : BroadcastReceiver() {
         val plan = BootEventPlanner.planFor(intent.action) ?: return
         val app = context.applicationContext as? HifzMateApp ?: return
 
-        if (plan.ensureDailyWorker) BackgroundWork.registerDaily(app)
+        if (plan.ensureDailyWorker) {
+            BackgroundWork.registerDaily(app)
+            BackgroundWork.registerRevisionDaily(app)
+        }
         // TIME_SET dan TIMEZONE_CHANGED: jadwal bawaan mengikuti waktu salat, jadi dihitung ulang (TC-33)
         if (plan.enqueueRecalculate) BackgroundWork.enqueueRecalculate(app)
 

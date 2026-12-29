@@ -1,33 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Tutorial berupa tur layar sungguhan. Butir penjelasan berformat "Judul::Isi". -->
     <string name="tut_banner">MODE LATIHAN — contoh saja, tidak ada data atau pengingat yang disimpan.</string>
     <string name="tut_step_format">Langkah %1$d dari %2$d</string>
-    <string name="tut_1_title">1. Buat target</string>
-    <string name="tut_1_body">Kamu memilih surah dan ayat yang ingin dihafal, lalu tenggatnya. Aplikasi membagi ayat itu menjadi sesi-sesi kecil per hari. Kamu bisa punya beberapa target sekaligus.</string>
-    <string name="tut_1_btn">Buat target contoh</string>
-    <string name="tut_mock_goal_title">Surah 93, ayat 1 sampai 11</string>
-    <string name="tut_mock_goal_detail">11 ayat • tenggat 3 hari • pengingat Subuh</string>
-    <string name="tut_2_title">2. Sesi hari ini</string>
-    <string name="tut_2_body">Di Beranda, setiap target punya kartu dengan sesi berikutnya. Pengingat berbunyi sesuai jadwal targetnya. Ketuk tombol untuk membuka sesi.</string>
-    <string name="tut_2_btn">Buka Sesi &amp; Lapor</string>
-    <string name="tut_mock_session_title">Surah 93, ayat 1 sampai 4</string>
-    <string name="tut_mock_session_detail">Subuh • 4 ayat</string>
-    <string name="tut_3_title">3. Hafalkan, lalu lapor</string>
-    <string name="tut_3_body">Baca dan hafalkan ayat sesi ini. Setelah selesai, laporkan jujur hasilnya. Coba pilih salah satu.</string>
-    <string name="tut_3_full">Hafal semua</string>
-    <string name="tut_3_partial">Sebagian saja</string>
-    <string name="tut_3_none">Belum hafal</string>
-    <string name="tut_mock_report_title">Bagaimana hasil sesimu?</string>
-    <string name="tut_mock_report_detail">Surah 93, ayat 1 sampai 4</string>
-    <string name="tut_4_title">4. Progres ikut berubah</string>
-    <string name="tut_4_body_full">Mantap! Keempat ayat dihitung dikuasai. Sesi berikutnya langsung lanjut ke ayat 5.</string>
-    <string name="tut_4_body_partial">Tidak apa-apa. Ayat yang sudah hafal dihitung, sisanya dijadwalkan ulang bersama sesi berikutnya.</string>
-    <string name="tut_4_body_none">Tidak apa-apa. Ayat-ayat itu diulang di sesi berikutnya dan rencana disesuaikan. Tidak ada yang hilang.</string>
-    <string name="tut_mock_progress_title">Progres target contoh</string>
-    <string name="tut_mock_progress_detail">%1$d dari %2$d ayat dikuasai</string>
-    <string name="tut_mock_progress_note">Di aplikasi sungguhan, progres ini tersimpan dan terlihat di Beranda dan Riwayat.</string>
-    <string name="tut_4_btn">Selesai latihan</string>
-    <string name="tut_4_retry">Coba lagi</string>
-    <string name="tut_open_from_onboarding">Coba latihan dulu (1 menit)</string>
+    <string name="tut_open_from_onboarding">Lihat panduan aplikasi (±2 menit)</string>
     <string name="tut_replay">Ulangi tutorial</string>
+    <string name="tour_next">Lanjut</string>
+    <string name="tour_back">Kembali</string>
+    <string name="tour_skip">Lewati</string>
+    <string name="tour_finish">Selesai, buka Beranda</string>
+    <string name="tour_tap_hint">Ketuk butir di bawah untuk menggulir ke bagian yang dimaksud.</string>
+    <string name="tour_done_stage">Kamu siap memakai HifzMate</string>
+
+    <!-- Data contoh (hanya tampil di tutorial) -->
+    <string name="tour_sample_name">Fulan</string>
+    <string name="tour_sample_date">Selasa, 29 Des</string>
+    <string name="tour_sample_title">Ad-Duha, ayat 1 sampai 11</string>
+    <string name="tour_sample_range">Ad-Duha, ayat 5 sampai 8</string>
+    <string name="tour_sample_slot">Subuh</string>
+    <string name="tour_sample_arabic">وَالضُّحَىٰ ۝ وَاللَّيْلِ إِذَا سَجَىٰ ۝ مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ ۝ وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ الْأُولَىٰ</string>
+
+    <!-- 1. Beranda -->
+    <string name="tour_1_title">Beranda</string>
+    <string name="tour_1_intro">Ini layar yang kamu lihat setiap membuka aplikasi. Semua yang perlu dikerjakan hari ini ada di sini. Bagian berbingkai emas dijelaskan di bawah.</string>
+    <string name="tour_1_b1">Kartu Fokus Hari Ini::Ringkasan jumlah sesi hafalan dan murajaah yang menunggu, plus waktunya (Subuh atau Maghrib).</string>
+    <string name="tour_1_b2">Kartu target::Satu kartu untuk setiap target aktif. Bilah dan persen menunjukkan berapa ayat yang sudah dikuasai.</string>
+    <string name="tour_1_b3">Tombol hijau di kartu::Membuka sesi berikutnya untuk target itu. Di sanalah kamu membaca dan menghafal ayatnya.</string>
+    <string name="tour_1_b4">Tombol Kelola::Membuka detail target: jadwal pengingat, daftar sesi, hitung ulang, dan hapus.</string>
+    <string name="tour_1_b5">Murajaah Hari Ini::Pintasan ke daftar ayat lama yang perlu diulang supaya hafalan tidak hilang.</string>
+    <string name="tour_1_b6">Tombol Tambah Target::Membuat target hafalan baru. Maksimal 5 target aktif sekaligus.</string>
+
+    <!-- 2. Menu -->
+    <string name="tour_2_title">Menu utama</string>
+    <string name="tour_2_intro">Empat menu di bawah dan satu tombol profil di atas selalu bisa dijangkau dari layar utama.</string>
+    <string name="tour_2_b1">Beranda::Kembali ke ringkasan hari ini.</string>
+    <string name="tour_2_b2">Target::Daftar semua targetmu dan tempat membuat target baru.</string>
+    <string name="tour_2_b3">Riwayat::Catatan semua laporan sesi. Laporan yang salah bisa dikoreksi di sini.</string>
+    <string name="tour_2_b4">Statistik::Runtun hari, penyelesaian, grafik ayat per hari, dan rincian tiap target.</string>
+    <string name="tour_2_b5">Ikon profil::Di pojok kanan atas. Isinya nama, lokasi, tema tampilan, koreksi waktu shalat, dan ulangi tutorial ini.</string>
+
+    <!-- 3. Buat target -->
+    <string name="tour_3_title">Membuat target</string>
+    <string name="tour_3_intro">Satu formulir saja. Kamu menentukan dari mana sampai mana, kapan selesai, dan kapan mau diingatkan. Aplikasi yang membagi ayatnya.</string>
+    <string name="tour_3_b1">Surah dan ayat::Isi surah dan ayat awal, lalu surah dan ayat akhir. Rentangnya tidak boleh bertabrakan dengan target aktif lain.</string>
+    <string name="tour_3_b2">Tombol sampai akhir surah::Mengisi ayat terakhir surah secara otomatis.</string>
+    <string name="tour_3_b3">Tenggat::Tanggal target harus selesai. Hari ini pun boleh. Sisa harinya tampil di bawah tombol tanggal.</string>
+    <string name="tour_3_b4">Waktu pengingat::Pilih Subuh, Maghrib, keduanya, atau jam sendiri. Pengingat berbunyi di waktu itu setiap hari.</string>
+    <string name="tour_3_b5">Pratinjau::Ringkasan rencana sebelum disimpan, misalnya berapa ayat per sesi. Peringatan muncul bila terlalu berat.</string>
+    <string name="tour_3_b6">Tombol Simpan::Menyimpan target dan langsung menyusun jadwal sesinya.</string>
+    <string name="tour_3_date">1 Jan 2027</string>
+    <string name="tour_3_days">3 hari lagi</string>
+    <string name="tour_3_prev_main">11 ayat dalam 3 hari</string>
+    <string name="tour_3_prev_detail">Sekitar 4 ayat per sesi, setiap Subuh.</string>
+
+    <!-- 4. Detail target -->
+    <string name="tour_4_title">Detail target</string>
+    <string name="tour_4_intro">Dibuka lewat tombol Kelola di kartu target. Di sini kamu mengatur jadwal dan melihat pembagian sesi.</string>
+    <string name="tour_4_b1">Lingkaran progres::Persentase ayat yang sudah dikuasai dari seluruh target.</string>
+    <string name="tour_4_b2">Jadwal pengingat::Satu baris untuk satu waktu. Saklar menyala atau mematikan waktu itu, ikon sampah menghapusnya.</string>
+    <string name="tour_4_b3">Tambah jadwal::Menambah waktu pengingat lain, misalnya jam sendiri.</string>
+    <string name="tour_4_b4">Daftar sesi::Pembagian ayat per hari yang dihitung otomatis dari tenggatmu.</string>
+    <string name="tour_4_b5">Hitung ulang::Membagi ulang sisa ayat bila rencana berantakan, misalnya setelah beberapa hari terlewat.</string>
+    <string name="tour_4_b6">Hapus target::Memindahkan target ke arsip. Riwayat laporannya tetap tersimpan.</string>
+    <string name="tour_4_deadline">Tenggat: 1 Jan 2027</string>
+    <string name="tour_4_progress">4 dari 11 ayat dikuasai</string>
+    <string name="tour_4_sched1">Subuh • 04:35</string>
+    <string name="tour_4_sched2">Maghrib • 18:10</string>
+    <string name="tour_4_sess1">29 Des • Subuh • Ad-Duha 5–8</string>
+    <string name="tour_4_sess2">30 Des • Subuh • Ad-Duha 9–11</string>
+    <string name="tour_4_sess3">31 Des • Subuh • Ulangan terpadu</string>
+
+    <!-- 5. Sesi -->
+    <string name="tour_5_title">Sesi hafalan</string>
+    <string name="tour_5_intro">Dibuka dari tombol hijau di kartu, atau dari notifikasi pengingat. Inilah tempat menghafal.</string>
+    <string name="tour_5_b1">Penghitung waktu::Opsional. Berguna untuk tahu berapa lama kamu menghafal.</string>
+    <string name="tour_5_b2">Tombol Jeda/Lanjut::Menghentikan sementara atau melanjutkan penghitung waktu.</string>
+    <string name="tour_5_b3">Tombol ukuran huruf::Memperkecil atau memperbesar teks Arab.</string>
+    <string name="tour_5_b4">Teks ayat::Ayat sesi ini ditulis rata kanan, dibaca dari kanan ke kiri. Ayat dipisah tanda akhir ayat.</string>
+    <string name="tour_5_b5">Tombol Lapor::Ketuk setelah selesai menghafal untuk melaporkan hasilnya.</string>
+    <string name="tour_5_ayah">4 ayat</string>
+    <string name="tour_5_date">Selasa, 29 Des 2026</string>
+
+    <!-- 6. Lapor -->
+    <string name="tour_6_title">Melapor hasil</string>
+    <string name="tour_6_intro">Laporkan dengan jujur. Tidak ada hukuman: jadwal selalu menyesuaikan dengan hasilmu.</string>
+    <string name="tour_6_b1">Hafal semua::Seluruh ayat sesi dihitung dikuasai, sesi berikutnya lanjut ke ayat selanjutnya.</string>
+    <string name="tour_6_b2">Sebagian::Pilih ini bila hanya sebagian yang hafal. Isi dari ayat berapa sampai ayat berapa yang berhasil.</string>
+    <string name="tour_6_b3">Tombol plus dan minus::Mengubah ayat awal dan akhir yang berhasil, satu per satu.</string>
+    <string name="tour_6_b4">Belum hafal::Ayatnya diulang di sesi berikutnya dan rencana disesuaikan. Tidak ada yang hilang.</string>
+    <string name="tour_6_b5">Tombol Simpan laporan::Menyimpan hasil dan menghitung ulang jadwal otomatis. Laporan yang salah masih bisa dikoreksi dari Riwayat.</string>
+
+    <!-- 7. Perayaan -->
+    <string name="tour_7_title">Layar syukur</string>
+    <string name="tour_7_intro">Muncul setelah laporan yang menambah ayat dikuasai atau menyelesaikan target. Sekadar penyemangat.</string>
+    <string name="tour_7_b1">Lencana::Menandakan apakah yang selesai adalah sesi atau seluruh target.</string>
+    <string name="tour_7_b2">Jumlah ayat baru::Banyaknya ayat yang baru dikuasai dari laporanmu.</string>
+    <string name="tour_7_b3">Tombol lanjut::Kembali ke Beranda. Tidak perlu menekan Kembali berulang kali.</string>
+
+    <!-- 8. Riwayat -->
+    <string name="tour_8_title">Riwayat</string>
+    <string name="tour_8_intro">Catatan semua laporan, dari yang terbaru. Dibuka dari menu Riwayat di bawah.</string>
+    <string name="tour_8_b1">Kartu riwayat::Rentang ayat, tanggal dan waktu sesi, serta catatan hasilnya.</string>
+    <string name="tour_8_b2">Lencana status::Hijau berarti selesai, kuning sebagian, merah terlewat atau belum.</string>
+    <string name="tour_8_b3">Tombol Koreksi::Salah memilih hasil? Ketuk untuk memperbaiki laporan, progres dan jadwal ikut disesuaikan.</string>
+    <string name="tour_8_r1">Ad-Duha, ayat 1 sampai 4</string>
+    <string name="tour_8_r2">Ad-Duha, ayat 5 sampai 8</string>
+    <string name="tour_8_r3">Ash-Sharh, ayat 1 sampai 3</string>
+    <string name="tour_8_d1">28 Des • Subuh</string>
+    <string name="tour_8_d2">28 Des • Maghrib</string>
+    <string name="tour_8_d3">27 Des • Subuh</string>
+    <string name="tour_8_n1">4 ayat dikuasai</string>
+    <string name="tour_8_n2">2 dari 4 ayat dikuasai</string>
+    <string name="tour_8_n3">Sesi terlewat</string>
+
+    <!-- 9. Statistik -->
+    <string name="tour_9_title">Statistik</string>
+    <string name="tour_9_intro">Perkembanganmu dalam angka, dihitung dari laporan yang kamu simpan.</string>
+    <string name="tour_9_b1">Ayat dikuasai::Total ayat yang sudah hafal dari semua target aktif.</string>
+    <string name="tour_9_b2">Runtun hari::Berapa hari berturut-turut kamu menyelesaikan sesi. Rekor terbaikmu ikut ditampilkan.</string>
+    <string name="tour_9_b3">Penyelesaian::Persentase sesi yang kamu selesaikan dalam 30 hari terakhir.</string>
+    <string name="tour_9_b4">Ringkasan murajaah::Ketuk untuk membuka halaman murajaah dan mencatat ulangan baru.</string>
+    <string name="tour_9_b5">Grafik pekan ini::Jumlah ayat baru per hari, Senin sampai Ahad.</string>
+    <string name="tour_9_b6">Rincian per target::Progres setiap target secara terpisah.</string>
+    <string name="tour_9_goal_title">Ad-Duha, ayat 1–11</string>
+
+    <!-- 10. Murajaah -->
+    <string name="tour_10_title">Murajaah</string>
+    <string name="tour_10_intro">Mengulang ayat lama agar tidak terlupa. Aplikasi menjadwalkan ulangan pada hari-hari tertentu setelah kamu mencatatnya.</string>
+    <string name="tour_10_b1">Rentang ayat::Pilih surah dan ayat yang ingin diulang.</string>
+    <string name="tour_10_b2">Pilihan jarak hari::Kapan ulangan berikutnya muncul, misalnya 1, 3, 7 hari dan seterusnya.</string>
+    <string name="tour_10_b3">Tombol buat murajaah::Menyimpan rentang dan jadwal ulangannya. Notifikasi harian mengingatkan bila ada yang jatuh tempo.</string>
+    <string name="tour_10_b4">Daftar menunggu::Setiap baris punya lencana (hari ini, terlewat, mendatang) dan tombol untuk menandai selesai diulang.</string>
+    <string name="tour_10_range1">Al-Fatihah, ayat 1 sampai 7</string>
+    <string name="tour_10_meta1">Jadwal 29 Des • Tahap 2</string>
+    <string name="tour_10_range2">Al-Ikhlas, ayat 1 sampai 4</string>
+    <string name="tour_10_meta2">Jadwal 31 Des • Tahap 1</string>
+
+    <!-- 11. Profil -->
+    <string name="tour_11_title">Profil dan pengaturan</string>
+    <string name="tour_11_intro">Dibuka dari ikon profil di pojok kanan atas. Semua tersimpan di perangkatmu, tanpa akun.</string>
+    <string name="tour_11_b1">Nama panggilan::Dipakai untuk menyapamu di Beranda dan layar syukur.</string>
+    <string name="tour_11_b2">Lokasi::Dipakai menghitung waktu Subuh dan Maghrib di kotamu.</string>
+    <string name="tour_11_b3">Tampilan tema::Ikuti sistem, terang, atau gelap.</string>
+    <string name="tour_11_b4">Ulangi tutorial::Membuka panduan ini lagi kapan saja.</string>
+    <string name="tour_11_b5">Koreksi waktu shalat::Geser beberapa menit bila waktu di aplikasi berbeda dengan jadwal masjid setempat.</string>
+    <string name="tour_11_city">Bandung</string>
+    <string name="tour_11_method">Kemenag RI</string>
+    <string name="tour_11_preview">Subuh 04:35 • Maghrib 18:10</string>
+
+    <!-- 12. Selesai -->
+    <string name="tour_12_title">Selesai</string>
+    <string name="tour_12_intro">Itu seluruh alur HifzMate: buat target, hafalkan sesi, lapor, lalu murajaah. Semuanya jalan offline dan data hanya ada di perangkatmu.</string>
+    <string name="tour_12_b1">Mulai dari Beranda::Ketuk tombol di bawah untuk masuk ke aplikasi dan membuat target pertamamu.</string>
+    <string name="tour_12_b2">Lupa sesuatu?::Buka Profil lalu ketuk Ulangi tutorial kapan saja.</string>
 </resources>

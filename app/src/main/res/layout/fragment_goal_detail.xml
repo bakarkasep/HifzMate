@@ -17,47 +17,72 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_header_gradient"
-            android:orientation="vertical"
+            android:background="@drawable/bg_card_soft"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:padding="20dp">
 
-            <TextView
-                android:id="@+id/tvDetailTitle"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                tools:text="Ad-Duha sampai Al-Lail" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvDetailDeadline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/green_primary_container"
-                android:textSize="13sp"
-                tools:text="Tenggat 2027-01-26" />
+                <TextView
+                    android:id="@+id/tvDetailTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="Al-Baqarah 1-50" />
 
-            <ProgressBar
-                android:id="@+id/progressDetail"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="10dp"
-                android:layout_marginTop="14dp"
-                android:max="100"
-                android:progressBackgroundTint="@color/green_secondary"
-                android:progressTint="@color/white"
-                tools:progress="25" />
+                <TextView
+                    android:id="@+id/tvDetailDeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Tenggat 2027-01-11" />
 
-            <TextView
-                android:id="@+id/tvDetailProgress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/green_primary_container"
-                android:textSize="13sp"
-                tools:text="3 dari 21 ayat dikuasai • Sisa 18 ayat" />
+                <TextView
+                    android:id="@+id/tvDetailProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    tools:text="20 dari 50 ayat dikuasai • Sisa 30 ayat" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="12dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progressDetail"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    app:indicatorColor="@color/green_button"
+                    app:indicatorSize="60dp"
+                    app:trackColor="@color/surface_variant"
+                    app:trackThickness="6dp"
+                    tools:progress="40" />
+
+                <TextView
+                    android:id="@+id/tvDetailPercent"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textColor="@color/green_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="40%" />
+            </FrameLayout>
         </LinearLayout>
 
         <TextView
@@ -65,8 +90,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/mt_detail_schedules"
-            android:textColor="@color/green_primary"
-            android:textSize="16sp"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
@@ -74,8 +99,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@color/warning_bg"
-            android:padding="10dp"
+            android:background="@drawable/bg_warning_soft"
+            android:padding="12dp"
             android:text="@string/mt_need_location"
             android:textColor="@color/warning_text"
             android:textSize="12sp"
@@ -99,20 +124,20 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddSchedule"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:text="@string/mt_btn_add_schedule"
-            android:textColor="@color/green_primary" />
+            app:icon="@drawable/ic_add" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/mt_detail_sessions"
-            android:textColor="@color/green_primary"
-            android:textSize="16sp"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -133,20 +158,24 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRecalculate"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="24dp"
             android:text="@string/mt_btn_recalc"
-            android:textColor="@color/green_primary" />
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_sync" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeleteGoal"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="8dp"
             android:text="@string/mt_btn_delete_goal"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_delete"
+            app:iconTint="@color/status_missed"
             android:textColor="@color/status_missed"
             app:strokeColor="@color/status_missed" />
     </LinearLayout>

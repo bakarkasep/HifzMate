@@ -19,6 +19,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import lat.palm.hifzmate.background.EXTRA_OPEN_REVISION
 import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.ActivityMainBinding
 import lat.palm.hifzmate.ui.common.LocationPermissionRequester
@@ -146,12 +147,15 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
         }
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            // Transisi halus antar layar; otomatis instan bila animasi sistem dimatikan.
+            binding.navHostFragment.alpha = 0f
+            binding.navHostFragment.animate().alpha(1f).setDuration(180L).start()
             val showBar = destination.id in bottomBarDestinations
             val visibility = if (showBar) View.VISIBLE else View.GONE
             binding.bottomActionBar.visibility = visibility
             binding.bottomBarDivider.visibility = visibility
             binding.toolbar.menu.findItem(R.id.action_profile)?.isVisible =
-                destination.id != R.id.profileFragment
+                destination.id != R.id.profileFragment && destination.id != R.id.tutorialFragment
             binding.toolbar.post {
                 val icon = binding.toolbar.navigationIcon
                 if (icon is DrawerArrowDrawable) {
@@ -167,7 +171,7 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
     }
 
     private fun updateActiveTab(destinationId: Int) {
-        val activeColor = ContextCompat.getColor(this, R.color.green_primary)
+        val activeColor = ContextCompat.getColor(this, R.color.green_text)
         val inactiveColor = ContextCompat.getColor(this, R.color.text_primary)
 
         val tabs = listOf(
@@ -193,6 +197,11 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
     }
 
     private fun handleNotificationExtra(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_REVISION, false) == true) {
+            intent.removeExtra(EXTRA_OPEN_REVISION)
+            navController.navigate(R.id.revisionFragment)
+            return
+        }
         val sessionId = intent?.getLongExtra(EXTRA_SESSION_ID, -1L) ?: -1L
         if (sessionId != -1L) {
             intent?.removeExtra(EXTRA_SESSION_ID)

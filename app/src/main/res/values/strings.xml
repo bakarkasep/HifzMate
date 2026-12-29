@@ -7,8 +7,8 @@
     <string name="notif_channel_goal_name">Target Selesai</string>
     <string name="notif_channel_goal_desc">Pemberitahuan saat target hafalan selesai</string>
     <!-- %1$d = nomor surah, %2$d = ayat awal, %3$d = ayat akhir, %4$d = jumlah ayat. Nama surah belum tersedia (O-11). -->
-    <string name="notif_range_format">Surah %1$d, ayat %2$d sampai %3$d (%4$d ayat)</string>
-    <string name="notif_range_single">Surah %1$d, ayat %2$d (1 ayat)</string>
+    <string name="notif_range_format">%1$s, ayat %2$d sampai %3$d (%4$d ayat)</string>
+    <string name="notif_range_single">%1$s, ayat %2$d (1 ayat)</string>
     <string name="notif_text_fallback">Waktunya sesi hafalanmu. Ketuk untuk melihat.</string>
     <string name="notif_goal_done_title">Target hafalan selesai</string>
     <string name="notif_goal_done_text">Alhamdulillah, target \"%1$s\" selesai.</string>
@@ -66,7 +66,7 @@
     <string name="plan_btn_enter_session">Masuk ke Sesi Hari Ini</string>
 
     <!-- Session -->
-    <string name="session_materi_header">PENGINGAT • SLOT HAFALAN</string>
+    <string name="session_materi_header">Sesi Hafalan</string>
     <string name="session_quran_text_header">Teks Bacaan (Database Al-Qur\'an)</string>
     <string name="session_btn_report">Lapor Hasil Hafalan Sesi Ini</string>
 
@@ -203,8 +203,8 @@
     <string name="session_loading">Memuat sesi…</string>
     <string name="session_empty_title">Belum ada sesi aktif</string>
     <string name="session_empty_desc">Buat target dan jadwal pengingat terlebih dahulu.</string>
-    <string name="session_header_format">PENGINGAT • SLOT %1$s</string>
-    <string name="session_deadline_format">Batas akhir: %1$s</string>
+    <string name="session_header_format">Sesi %1$s</string>
+    <string name="session_deadline_format">%1$s</string>
     <string name="session_font_smaller">A-</string>
     <string name="session_font_larger">A+</string>
     <string name="session_font_smaller_desc">Perkecil ukuran teks Arab</string>

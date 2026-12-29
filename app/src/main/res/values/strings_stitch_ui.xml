@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Beranda -->
+    <string name="st_greeting_named">Assalamu\'alaikum, %1$s</string>
+    <string name="st_hero_label">Fokus Hari Ini</string>
+    <string name="st_hero_title">%1$d sesi hafalan · %2$d murajaah</string>
+    <string name="st_hero_calm">Tidak ada yang mendesak hari ini</string>
+    <string name="st_hero_sub_none">Belum ada sesi terjadwal</string>
+    <string name="st_section_goals">Hafalan Berjalan</string>
+    <string name="st_goal_count">%1$d dari %2$d target</string>
+    <string name="st_chip_next">Berikutnya</string>
+    <string name="st_percent_format">%1$d%%</string>
+    <string name="st_revision_title">Murajaah Hari Ini</string>
+    <string name="st_revision_sub">%1$d rentang ayat menunggu diulang</string>
+    <string name="st_revision_none">Belum ada murajaah yang jatuh tempo</string>
+
+    <!-- Sesi -->
+    <string name="st_session_material">Bahan Hafalan Sesi Ini</string>
+    <string name="st_session_ayah_count_label">Jumlah ayat</string>
+    <string name="st_session_ayah_count">%1$d ayat</string>
+    <string name="st_session_date_label">Tanggal sesi</string>
+    <string name="st_session_hint">Bacalah berulang dengan tenang menggunakan mushaf atau teks di bawah, lalu ketuk tombol Lapor setelah selesai.</string>
+    <string name="st_session_timer_label">Penghitung waktu (opsional)</string>
+    <string name="st_session_timer_pause">Jeda</string>
+    <string name="st_session_timer_resume">Lanjut</string>
+
+    <!-- Lapor hasil -->
+    <string name="st_report_success_desc">Seluruh ayat sesi ini sudah dihafal lancar</string>
+    <string name="st_report_partial_desc">Sebagian ayat sudah berhasil dihafal</string>
+    <string name="st_report_missed_desc">Tidak apa-apa, jadwal akan disesuaikan</string>
+    <string name="st_report_minus">Kurangi satu ayat</string>
+    <string name="st_report_plus">Tambah satu ayat</string>
+    <string name="st_report_info">Periksa kembali pilihanmu sebelum menyimpan. Setelah disimpan, jadwal berikutnya dihitung ulang otomatis.</string>
+
+    <!-- Sambutan -->
+    <string name="st_ob_chip">HifzMate · Offline &amp; Tanpa Akun</string>
+    <string name="st_ob_sample_title">Contoh pengingat Subuh · 04:35</string>
+    <string name="st_ob_sample_text">Ad-Duha, ayat 2 sampai 6 (5 ayat)</string>
+
+    <!-- Profil -->
+    <string name="st_theme_title">Tampilan Tema</string>
+    <string name="st_theme_system">Ikuti sistem</string>
+    <string name="st_theme_light">Terang</string>
+    <string name="st_theme_dark">Gelap</string>
+
+    <!-- Statistik -->
+    <string name="st_stats_subtitle">Perkembangan hafalanmu</string>
+    <string name="st_stats_streak_label">Runtun Hari</string>
+    <string name="st_stats_completion_label">Penyelesaian</string>
+    <string name="st_stats_days_format">%1$d hari</string>
+    <string name="st_stats_best_format">Rekor terbaik: %1$d</string>
+    <string name="st_stats_completion_sub">30 hari terakhir</string>
+    <string name="st_stats_mastered_sub">Dari %1$d target aktif</string>
+    <string name="st_stats_remaining_sub">Dari semua target aktif</string>
+    <string name="st_stats_week_title">Ayat per Hari (Pekan Ini)</string>
+    <string name="st_stats_week_total">Total %1$d ayat pekan ini</string>
+    <string name="st_stats_per_goal">Rincian per Target</string>
+    <string name="st_stats_goal_progress">%1$d/%2$d ayat (%3$d%%)</string>
+    <string-array name="st_week_days">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Ahd</item>
+    </string-array>
+
+    <!-- Perayaan -->
+    <string name="st_celebrate_title">Barakallahu fiikum</string>
+    <string name="st_celebrate_title_named">Barakallahu fiikum, %1$s</string>
+    <string name="st_celebrate_chip_session">Alhamdulillah · Sesi selesai</string>
+    <string name="st_celebrate_chip_goal">Alhamdulillah · Target selesai</string>
+    <string name="st_celebrate_msg">Semoga Allah meneguhkan hafalanmu dan menjadikannya cahaya yang menenangkan hati.</string>
+    <string name="st_celebrate_msg_goal">Seluruh ayat targetmu sudah dikuasai. Semoga Allah menjaga hafalanmu; jangan lupa murajaah.</string>
+    <string name="st_celebrate_today">Ayat baru dikuasai</string>
+    <string name="st_celebrate_continue">Lanjut ke Beranda</string>
+</resources>

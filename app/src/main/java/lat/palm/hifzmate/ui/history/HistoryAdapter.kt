@@ -38,12 +38,14 @@ class HistoryAdapter(
             binding.tvHistoryRange.text = item.rangeText
             binding.tvHistoryStatus.text = item.statusLabel
             binding.tvHistoryDetail.text = "${item.slotDate} • ${item.detailNote}"
-            binding.tvHistoryStatus.setBackgroundResource(
-                when (item.statusLabel) {
-                    "SELESAI", "BERHASIL", "MASTERED" -> R.drawable.bg_badge_green
-                    "TERLEWAT", "REVOKED", "BELUM" -> R.drawable.bg_badge_red
-                    else -> R.drawable.bg_badge_amber
-                }
+            val (badge, textColor) = when (item.statusLabel) {
+                "SELESAI", "BERHASIL", "MASTERED" -> R.drawable.bg_badge_green to R.color.status_success
+                "TERLEWAT", "REVOKED", "BELUM" -> R.drawable.bg_badge_red to R.color.status_missed
+                else -> R.drawable.bg_badge_amber to R.color.status_partial
+            }
+            binding.tvHistoryStatus.setBackgroundResource(badge)
+            binding.tvHistoryStatus.setTextColor(
+                androidx.core.content.ContextCompat.getColor(binding.root.context, textColor)
             )
             val sessionId = item.sessionId
             binding.btnKoreksi.visibility = if (item.canCorrect && sessionId != null) View.VISIBLE else View.GONE

@@ -77,7 +77,17 @@
             app:destination="@id/dashboardFragment"
             app:popUpTo="@id/dashboardFragment"
             app:popUpToInclusive="false" />
+        <action
+            android:id="@+id/action_report_to_celebration"
+            app:destination="@id/celebrationFragment"
+            app:popUpTo="@id/dashboardFragment"
+            app:popUpToInclusive="false" />
     </fragment>
+
+    <fragment
+        android:id="@+id/celebrationFragment"
+        android:name="lat.palm.hifzmate.ui.celebration.CelebrationFragment"
+        android:label="Alhamdulillah" />
 
     <fragment
         android:id="@+id/historyFragment"

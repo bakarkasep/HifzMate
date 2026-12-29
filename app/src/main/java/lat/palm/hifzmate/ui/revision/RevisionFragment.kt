@@ -124,6 +124,16 @@ class RevisionFragment : Fragment() {
                 else -> R.drawable.bg_badge_amber
             }
         )
+        item.tvRevisionBadge.setTextColor(
+            androidx.core.content.ContextCompat.getColor(
+                requireContext(),
+                when (row.kind) {
+                    RevisionRowKind.OVERDUE -> R.color.status_missed
+                    RevisionRowKind.DONE -> R.color.status_success
+                    else -> R.color.status_partial
+                }
+            )
+        )
         item.btnRevisionDone.visibility = if (done) View.GONE else View.VISIBLE
         item.btnRevisionDone.setOnClickListener { viewModel.complete(row.id) }
         return item.root

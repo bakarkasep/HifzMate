@@ -123,7 +123,20 @@ class HomeFragment : Fragment() {
         binding.stepNotif.visibility = if (step == 3) View.VISIBLE else View.GONE
         binding.tvObStep.visibility = if (step == 0) View.INVISIBLE else View.VISIBLE
         binding.tvObStep.text = getString(R.string.ob_step_format, step, totalSteps - 1)
+        updateDots()
         if (step == 3) refreshNotificationState()
+    }
+
+    private fun updateDots() {
+        val dots = listOf(binding.dotOb0, binding.dotOb1, binding.dotOb2, binding.dotOb3)
+        val density = resources.displayMetrics.density
+        dots.forEachIndexed { i, dot ->
+            val active = i == step
+            dot.setBackgroundResource(if (active) R.drawable.bg_dot_active else R.drawable.bg_dot_inactive)
+            dot.layoutParams = dot.layoutParams.apply {
+                width = ((if (active) 32 else 8) * density).toInt()
+            }
+        }
     }
 
     private fun refreshNotificationState() {

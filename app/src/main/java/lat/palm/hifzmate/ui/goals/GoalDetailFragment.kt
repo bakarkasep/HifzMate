@@ -84,6 +84,7 @@ class GoalDetailFragment : Fragment() {
         binding.tvDetailTitle.text = ui.title
         binding.tvDetailDeadline.text = getString(R.string.mt_deadline_format, ui.deadlineText)
         binding.progressDetail.progress = ui.progressPercent
+        binding.tvDetailPercent.text = getString(R.string.st_percent_format, ui.progressPercent)
         binding.tvDetailProgress.text = getString(
             R.string.dashboard_progress_format,
             ui.masteredAyahCount,
@@ -119,7 +120,8 @@ class GoalDetailFragment : Fragment() {
                 )
                 setTextColor(ctx.getColor(R.color.text_primary))
                 textSize = 14f
-                setPadding(0, 8, 0, 8)
+                val pad = (10 * ctx.resources.displayMetrics.density).toInt()
+                setPadding(0, pad, 0, pad)
             }
             binding.sessionContainer.addView(tv)
         }

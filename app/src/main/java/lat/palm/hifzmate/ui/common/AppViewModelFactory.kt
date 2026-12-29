@@ -22,7 +22,13 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
             modelClass.isAssignableFrom(DashboardViewModel::class.java) -> {
                 DashboardViewModel(
                     getDashboardStateUseCase = container.getDashboardStateUseCase,
-                    userSettingsRepository = container.userSettingsRepository
+                    userSettingsRepository = container.userSettingsRepository,
+                    loadDisplayName = { container.userProfileDao.getProfile()?.displayName },
+                    countDueRevisions = {
+                        val today = container.clock.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                        container.revisionRepository.getPending(container.currentUserId())
+                            .count { !it.scheduledDate.isAfter(today) }
+                    }
                 ) as T
             }
             modelClass.isAssignableFrom(TargetViewModel::class.java) -> {
@@ -109,6 +115,7 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
             modelClass.isAssignableFrom(StatsViewModel::class.java) -> {
                 StatsViewModel(
                     getDashboardStateUseCase = container.getDashboardStateUseCase,
+                    progressRepository = container.progressRepository,
                     revisionRepository = container.revisionRepository,
                     clock = container.clock,
                     currentUserId = { container.currentUserId() }

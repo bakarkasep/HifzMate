@@ -1,128 +1,139 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
-    android:fillViewport="true">
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvTutBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_warning_soft"
+        android:padding="8dp"
+        android:text="@string/tut_banner"
+        android:textColor="@color/warning_text"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/warning_bg"
-            android:padding="10dp"
-            android:text="@string/tut_banner"
-            android:textColor="@color/warning_text"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvTutStep"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_weight="1"
             android:textColor="@color/text_hint"
             android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/tvTutTitle"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTutSkip"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="@string/tour_skip"
+            android:textColor="@color/green_text" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTutTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:textColor="@color/text_primary"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="5"
+        app:cardBackgroundColor="@color/bg_screen"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/divider_green"
+        app:strokeWidth="1dp">
+
+        <FrameLayout
+            android:id="@+id/tourStage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/tourPanelScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="4"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/green_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="10dp">
 
-        <TextView
-            android:id="@+id/tvTutBody"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/CardStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvTutBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
 
-                <TextView
-                    android:id="@+id/tvMockTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvTutHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/tour_tap_hint"
+                android:textColor="@color/text_hint"
+                android:textSize="12sp" />
 
-                <TextView
-                    android:id="@+id/tvMockDetail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+            <LinearLayout
+                android:id="@+id/tutPoints"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-                <ProgressBar
-                    android:id="@+id/progressMock"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginTop="10dp"
-                    android:max="100"
-                    android:progressBackgroundTint="@color/surface_variant"
-                    android:progressTint="@color/green_primary"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvMockProgress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTutA"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="@color/green_primary"
-            app:cornerRadius="14dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTutB"
+            android:id="@+id/btnTutBack"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/green_primary"
-            android:visibility="gone"
-            app:cornerRadius="14dp" />
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/tour_back"
+            android:textColor="@color/green_text"
+            app:cornerRadius="26dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTutC"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
+            android:id="@+id/btnTutNext"
+            style="@style/Widget.HifzMate.Button"
+            android:layout_width="0dp"
             android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/green_primary"
-            android:visibility="gone"
-            app:cornerRadius="14dp" />
+            android:layout_weight="2"
+            app:cornerRadius="26dp" />
     </LinearLayout>
-</ScrollView>
+</LinearLayout>
