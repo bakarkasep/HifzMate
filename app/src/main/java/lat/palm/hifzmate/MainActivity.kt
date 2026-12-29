@@ -235,18 +235,28 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
     }
 
     private fun handleNotificationExtra(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_OPEN_REVISION, false) == true) {
-            intent.removeExtra(EXTRA_OPEN_REVISION)
-            navController.navigate(R.id.revisionFragment)
-            return
-        }
+        val openRevision = intent?.getBooleanExtra(EXTRA_OPEN_REVISION, false) == true
         val sessionId = intent?.getLongExtra(EXTRA_SESSION_ID, -1L) ?: -1L
-        if (sessionId != -1L) {
-            intent?.removeExtra(EXTRA_SESSION_ID)
-            val args = Bundle().apply {
-                putLong(EXTRA_SESSION_ID, sessionId)
+        if (!openRevision && sessionId == -1L) return
+        intent?.removeExtra(EXTRA_OPEN_REVISION)
+        intent?.removeExtra(EXTRA_SESSION_ID)
+
+        // Mulai dingin: layar awal (homeFragment) masih di dasar tumpukan. Pindah dulu ke Beranda
+        // supaya layar tujuan berada di atas Beranda dan tombol kembali masuk akal.
+        if (navController.currentDestination?.id == R.id.homeFragment) {
+            val done = getSharedPreferences("hifzmate_prefs", MODE_PRIVATE)
+                .getBoolean("onboarding_done", false)
+            if (!done) return // belum selesai sambutan: abaikan, tampilkan sambutan
+            navController.navigate(R.id.action_home_to_dashboard)
+        }
+        runCatching {
+            if (openRevision) {
+                navController.navigate(R.id.revisionFragment)
+            } else {
+                navController.navigate(R.id.sessionFragment, Bundle().apply {
+                    putLong(EXTRA_SESSION_ID, sessionId)
+                })
             }
-            navController.navigate(R.id.sessionFragment, args)
         }
     }
 }
