@@ -59,6 +59,9 @@ sealed interface TargetErrorMessage {
     data class Text(val value: String) : TargetErrorMessage
 }
 
+/** Cara menentukan rentang hafalan di form Target. */
+enum class TargetMode { SURAH, JUZ }
+
 /** Pilihan waktu hafalan pada form Target. */
 enum class TargetTimeChoice { SUBUH, MAGHRIB, BOTH, CUSTOM }
 
@@ -71,7 +74,11 @@ data class TargetFormInput(
     val deadline: LocalDate,
     val timeChoice: TargetTimeChoice,
     /** Menit dalam sehari (0..1439), dipakai bila [timeChoice] = CUSTOM. */
-    val customMinutes: List<Int> = emptyList()
+    val customMinutes: List<Int> = emptyList(),
+    /** Mode rentang; bila JUZ, [startJuz]..[endJuz] dipakai dan isian surah/ayat diabaikan. */
+    val mode: TargetMode = TargetMode.SURAH,
+    val startJuz: Int = 1,
+    val endJuz: Int = 1
 )
 
 /** Pratinjau rencana yang tampil langsung di bawah form. */
@@ -165,34 +172,52 @@ class TargetViewModel(
     /** Memvalidasi isian form lalu membentuk permintaan rencana (belum menyimpan apa pun). */
     private suspend fun build(input: TargetFormInput): Built {
 
-        val startMax = quranReader.getSurahAyahCount(input.startSurah)
-            ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
-        val endMax = quranReader.getSurahAyahCount(input.endSurah)
-            ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
+        // Rentang ayat: mode Juz memakai pemetaan juz di database Quran; mode Surah memakai surah+ayat.
+        val (startId, endId) = if (input.mode == TargetMode.JUZ) {
+            if (input.startJuz !in 1..30 || input.endJuz !in 1..30) {
+                return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_juz), null)
+            }
+            if (input.startJuz > input.endJuz) {
+                return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_juz_order), null)
+            }
+            val first = quranReader.getFirstAyahIdOfJuz(input.startJuz)
+            val last = quranReader.getLastAyahIdOfJuz(input.endJuz)
+            if (first == null || last == null) {
+                return Built.Bad(res(lat.palm.hifzmate.R.string.error_ayah_not_found), null)
+            }
+            first to last
+        } else {
+            run {
+                val startMax = quranReader.getSurahAyahCount(input.startSurah)
+                    ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
+                val endMax = quranReader.getSurahAyahCount(input.endSurah)
+                    ?: return Built.Bad(res(lat.palm.hifzmate.R.string.target_err_surah), TargetField.SURAH)
 
-        if (input.startAyah !in 1..startMax) {
-            return Built.Bad(
-                TargetErrorMessage.SurahMaxAyah(input.startSurah, startMax),
-                TargetField.AYAH_START
-            )
-        }
-        if (input.endAyah !in 1..endMax) {
-            return Built.Bad(
-                TargetErrorMessage.SurahMaxAyah(input.endSurah, endMax),
-                TargetField.AYAH_END
-            )
-        }
+                if (input.startAyah !in 1..startMax) {
+                    return Built.Bad(
+                        TargetErrorMessage.SurahMaxAyah(input.startSurah, startMax),
+                        TargetField.AYAH_START
+                    )
+                }
+                if (input.endAyah !in 1..endMax) {
+                    return Built.Bad(
+                        TargetErrorMessage.SurahMaxAyah(input.endSurah, endMax),
+                        TargetField.AYAH_END
+                    )
+                }
 
-        val startId = quranReader.findAyahId(input.startSurah, input.startAyah)
-        val endId = quranReader.findAyahId(input.endSurah, input.endAyah)
+                val startId = quranReader.findAyahId(input.startSurah, input.startAyah)
+                val endId = quranReader.findAyahId(input.endSurah, input.endAyah)
 
-        if (startId == null || endId == null) {
-            return Built.Bad(res(lat.palm.hifzmate.R.string.error_ayah_not_found), null)
+                if (startId == null || endId == null) {
+                    return Built.Bad(res(lat.palm.hifzmate.R.string.error_ayah_not_found), null)
+                }
+                if (startId > endId) {
+                    return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_order), TargetField.AYAH_END)
+                }
+                startId to endId
+            }
         }
-        if (startId > endId) {
-            return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_order), TargetField.AYAH_END)
-        }
-
         val schedules: List<ReminderSchedule> = when (input.timeChoice) {
             TargetTimeChoice.SUBUH -> listOf(TargetSchedules.subuh())
             TargetTimeChoice.MAGHRIB -> listOf(TargetSchedules.maghrib())

@@ -306,6 +306,7 @@ class TutorialFragment : Fragment() {
         Step(
             R.string.tour_3_title, R.string.tour_3_intro, R.layout.fragment_target,
             listOf(
+                Hl(R.string.tour_3_b0, ids(R.id.toggleMode)),
                 Hl(R.string.tour_3_b1, card(R.id.etStartSurah)),
                 Hl(R.string.tour_3_b2, ids(R.id.btnToSurahEnd)),
                 Hl(R.string.tour_3_b3, card(R.id.btnPickDate)),
@@ -395,6 +396,7 @@ class TutorialFragment : Fragment() {
                 Hl(R.string.tour_11_b1, idUp(R.id.etDisplayName, 2)),
                 Hl(R.string.tour_11_b2, idUp(R.id.etCityName, 2)),
                 Hl(R.string.tour_11_b3, ids(R.id.toggleTheme)),
+                Hl(R.string.tour_11_b3s, ids(R.id.switchSfx)),
                 Hl(R.string.tour_11_b4, ids(R.id.btnReplayTutorial)),
                 Hl(R.string.tour_11_b5, card(R.id.tvPrayerPreview))
             ),
@@ -447,9 +449,9 @@ class TutorialFragment : Fragment() {
     }
 
     private fun populateTarget(root: View) {
+        root.findViewById<com.google.android.material.button.MaterialButtonToggleGroup>(R.id.toggleMode)?.check(R.id.btnModeSurah)
         text(root, R.id.etStartSurah, "Ad-Duha")
         text(root, R.id.etStartAyah, "1")
-        text(root, R.id.etEndSurah, "Ad-Duha")
         text(root, R.id.etEndAyah, "11")
         text(root, R.id.btnPickDate, getString(R.string.tour_3_date))
         text(root, R.id.tvDaysLeft, getString(R.string.tour_3_days))
@@ -656,6 +658,7 @@ class TutorialFragment : Fragment() {
         text(root, R.id.etLongitude, "107.6191")
         text(root, R.id.etPrayerMethod, getString(R.string.tour_11_method))
         root.findViewById<MaterialButtonToggleGroup>(R.id.toggleTheme)?.check(R.id.btnThemeSystem)
+        root.findViewById<android.widget.CompoundButton>(R.id.switchSfx)?.isChecked = true
         text(root, R.id.tvPrayerPreview, getString(R.string.tour_11_preview))
     }
 

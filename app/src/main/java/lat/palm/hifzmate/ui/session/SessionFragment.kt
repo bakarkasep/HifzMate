@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.FragmentSessionBinding
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
@@ -61,6 +62,7 @@ class SessionFragment : Fragment() {
         }
 
         binding.btnTimerToggle.setOnClickListener {
+            SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP)
             if (timerRunning) {
                 timerElapsedMs = SystemClock.elapsedRealtime() - binding.chronoSession.base
                 binding.chronoSession.stop()

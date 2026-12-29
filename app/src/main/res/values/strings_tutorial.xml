@@ -41,8 +41,9 @@
 
     <!-- 3. Buat target -->
     <string name="tour_3_title">Membuat target</string>
-    <string name="tour_3_intro">Satu formulir saja. Kamu menentukan dari mana sampai mana, kapan selesai, dan kapan mau diingatkan. Aplikasi yang membagi ayatnya.</string>
-    <string name="tour_3_b1">Surah dan ayat::Isi surah dan ayat awal, lalu surah dan ayat akhir. Rentangnya tidak boleh bertabrakan dengan target aktif lain.</string>
+    <string name="tour_3_intro">Satu formulir saja. Kamu menentukan surah dan ayatnya, kapan selesai, dan kapan mau diingatkan. Aplikasi yang membagi ayatnya.</string>
+    <string name="tour_3_b0">Mode Surah atau Juz::Surah untuk satu surah dengan ayat dari-sampai. Juz untuk satu juz utuh atau rentang beberapa juz; ayat awal dan akhirnya ditampilkan di bawah pilihan.</string>
+    <string name="tour_3_b1">Surah dan ayat::Pilih satu surah, lalu ayat awal dan ayat akhirnya. Rentangnya tidak boleh bertabrakan dengan target aktif lain.</string>
     <string name="tour_3_b2">Tombol sampai akhir surah::Mengisi ayat terakhir surah secara otomatis.</string>
     <string name="tour_3_b3">Tenggat::Tanggal target harus selesai. Hari ini pun boleh. Sisa harinya tampil di bawah tombol tanggal.</string>
     <string name="tour_3_b4">Waktu pengingat::Pilih Subuh, Maghrib, keduanya, atau jam sendiri. Pengingat berbunyi di waktu itu setiap hari.</string>
@@ -142,6 +143,7 @@
     <string name="tour_11_b1">Nama panggilan::Dipakai untuk menyapamu di Beranda dan layar syukur.</string>
     <string name="tour_11_b2">Lokasi::Dipakai menghitung waktu Subuh dan Maghrib di kotamu.</string>
     <string name="tour_11_b3">Tampilan tema::Ikuti sistem, terang, atau gelap.</string>
+    <string name="tour_11_b3s">Efek suara::Suara lembut di dalam aplikasi. Matikan bila di masjid atau malam hari; notifikasi tidak terpengaruh.</string>
     <string name="tour_11_b4">Ulangi tutorial::Membuka panduan ini lagi kapan saja.</string>
     <string name="tour_11_b5">Koreksi waktu shalat::Geser beberapa menit bila waktu di aplikasi berbeda dengan jadwal masjid setempat.</string>
     <string name="tour_11_city">Bandung</string>

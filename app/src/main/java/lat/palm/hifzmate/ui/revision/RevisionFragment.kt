@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.databinding.FragmentRevisionBinding
 import lat.palm.hifzmate.databinding.ItemRevisionBinding
 import lat.palm.hifzmate.domain.model.RevisionInterval
@@ -135,7 +136,10 @@ class RevisionFragment : Fragment() {
             )
         )
         item.btnRevisionDone.visibility = if (done) View.GONE else View.VISIBLE
-        item.btnRevisionDone.setOnClickListener { viewModel.complete(row.id) }
+        item.btnRevisionDone.setOnClickListener {
+            SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP)
+            viewModel.complete(row.id)
+        }
         return item.root
     }
 

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="target_form_section_range">Yang ingin dihafal</string>
-    <string name="target_form_start_surah">Surah awal</string>
-    <string name="target_form_start_ayah">Ayat</string>
+    <string name="target_form_start_surah">Surah</string>
+    <string name="target_form_start_ayah">Dari ayat</string>
     <string name="target_form_end_surah">Sampai surah</string>
-    <string name="target_form_end_ayah">Ayat</string>
+    <string name="target_form_end_ayah">Sampai ayat</string>
     <string name="target_form_to_surah_end">Sampai akhir surah</string>
     <string name="target_form_section_deadline">Selesai pada tanggal</string>
     <string name="target_form_pick_date">Pilih tanggal selesai</string>

@@ -7,18 +7,17 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import lat.palm.hifzmate.background.EXTRA_OPEN_REVISION
 import lat.palm.hifzmate.background.EXTRA_SESSION_ID
 import lat.palm.hifzmate.databinding.ActivityMainBinding
@@ -75,8 +74,14 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
 
         val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHost.navController
-        val appBarConfig = AppBarConfiguration(navController.graph)
-        binding.toolbar.setupWithNavController(navController, appBarConfig)
+        // Toolbar diatur manual (bukan setupWithNavController) agar ikon kiri tidak beranimasi
+        // dan tidak bertabrakan dengan logo.
+        binding.toolbar.setNavigationOnClickListener {
+            val id = navController.currentDestination?.id
+            if (id != R.id.homeFragment && id !in bottomBarDestinations) {
+                navController.navigateUp()
+            }
+        }
         binding.toolbar.inflateMenu(R.menu.menu_main)
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.action_profile) {
@@ -90,6 +95,7 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
         }
 
         setupBottomBar()
+        setupExitConfirmation()
         handleNotificationExtra(intent)
         maybeShowNotificationPermissionDialog()
     }
@@ -156,18 +162,50 @@ class MainActivity : AppCompatActivity(), LocationPermissionRequester {
             binding.bottomBarDivider.visibility = visibility
             binding.toolbar.menu.findItem(R.id.action_profile)?.isVisible =
                 destination.id != R.id.profileFragment && destination.id != R.id.tutorialFragment
-            binding.toolbar.post {
-                val icon = binding.toolbar.navigationIcon
-                if (icon is DrawerArrowDrawable) {
-                    icon.color = Color.WHITE
+            binding.toolbar.title = destination.label ?: getString(R.string.app_name)
+            when {
+                destination.id == R.id.homeFragment -> binding.toolbar.navigationIcon = null
+                destination.id in bottomBarDestinations -> {
+                    // Layar utama: tanpa tombol kembali, diganti logo aplikasi.
+                    binding.toolbar.navigationIcon =
+                        ContextCompat.getDrawable(this, R.drawable.ic_toolbar_logo)
+                    binding.toolbar.navigationContentDescription = getString(R.string.app_name)
                 }
-                icon?.setTint(Color.WHITE)
+                else -> {
+                    binding.toolbar.navigationIcon =
+                        ContextCompat.getDrawable(this, R.drawable.ic_arrow_back)?.mutate()
+                            ?.apply { setTint(Color.WHITE) }
+                    binding.toolbar.navigationContentDescription =
+                        getString(R.string.b9_nav_back)
+                }
             }
 
             if (showBar) {
                 updateActiveTab(destination.id)
             }
         }
+    }
+
+    private fun setupExitConfirmation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val dest = navController.currentDestination?.id
+                val wouldExit = dest == R.id.homeFragment || (dest in bottomBarDestinations &&
+                    (dest == R.id.dashboardFragment || navController.previousBackStackEntry == null))
+                if (wouldExit) {
+                    MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle(R.string.b9_exit_title)
+                        .setMessage(R.string.b9_exit_message)
+                        .setNegativeButton(R.string.b9_exit_cancel, null)
+                        .setPositiveButton(R.string.b9_exit_confirm) { _, _ -> finish() }
+                        .show()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
     }
 
     private fun updateActiveTab(destinationId: Int) {

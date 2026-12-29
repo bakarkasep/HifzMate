@@ -27,6 +27,7 @@ import lat.palm.hifzmate.domain.model.GoalPlanResult
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 import lat.palm.hifzmate.ui.common.LocationDialogHelper
+import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.ui.common.SurahNames
 import java.time.Instant
 import java.time.LocalDate
@@ -36,7 +37,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * Layar Target satu layar: surah dan ayat (dari-sampai), tanggal selesai, waktu hafalan,
+ * Layar Target satu layar: satu surah dan ayat (dari-sampai), tanggal selesai, waktu hafalan,
  * lalu pratinjau rencana. Logika (validasi, hitung rencana, simpan) ada di [TargetViewModel].
  */
 class TargetFragment : Fragment() {
@@ -61,6 +62,10 @@ class TargetFragment : Fragment() {
     private var endAyah = 1
     private var endAyahCount = 0
 
+    private var mode = TargetMode.SURAH
+    private var startJuz = DEFAULT_JUZ
+    private var endJuz = DEFAULT_JUZ
+
     private var deadline: LocalDate = LocalDate.now().plusDays(DEFAULT_DAYS)
     private var timeChoice = TargetTimeChoice.BOTH
     private val customMinutes = mutableListOf<Int>()
@@ -77,10 +82,8 @@ class TargetFragment : Fragment() {
 
         val surahAdapter = { ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, surahLabels) }
         binding.etStartSurah.setAdapter(surahAdapter())
-        binding.etEndSurah.setAdapter(surahAdapter())
 
         binding.etStartSurah.setOnItemClickListener { _, _, position, _ -> pickStartSurah(position + 1) }
-        binding.etEndSurah.setOnItemClickListener { _, _, position, _ -> pickEndSurah(position + 1) }
 
         binding.etStartAyah.setOnItemClickListener { _, _, position, _ ->
             startAyah = position + 1
@@ -100,6 +103,34 @@ class TargetFragment : Fragment() {
                 binding.etEndAyah.setText(endAyah.toString(), false)
                 refreshPreview()
             }
+        }
+
+        // Mode Juz: dropdown "Dari juz" / "Sampai juz" (1..30) beserta informasi rentang nyata.
+        val juzLabels = (1..30).map { getString(R.string.target_form_juz_item, it) }
+        val juzAdapter = { ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, juzLabels) }
+        binding.etStartJuz.setAdapter(juzAdapter())
+        binding.etEndJuz.setAdapter(juzAdapter())
+        binding.etStartJuz.setText(juzLabels[startJuz - 1], false)
+        binding.etEndJuz.setText(juzLabels[endJuz - 1], false)
+        binding.etStartJuz.setOnItemClickListener { _, _, position, _ ->
+            startJuz = position + 1
+            if (endJuz < startJuz) {
+                endJuz = startJuz
+                binding.etEndJuz.setText(juzLabels[endJuz - 1], false)
+            }
+            onJuzChanged()
+        }
+        binding.etEndJuz.setOnItemClickListener { _, _, position, _ ->
+            endJuz = position + 1
+            onJuzChanged()
+        }
+        binding.toggleMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            mode = if (checkedId == R.id.btnModeJuz) TargetMode.JUZ else TargetMode.SURAH
+            binding.layoutSurahMode.visibility = if (mode == TargetMode.SURAH) View.VISIBLE else View.GONE
+            binding.layoutJuzMode.visibility = if (mode == TargetMode.JUZ) View.VISIBLE else View.GONE
+            if (mode == TargetMode.JUZ) updateJuzInfo()
+            refreshPreview()
         }
 
         updateDateTexts()
@@ -139,13 +170,12 @@ class TargetFragment : Fragment() {
         (1..count).map { it.toString() }
     )
 
-    /** Memilih surah awal: ayat awal 1, akhir = akhir surah yang sama (bisa diubah). */
+    /** Memilih surah: ayat awal 1, ayat akhir = akhir surah (bisa diubah). Satu target = satu surah. */
     private fun pickStartSurah(surah: Int) {
         startSurah = surah
         startAyah = 1
         endSurah = surah
         binding.etStartSurah.setText(surahLabels[surah - 1], false)
-        binding.etEndSurah.setText(surahLabels[surah - 1], false)
         viewLifecycleOwner.lifecycleScope.launch {
             val count = ayahCountOf(surah)
             if (_binding == null) return@launch
@@ -160,17 +190,33 @@ class TargetFragment : Fragment() {
         }
     }
 
-    /** Memilih surah akhir: ayat akhir = akhir surah itu. */
-    private fun pickEndSurah(surah: Int) {
-        endSurah = surah
+    // ---------------------------------------------------------------- juz
+
+    private fun onJuzChanged() {
+        updateJuzInfo()
+        refreshPreview()
+    }
+
+    /** Menampilkan ayat pertama dan terakhir yang sebenarnya untuk rentang juz terpilih. */
+    private fun updateJuzInfo() {
+        val from = startJuz
+        val to = endJuz
         viewLifecycleOwner.lifecycleScope.launch {
-            val count = ayahCountOf(surah)
-            if (_binding == null) return@launch
-            endAyahCount = count
-            endAyah = count
-            binding.etEndAyah.setAdapter(ayahAdapter(count))
-            binding.etEndAyah.setText(count.toString(), false)
-            refreshPreview()
+            val firstId = runCatching { quranReader.getFirstAyahIdOfJuz(from) }.getOrNull()
+            val lastId = runCatching { quranReader.getLastAyahIdOfJuz(to) }.getOrNull()
+            val first = firstId?.let { runCatching { quranReader.getAyahById(it) }.getOrNull() }
+            val last = lastId?.let { runCatching { quranReader.getAyahById(it) }.getOrNull() }
+            if (_binding == null || from != startJuz || to != endJuz) return@launch
+            binding.tvJuzInfo.text =
+                if (first != null && last != null) {
+                    getString(
+                        R.string.target_form_juz_info,
+                        SurahNames.get(first.surahId), first.ayahNumber,
+                        SurahNames.get(last.surahId), last.ayahNumber
+                    )
+                } else {
+                    ""
+                }
         }
     }
 
@@ -253,7 +299,10 @@ class TargetFragment : Fragment() {
         endAyah = endAyah,
         deadline = deadline,
         timeChoice = timeChoice,
-        customMinutes = customMinutes.toList()
+        customMinutes = customMinutes.toList(),
+        mode = mode,
+        startJuz = startJuz,
+        endJuz = endJuz
     )
 
     private fun refreshPreview() {
@@ -324,6 +373,13 @@ class TargetFragment : Fragment() {
     }
 
     private fun buildTitle(): String {
+        if (mode == TargetMode.JUZ) {
+            return if (startJuz == endJuz) {
+                getString(R.string.target_title_juz_single, startJuz)
+            } else {
+                getString(R.string.target_title_juz_range, startJuz, endJuz)
+            }
+        }
         val first = SurahNames.get(startSurah)
         return if (startSurah == endSurah) {
             when {
@@ -354,11 +410,13 @@ class TargetFragment : Fragment() {
             is TargetResultState.Idle, is TargetResultState.Loading -> Unit
             is TargetResultState.Created -> {
                 Toast.makeText(requireContext(), R.string.target_created, Toast.LENGTH_SHORT).show()
+                SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP)
                 viewModel.resetState()
                 findNavController().navigate(R.id.action_target_to_dashboard)
             }
             is TargetResultState.Changed -> {
                 Toast.makeText(requireContext(), R.string.target_changed, Toast.LENGTH_SHORT).show()
+                SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP)
                 viewModel.resetState()
                 findNavController().navigate(R.id.action_target_to_dashboard)
             }
@@ -438,5 +496,6 @@ class TargetFragment : Fragment() {
     private companion object {
         const val DEFAULT_SURAH = 93
         const val DEFAULT_DAYS = 30L
+        const val DEFAULT_JUZ = 30
     }
 }
