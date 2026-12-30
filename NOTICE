@@ -1,0 +1,30 @@
+HifzMate - Pemberitahuan Pihak Ketiga
+
+1. Teks Al-Qur'an
+   Tanzil Quran Text (Uthmani, Version 1.1)
+   Copyright (C) 2007-2026 Tanzil Project
+   Lisensi: Creative Commons Attribution 3.0
+   Sumber: https://tanzil.net
+   Teks tidak boleh diubah. Pemberitahuan hak cipta dan ketentuan lengkap ada
+   di akhir berkas dataset-source/quran-uthmani.txt.
+   Berlaku juga untuk teks ayat di dalam quran_NOT_RELEASE.db.
+
+2. Metadata Al-Qur'an
+   Tanzil Quran Metadata (quran-data.xml, versi 1.0)
+   Copyright (C) 2008-2009 Tanzil.info
+   Lisensi: Creative Commons Attribution (cc-by, sebagaimana tertulis di XML)
+   Sumber: https://tanzil.net
+   Perubahan: dikonversi ke CSV dan database SQLite.
+
+3. Font Amiri
+   Copyright 2010-2022 The Amiri Project Authors
+   (https://github.com/aliftype/amiri)
+   SIL Open Font License 1.1: licenses/OFL-Amiri.txt
+
+4. Font Plus Jakarta Sans
+   Copyright 2020 The Plus Jakarta Sans Project Authors
+   (https://github.com/tokotype/PlusJakartaSans)
+   SIL Open Font License 1.1: licenses/OFL-PlusJakartaSans.txt
+
+Belum tercakup: asal dan lisensi berkas audio di app/src/main/res/raw, serta
+pustaka pihak ketiga (dependensi Gradle).
