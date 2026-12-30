@@ -27,8 +27,14 @@ HifzMate - Pemberitahuan Pihak Ketiga
    SIL Open Font License 1.1: licenses/OFL-PlusJakartaSans.txt
 
 5. Sound Effects (res/raw)
-   The five audio files in app/src/main/res/raw were generated using
-   ElevenLabs AI (https://elevenlabs.io).
+   Efek suara notifikasi (notif_revision.mp3, notif_reminder.mp3,
+   notif_goal.mp3):
+   Generated using Foximusic AI SFX Generator
+   (https://foximusic.com/free-sound-effects-sfx-generator/),
+   royalty-free for commercial use without attribution required.
+
+   Efek suara antarmuka (sfx_chime_warm.ogg, sfx_tap_soft.ogg):
+   Generated using ElevenLabs AI (https://elevenlabs.io).
    Usage is subject to ElevenLabs' Terms of Service applicable to the
    account/plan used at generation time.
 
