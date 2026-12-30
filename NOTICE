@@ -26,5 +26,10 @@ HifzMate - Pemberitahuan Pihak Ketiga
    (https://github.com/tokotype/PlusJakartaSans)
    SIL Open Font License 1.1: licenses/OFL-PlusJakartaSans.txt
 
-Belum tercakup: asal dan lisensi berkas audio di app/src/main/res/raw, serta
-pustaka pihak ketiga (dependensi Gradle).
+5. Sound Effects (res/raw)
+   The five audio files in app/src/main/res/raw were generated using
+   ElevenLabs AI (https://elevenlabs.io).
+   Usage is subject to ElevenLabs' Terms of Service applicable to the
+   account/plan used at generation time.
+
+Belum tercakup: pustaka pihak ketiga (dependensi Gradle).
