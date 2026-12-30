@@ -14,8 +14,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
+import lat.palm.hifzmate.databinding.DialogThirdPartyLicensesBinding
 import lat.palm.hifzmate.ui.common.SoundEffects
 import lat.palm.hifzmate.ui.common.ThemeMode
 import lat.palm.hifzmate.databinding.FragmentProfileBinding
@@ -101,6 +103,7 @@ class ProfileFragment : Fragment() {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net")))
             }
         }
+        binding.btnThirdPartyLicenses.setOnClickListener { showThirdPartyLicenses() }
         binding.btnReplayTutorial.setOnClickListener {
             findNavController().navigate(R.id.tutorialFragment)
         }
@@ -152,6 +155,24 @@ class ProfileFragment : Fragment() {
                 longitude = lon
             )
         }
+    }
+
+    private fun showThirdPartyLicenses() {
+        val ctx = requireContext()
+        val content = runCatching {
+            LICENSE_ASSETS.joinToString("\n\n----------\n\n") { path ->
+                path + "\n\n" + ctx.assets.open(path).bufferedReader().use { it.readText() }
+            }
+        }.getOrElse { getString(R.string.about_licenses_error) }
+
+        val dialogBinding = DialogThirdPartyLicensesBinding.inflate(layoutInflater)
+        dialogBinding.tvLicenses.text = content
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.about_licenses_button)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.about_licenses_close, null)
+            .show()
     }
 
     // Urutan: Subuh, Dzuhur, Ashar, Maghrib, Isya.
@@ -237,5 +258,13 @@ class ProfileFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        val LICENSE_ASSETS = listOf(
+            "licenses/NOTICE",
+            "licenses/OFL-Amiri.txt",
+            "licenses/OFL-PlusJakartaSans.txt"
+        )
     }
 }

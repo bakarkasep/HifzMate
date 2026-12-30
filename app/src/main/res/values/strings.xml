@@ -287,4 +287,7 @@
     <string name="location_gps_disabled">GPS mati. Nyalakan lokasi di pengaturan perangkat, atau isi manual.</string>
     <string name="location_gps_timeout">Lokasi belum ditemukan. Coba di tempat terbuka, atau isi manual.</string>
     <string name="location_gps_failed">Gagal mengambil lokasi. Isi manual.</string>
+    <string name="about_licenses_button">Lisensi Pihak Ketiga</string>
+    <string name="about_licenses_close">Tutup</string>
+    <string name="about_licenses_error">Teks lisensi tidak dapat dibuka.</string>
 </resources>
