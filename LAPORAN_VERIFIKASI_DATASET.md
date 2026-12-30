@@ -345,3 +345,13 @@ Dokumen ini merupakan catatan progres verifikasi, bukan sertifikasi pentashihan 
 - Selisih sebelumnya (423afa57...) terjadi karena 23 baris CRLF diubah menjadi LF di Git. Isi lainnya identik.
 - Manifest lama tidak diubah; URL di dalamnya masih NOT_PROVIDED.
 - Kecocokan ini tidak membuktikan verifikasi independen batas Juz dan halaman.
+
+## Pemeriksaan manual dengan mushaf cetak (30 Desember 2026)
+
+- Mushaf: Al-Qur'an Hafalan, Cordoba, Rasm Usmani Standar Indonesia, edisi cetak November 2019.
+- Pemeriksa awal Juz: Bakri.
+- Awal 30 Juz: 23 sama dengan data aplikasi; 7 berbeda (Juz 4, 7, 11, 14, 20, 21, 23), sesuai daftar perbedaan di pedoman Lajnah antara Mushaf Standar Indonesia dan Madinah.
+- Juz 26 semula tercatat 45:33, dikoreksi menjadi 46:1 setelah diminta cek ulang (nilai aplikasi sudah diketahui saat itu).
+- Halaman awal 114 surah (dari daftar surah) dan isi halaman 3, 22, 50, 582, 604: sama dengan data aplikasi (dibandingkan dengan bantuan AI dari hasil scan).
+- Belum dicakup: seluruh 604 batas halaman, verifikasi dengan Mushaf Madinah cetak, dan keaslian teks ayat.
+- Status dataset tetap NOT_RELEASE_READY.
