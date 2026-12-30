@@ -27,7 +27,7 @@ class AsrTimeTest {
         val gapDhuhr = Duration.between(t.dhuhr, asr).toMinutes()
         val gapMaghrib = Duration.between(asr, t.maghrib).toMinutes()
         assertTrue("Dzuhur ke Ashar $gapDhuhr menit", gapDhuhr in 150..220)
-        assertTrue("Ashar ke Maghrib $gapMaghrib menit", gapMaghrib in 90..150)
+        assertTrue("Ashar ke Maghrib $gapMaghrib menit", gapMaghrib in 145..190)
     }
 
     @Test

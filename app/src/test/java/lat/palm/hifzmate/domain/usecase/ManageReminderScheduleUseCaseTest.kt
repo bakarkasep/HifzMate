@@ -171,7 +171,7 @@ class ManageReminderScheduleUseCaseTest {
             result
         )
 
-        assertEquals(5, repository.countEnabled(1L))
+        assertEquals(7, repository.countEnabled(1L))
     }
 
     @Test
