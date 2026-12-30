@@ -336,3 +336,12 @@ Selama proses verifikasi:
 Dokumen ini merupakan catatan progres verifikasi, bukan sertifikasi pentashihan mushaf atau pernyataan bahwa dataset telah memperoleh persetujuan penerbit.
 
 
+
+## Catatan tambahan: asal quran-data.xml (30 Desember 2026)
+
+- Halaman unduhan: https://tanzil.net/docs/Quran_Metadata#download
+- SHA-256 unduhan: 8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a
+- Hasil: sama dengan hash di conversion_manifest.json.
+- Selisih sebelumnya (423afa57...) terjadi karena 23 baris CRLF diubah menjadi LF di Git. Isi lainnya identik.
+- Manifest lama tidak diubah; URL di dalamnya masih NOT_PROVIDED.
+- Kecocokan ini tidak membuktikan verifikasi independen batas Juz dan halaman.
