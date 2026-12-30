@@ -19,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "lat.palm.hifzmate"
+        applicationId = "app.project.hifzmate"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
