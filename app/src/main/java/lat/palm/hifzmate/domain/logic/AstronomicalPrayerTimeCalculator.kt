@@ -49,6 +49,12 @@ class AstronomicalPrayerTimeCalculator :
             decl
         )
 
+        // Ashar mazhab Syafi'i: bayangan = panjang benda + bayangan saat Dzuhur (faktor 1).
+        val asrAltitudeDeg = Math.toDegrees(
+            Math.atan(1.0 / (1.0 + Math.tan(Math.toRadians(Math.abs(location.latitude - decl)))))
+        )
+        val asrOffset = SolarMath.hourAngle(-asrAltitudeDeg, location.latitude, decl)
+
         require(fajrOffset.isFinite())
         require(sunsetOffset.isFinite())
         require(ishaOffset.isFinite())
@@ -72,11 +78,15 @@ class AstronomicalPrayerTimeCalculator :
             dhuhrUtc + sunsetOffset + correction +
                     method.maghribCorrectionMinutes / 60.0
 
+        val asrUtc = dhuhrUtc + asrOffset + correction +
+                    method.asrCorrectionMinutes / 60.0
+
         return PrayerTimes(
             fajr = toInstant(date, fajrUtc),
             dhuhr = toInstant(date, correctedDhuhrUtc),
             isha = toInstant(date, ishaUtc),
-            maghrib = toInstant(date, maghribUtc)
+            maghrib = toInstant(date, maghribUtc),
+            asr = if (asrOffset.isFinite()) toInstant(date, asrUtc) else null
         )
     }
 

@@ -98,6 +98,11 @@ class SlotBuilder(
             PrayerKey.MAGHRIB -> t.maghrib
                 ?: error("Waktu Maghrib belum dihitung")
 
+            PrayerKey.DHUHR -> t.dhuhr
+
+            PrayerKey.ASR -> t.asr
+                ?: error("Waktu Ashar belum dihitung")
+
             else -> error(
                 "prayerKey wajib untuk PRAYER_BASED"
             )

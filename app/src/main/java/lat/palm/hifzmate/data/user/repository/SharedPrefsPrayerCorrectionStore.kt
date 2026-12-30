@@ -14,7 +14,8 @@ class SharedPrefsPrayerCorrectionStore(context: Context) : PrayerCorrectionStore
         fajr = prefs.getInt("fajr", 0),
         dhuhr = prefs.getInt("dhuhr", 0),
         maghrib = prefs.getInt("maghrib", 0),
-        isha = prefs.getInt("isha", 0)
+        isha = prefs.getInt("isha", 0),
+        asr = prefs.getInt("asr", 0)
     ).clamped()
 
     override fun save(corrections: PrayerCorrections) {
@@ -24,6 +25,7 @@ class SharedPrefsPrayerCorrectionStore(context: Context) : PrayerCorrectionStore
             .putInt("dhuhr", c.dhuhr)
             .putInt("maghrib", c.maghrib)
             .putInt("isha", c.isha)
+            .putInt("asr", c.asr)
             .apply()
     }
 }

@@ -131,18 +131,35 @@ object LocationDialogHelper {
                         binding.etLatitude.setText(String.format(java.util.Locale.US, "%.6f", loc.latitude))
                         binding.etLongitude.setText(String.format(java.util.Locale.US, "%.6f", loc.longitude))
                         binding.etZoneId.setText(loc.zoneId.id)
+                        binding.btnOpenLocationSettings.visibility = View.GONE
                         if (loc.cityName != null) {
                             binding.etCityName.setText(loc.cityName)
                             setStatus(R.string.location_gps_found)
                         } else {
+                            // Geocoder sering tidak tersedia; kota tidak boleh menghalangi penyimpanan.
+                            if (binding.etCityName.text.isNullOrBlank()) {
+                                binding.etCityName.setText(R.string.location_default_city)
+                            }
                             setStatus(R.string.location_gps_found_no_city)
                         }
                     }
                     is DeviceLocationResult.PermissionDenied -> setStatus(R.string.location_gps_denied)
-                    is DeviceLocationResult.ProviderDisabled -> setStatus(R.string.location_gps_disabled)
+                    is DeviceLocationResult.ProviderDisabled -> {
+                        setStatus(R.string.location_gps_disabled)
+                        binding.btnOpenLocationSettings.visibility = View.VISIBLE
+                    }
                     is DeviceLocationResult.Timeout -> setStatus(R.string.location_gps_timeout)
                     is DeviceLocationResult.Failed -> setStatus(R.string.location_gps_failed)
                 }
+            }
+        }
+
+        binding.btnOpenLocationSettings.setOnClickListener {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
             }
         }
 

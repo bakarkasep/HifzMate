@@ -18,11 +18,14 @@ import lat.palm.hifzmate.domain.repository.QuranReader
 import lat.palm.hifzmate.domain.repository.RevisionRepository
 import lat.palm.hifzmate.domain.usecase.CompleteRevisionUseCase
 import lat.palm.hifzmate.domain.usecase.CreateRevisionPlanUseCase
+import lat.palm.hifzmate.ui.common.ArabicText
 
 enum class RevisionRowKind { OVERDUE, TODAY, UPCOMING, DONE }
 
 data class RevisionRowUi(
     val id: Long,
+    val startAyahId: Int,
+    val endAyahId: Int,
     val ranges: List<SurahAyahRange>,
     val scheduledDate: LocalDate,
     val stage: Int,
@@ -78,11 +81,12 @@ class RevisionViewModel(
                         it.scheduledDate == today -> RevisionRowKind.TODAY
                         else -> RevisionRowKind.UPCOMING
                     }
-                    RevisionRowUi(it.id, ranges(it.startAyahId, it.endAyahId), it.scheduledDate, it.stage, kind)
+                    RevisionRowUi(it.id, it.startAyahId, it.endAyahId, ranges(it.startAyahId, it.endAyahId), it.scheduledDate, it.stage, kind)
                 }
                 val done = revisionRepository.getDone(userId, DONE_LIMIT).map {
                     RevisionRowUi(
-                        it.id, ranges(it.startAyahId, it.endAyahId), it.scheduledDate, it.stage, RevisionRowKind.DONE
+                        it.id, it.startAyahId, it.endAyahId, ranges(it.startAyahId, it.endAyahId),
+                        it.scheduledDate, it.stage, RevisionRowKind.DONE
                     )
                 }
                 _list.postValue(RevisionListUi(pending, done))
@@ -136,6 +140,14 @@ class RevisionViewModel(
             }
         }
     }
+
+    /** Teks Arab rentang ayat (dengan nomor ayat) untuk dibaca saat murajaah; kosong bila gagal. */
+    suspend fun textFor(startAyahId: Int, endAyahId: Int): String =
+        try {
+            ArabicText.format(quranReader.getAyahsInRange(startAyahId, endAyahId))
+        } catch (e: Exception) {
+            ""
+        }
 
     private suspend fun ranges(startId: Int, endId: Int): List<SurahAyahRange> =
         try {

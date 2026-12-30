@@ -18,7 +18,11 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.concurrent.CancellationException
 import kotlin.coroutines.resume
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -30,7 +34,7 @@ private const val TAG = "HifzMateGps"
 
 /**
  * Lokasi lewat LocationManager bawaan Android (tanpa Google Play Services).
- * Urutan: GPS segar -> jaringan segar -> lokasi terakhir yang diketahui.
+ * Urutan: GPS dan jaringan bersamaan (yang pertama dipakai) -> lokasi terakhir yang diketahui.
  * Nama kota diambil dari Geocoder bila tersedia (butuh internet); bila gagal, nama kota null.
  * Zona waktu = zona waktu perangkat.
  */
@@ -54,13 +58,13 @@ class AndroidDeviceLocationProvider(context: Context) : DeviceLocationProvider {
             val netOn = enabled(lm, LocationManager.NETWORK_PROVIDER)
             if (!gpsOn && !netOn) return DeviceLocationResult.ProviderDisabled
 
-            var location: Location? = null
-            if (gpsOn && granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
-                location = withTimeoutOrNull(GPS_TIMEOUT_MS) { fresh(lm, LocationManager.GPS_PROVIDER) }
+            // GPS dan jaringan dicoba bersamaan; yang pertama memberi lokasi dipakai.
+            // (Dulu berurutan: GPS 15 dtk lalu jaringan 8 dtk, sehingga di dalam ruangan sering gagal.)
+            val providers = buildList {
+                if (gpsOn && granted(Manifest.permission.ACCESS_FINE_LOCATION)) add(LocationManager.GPS_PROVIDER)
+                if (netOn) add(LocationManager.NETWORK_PROVIDER)
             }
-            if (location == null && netOn) {
-                location = withTimeoutOrNull(NETWORK_TIMEOUT_MS) { fresh(lm, LocationManager.NETWORK_PROVIDER) }
-            }
+            var location: Location? = withTimeoutOrNull(FRESH_TIMEOUT_MS) { firstFix(lm, providers) }
             if (location == null) location = lastKnown(lm)
             if (location == null) return DeviceLocationResult.Timeout
 
@@ -82,6 +86,23 @@ class AndroidDeviceLocationProvider(context: Context) : DeviceLocationProvider {
             DeviceLocationResult.Failed(e.message ?: "Gagal mengambil lokasi")
         }
     }
+
+    /** Fix pertama yang berhasil dari [providers] yang dijalankan paralel; null bila semuanya gagal. */
+    private suspend fun firstFix(lm: LocationManager, providers: List<String>): Location? =
+        coroutineScope {
+            val jobs = providers.map { async { fresh(lm, it) } }
+            val pending = jobs.toMutableList()
+            var result: Location? = null
+            while (pending.isNotEmpty() && result == null) {
+                val (done, value) = select<Pair<Deferred<Location?>, Location?>> {
+                    pending.forEach { d -> d.onAwait { d to it } }
+                }
+                pending.remove(done)
+                result = value
+            }
+            jobs.forEach { it.cancel() }
+            result
+        }
 
     private fun enabled(lm: LocationManager, provider: String): Boolean =
         try {
@@ -166,8 +187,7 @@ class AndroidDeviceLocationProvider(context: Context) : DeviceLocationProvider {
     }
 
     private companion object {
-        const val GPS_TIMEOUT_MS = 15_000L
-        const val NETWORK_TIMEOUT_MS = 8_000L
+        const val FRESH_TIMEOUT_MS = 25_000L
         const val GEOCODE_TIMEOUT_MS = 5_000L
     }
 }

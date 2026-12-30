@@ -8,7 +8,8 @@ import lat.palm.hifzmate.domain.model.ScheduleKind
 
 object ScheduleValidator {
 
-    const val MAX_ACTIVE_SCHEDULES = 5
+    /** 5 waktu salat + 2 jam bebas. */
+    const val MAX_ACTIVE_SCHEDULES = 7
 
     fun validate(
         candidate: ReminderSchedule,

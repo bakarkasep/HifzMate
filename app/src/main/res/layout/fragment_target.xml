@@ -250,35 +250,58 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/tf_time_multi_hint"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/cgTimeChoice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
+                        app:selectionRequired="false"
+                        app:singleSelection="false">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipSubuh"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:checked="true"
                             android:text="@string/target_form_time_subuh" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipDhuhr"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tf_time_dhuhr" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipAsr"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tf_time_asr" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipMaghrib"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:checked="true"
                             android:text="@string/target_form_time_maghrib" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipBoth"
+                            android:id="@+id/chipIsha"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:checked="true"
-                            android:text="@string/target_form_time_both" />
+                            android:text="@string/tf_time_isha" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipCustom"

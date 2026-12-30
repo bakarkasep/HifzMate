@@ -203,9 +203,9 @@ class ScheduleValidatorTest {
     }
 
     @Test
-    fun rejectSixthActiveSchedule() {
+    fun rejectEighthActiveSchedule() {
 
-        val existing = (1..5).map {
+        val existing = (1..7).map {
 
             schedule(
                 id = it.toLong(),
@@ -214,7 +214,7 @@ class ScheduleValidatorTest {
         }
 
         val result = ScheduleValidator.validate(
-            schedule(id = 6L, time = 360),
+            schedule(id = 8L, time = 480),
             existing
         )
 

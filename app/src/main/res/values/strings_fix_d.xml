@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rev_btn_start">Mulai murajaah</string>
+    <string name="rev_btn_read">Baca ayatnya</string>
+    <string name="rev_read_hint">Ulang bacaan ayat di bawah (dari ingatan atau sambil melihat), lalu tekan Selesai murajaah.</string>
+    <string name="rev_read_finish">Selesai murajaah</string>
+    <string name="rev_read_close">Tutup</string>
+    <string name="rev_read_loading">Memuat ayat…</string>
+    <string name="rev_read_failed">Ayat gagal dimuat.</string>
+    <string name="rev_form_help">Pilih rentang ayat yang ingin diulang, lalu centang jeda pengulangan. Tiap jeda jadi satu jadwal. Tekan "Mulai murajaah" pada jadwal untuk membaca ayatnya, lalu tandai selesai. Murajaah yang selesai juga tampil di Riwayat.</string>
+    <string name="hist_label_murajaah">MURAJAAH</string>
+    <string name="hist_murajaah_detail">Tahap %1$d • dijadwalkan %2$s</string>
+</resources>
