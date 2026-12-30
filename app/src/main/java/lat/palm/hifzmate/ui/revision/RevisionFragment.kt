@@ -9,9 +9,13 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 import lat.palm.hifzmate.HifzMateApp
 import lat.palm.hifzmate.R
 import lat.palm.hifzmate.ui.common.SoundEffects
+import lat.palm.hifzmate.databinding.DialogRevisionReadBinding
 import lat.palm.hifzmate.databinding.FragmentRevisionBinding
 import lat.palm.hifzmate.databinding.ItemRevisionBinding
 import lat.palm.hifzmate.domain.model.RevisionInterval
@@ -45,6 +49,11 @@ class RevisionFragment : Fragment() {
         binding.etRevEndSurah.setAdapter(adapter)
         binding.etRevStartSurah.setText(surahLabels[0], false)
         binding.etRevEndSurah.setText(surahLabels[0], false)
+
+        // Surah akhir mengikuti surah awal kecuali pengguna memilih lain, supaya cukup isi nomor ayat.
+        binding.etRevStartSurah.setOnItemClickListener { _, _, position, _ ->
+            binding.etRevEndSurah.setText(surahLabels[position], false)
+        }
 
         binding.btnCreateRevision.setOnClickListener { submit() }
 
@@ -135,12 +144,34 @@ class RevisionFragment : Fragment() {
                 }
             )
         )
-        item.btnRevisionDone.visibility = if (done) View.GONE else View.VISIBLE
-        item.btnRevisionDone.setOnClickListener {
-            SoundEffects.play(requireContext(), SoundEffects.Sfx.TAP)
-            viewModel.complete(row.id)
-        }
+        item.btnRevisionDone.setText(if (done) R.string.rev_btn_read else R.string.rev_btn_start)
+        item.btnRevisionDone.setOnClickListener { showReadDialog(row) }
+        item.root.setOnClickListener { showReadDialog(row) }
         return item.root
+    }
+
+    /** Tampilkan ayat yang akan/sedang diulang; murajaah baru ditandai selesai dari sini. */
+    private fun showReadDialog(row: RevisionRowUi) {
+        val ctx = requireContext()
+        val view = DialogRevisionReadBinding.inflate(LayoutInflater.from(ctx))
+        view.tvReadRange.text = ErrorStringMapper.formatRange(ctx, row.ranges)
+        view.tvReadMeta.text = getString(R.string.revision_meta_pending, row.scheduledDate.toString(), row.stage)
+        view.tvReadQuran.setText(R.string.rev_read_loading)
+        val pending = row.kind != RevisionRowKind.DONE
+        val builder = MaterialAlertDialogBuilder(ctx)
+            .setView(view.root)
+            .setNegativeButton(R.string.rev_read_close, null)
+        if (pending) {
+            builder.setPositiveButton(R.string.rev_read_finish) { _, _ ->
+                SoundEffects.play(ctx, SoundEffects.Sfx.TAP)
+                viewModel.complete(row.id)
+            }
+        }
+        builder.show()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val text = viewModel.textFor(row.startAyahId, row.endAyahId)
+            view.tvReadQuran.text = text.ifEmpty { getString(R.string.rev_read_failed) }
+        }
     }
 
     private fun toast(text: String) =

@@ -236,7 +236,7 @@
     <string name="error_report_session_not_found">Sesi tidak ditemukan.</string>
     <string name="error_report_not_reportable">Sesi ini belum dapat dilaporkan.</string>
     <string name="revision_title">Murajaah</string>
-    <string name="revision_subtitle">Terpisah dari hafalan baru. Pilih ayat apa saja dan jeda pengulangannya.</string>
+    <string name="revision_subtitle">Mengulang hafalan yang sudah ada, terpisah dari hafalan baru.</string>
     <string name="revision_hint_start_surah">Surah awal</string>
     <string name="revision_hint_start_ayah">Ayat awal</string>
     <string name="revision_hint_end_surah">Surah akhir</string>
@@ -282,7 +282,7 @@
     <string name="location_gps_hint">Atau isi manual di bawah.</string>
     <string name="location_gps_searching">Mencari lokasi…</string>
     <string name="location_gps_found">Lokasi ditemukan. Periksa nama kota lalu simpan.</string>
-    <string name="location_gps_found_no_city">Lokasi ditemukan, tetapi nama kota belum diketahui. Isi nama kota lalu simpan.</string>
+    <string name="location_gps_found_no_city">Lokasi ditemukan, tetapi nama kota belum diketahui. Diisi \"Lokasi saya\"; ganti bila perlu lalu simpan.</string>
     <string name="location_gps_denied">Izin lokasi ditolak. Izinkan di pengaturan, atau isi manual.</string>
     <string name="location_gps_disabled">GPS mati. Nyalakan lokasi di pengaturan perangkat, atau isi manual.</string>
     <string name="location_gps_timeout">Lokasi belum ditemukan. Coba di tempat terbuka, atau isi manual.</string>

@@ -37,6 +37,38 @@ object TargetSchedules {
         endMinutes = MAGHRIB_WINDOW_MINUTES
     )
 
+    /** Jendela Dzuhur, Ashar, dan Isya: mulai tepat waktu salat, selama 90 menit. */
+    const val PRAYER_WINDOW_MINUTES = 90
+
+    fun dzuhur(): ReminderSchedule = fixedPrayer("Dzuhur", PrayerKey.DHUHR)
+
+    fun ashar(): ReminderSchedule = fixedPrayer("Ashar", PrayerKey.ASR)
+
+    fun isya(): ReminderSchedule = fixedPrayer("Isya", PrayerKey.ISHA)
+
+    /** Jadwal untuk satu waktu salat; urutan tampil mengikuti urutan hari. */
+    fun forPrayer(key: PrayerKey): ReminderSchedule = when (key) {
+        PrayerKey.FAJR -> subuh()
+        PrayerKey.DHUHR -> dzuhur()
+        PrayerKey.ASR -> ashar()
+        PrayerKey.MAGHRIB -> maghrib()
+        PrayerKey.ISHA -> isya()
+    }
+
+    /** Urutan waktu salat dalam sehari. */
+    val PRAYER_ORDER: List<PrayerKey> = listOf(
+        PrayerKey.FAJR, PrayerKey.DHUHR, PrayerKey.ASR, PrayerKey.MAGHRIB, PrayerKey.ISHA
+    )
+
+    private fun fixedPrayer(label: String, key: PrayerKey): ReminderSchedule = base(
+        label = label,
+        kind = ScheduleKind.PRAYER_BASED,
+        prayerKey = key,
+        timeOfDayMinutes = null,
+        endRule = EndRule.FIXED_MINUTES,
+        endMinutes = PRAYER_WINDOW_MINUTES
+    )
+
     /** Jam bebas setiap hari pada [minutesOfDay] (0..1439); tidak butuh lokasi. */
     fun freeHour(minutesOfDay: Int): ReminderSchedule = base(
         label = String.format(

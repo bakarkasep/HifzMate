@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tf_time_dhuhr">Dzuhur</string>
+    <string name="tf_time_asr">Ashar</string>
+    <string name="tf_time_isha">Isya</string>
+    <string name="tf_time_multi_hint">Boleh pilih lebih dari satu, dan boleh digabung dengan jam sendiri.</string>
+    <string name="mt_add_dhuhr">Dzuhur</string>
+    <string name="mt_add_asr">Ashar</string>
+    <string name="mt_add_isha">Isya</string>
+</resources>

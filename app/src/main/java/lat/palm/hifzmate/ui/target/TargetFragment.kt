@@ -24,6 +24,7 @@ import lat.palm.hifzmate.databinding.FragmentTargetBinding
 import lat.palm.hifzmate.domain.logic.ScheduleValidator
 import lat.palm.hifzmate.domain.model.CreateGoalError
 import lat.palm.hifzmate.domain.model.GoalPlanResult
+import lat.palm.hifzmate.domain.model.PrayerKey
 import lat.palm.hifzmate.ui.common.AppViewModelFactory
 import lat.palm.hifzmate.ui.common.ErrorStringMapper
 import lat.palm.hifzmate.ui.common.LocationDialogHelper
@@ -67,7 +68,8 @@ class TargetFragment : Fragment() {
     private var endJuz = DEFAULT_JUZ
 
     private var deadline: LocalDate = LocalDate.now().plusDays(DEFAULT_DAYS)
-    private var timeChoice = TargetTimeChoice.BOTH
+    private var prayers: Set<PrayerKey> = emptySet()
+    private var useCustomTimes = false
     private val customMinutes = mutableListOf<Int>()
 
     override fun onCreateView(
@@ -136,17 +138,11 @@ class TargetFragment : Fragment() {
         updateDateTexts()
         binding.btnPickDate.setOnClickListener { pickDate() }
 
-        binding.cgTimeChoice.setOnCheckedStateChangeListener { _, checkedIds ->
-            timeChoice = when (checkedIds.firstOrNull()) {
-                R.id.chipSubuh -> TargetTimeChoice.SUBUH
-                R.id.chipMaghrib -> TargetTimeChoice.MAGHRIB
-                R.id.chipCustom -> TargetTimeChoice.CUSTOM
-                else -> TargetTimeChoice.BOTH
-            }
-            binding.layoutCustomTimes.visibility =
-                if (timeChoice == TargetTimeChoice.CUSTOM) View.VISIBLE else View.GONE
+        binding.cgTimeChoice.setOnCheckedStateChangeListener { _, _ ->
+            readTimeChips()
             refreshPreview()
         }
+        readTimeChips()
         binding.btnAddTime.setOnClickListener { addTime() }
 
         binding.btnSetLocation.setOnClickListener { showLocationDialog() }
@@ -250,6 +246,20 @@ class TargetFragment : Fragment() {
         picker.show(childFragmentManager, "deadline")
     }
 
+    /** Membaca chip waktu: beberapa waktu salat boleh dipilih bersamaan dengan jam sendiri. */
+    private fun readTimeChips() {
+        val ids = binding.cgTimeChoice.checkedChipIds
+        prayers = buildSet {
+            if (R.id.chipSubuh in ids) add(PrayerKey.FAJR)
+            if (R.id.chipDhuhr in ids) add(PrayerKey.DHUHR)
+            if (R.id.chipAsr in ids) add(PrayerKey.ASR)
+            if (R.id.chipMaghrib in ids) add(PrayerKey.MAGHRIB)
+            if (R.id.chipIsha in ids) add(PrayerKey.ISHA)
+        }
+        useCustomTimes = R.id.chipCustom in ids
+        binding.layoutCustomTimes.visibility = if (useCustomTimes) View.VISIBLE else View.GONE
+    }
+
     private fun addTime() {
         val max = ScheduleValidator.MAX_ACTIVE_SCHEDULES
         if (customMinutes.size >= max) {
@@ -298,8 +308,8 @@ class TargetFragment : Fragment() {
         endSurah = endSurah,
         endAyah = endAyah,
         deadline = deadline,
-        timeChoice = timeChoice,
-        customMinutes = customMinutes.toList(),
+        prayers = prayers,
+        customMinutes = if (useCustomTimes) customMinutes.toList() else emptyList(),
         mode = mode,
         startJuz = startJuz,
         endJuz = endJuz

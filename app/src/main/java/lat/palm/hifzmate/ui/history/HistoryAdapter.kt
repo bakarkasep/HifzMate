@@ -39,7 +39,7 @@ class HistoryAdapter(
             binding.tvHistoryStatus.text = item.statusLabel
             binding.tvHistoryDetail.text = "${item.slotDate} • ${item.detailNote}"
             val (badge, textColor) = when (item.statusLabel) {
-                "SELESAI", "BERHASIL", "MASTERED" -> R.drawable.bg_badge_green to R.color.status_success
+                "SELESAI", "BERHASIL", "MASTERED", "MURAJAAH" -> R.drawable.bg_badge_green to R.color.status_success
                 "TERLEWAT", "REVOKED", "BELUM" -> R.drawable.bg_badge_red to R.color.status_missed
                 else -> R.drawable.bg_badge_amber to R.color.status_partial
             }

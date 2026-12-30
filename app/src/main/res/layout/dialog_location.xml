@@ -22,6 +22,14 @@
         android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOpenLocationSettings"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/location_btn_open_settings"
+        android:visibility="gone" />
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilCityName"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

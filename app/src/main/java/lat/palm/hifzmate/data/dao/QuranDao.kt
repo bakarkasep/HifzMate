@@ -88,7 +88,9 @@ interface QuranDao {
     suspend fun getFirstAyahIdFromPage(page: Int): Int?
 
     @Query("""
-        SELECT page AS page, SUM(word_count) AS total
+        SELECT page AS page,
+               SUM(word_count)
+                 - 4 * SUM(CASE WHEN ayah_number = 1 AND surah_id NOT IN (1, 9) THEN 1 ELSE 0 END) AS total
         FROM quran_ayah
         WHERE page IN (:pages)
         GROUP BY page

@@ -154,22 +154,24 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // Urutan: Subuh, Dzuhur, Maghrib, Isya.
-    private val correctionValues = intArrayOf(0, 0, 0, 0)
+    // Urutan: Subuh, Dzuhur, Ashar, Maghrib, Isya.
+    private val correctionValues = intArrayOf(0, 0, 0, 0, 0)
     private val correctionLabels = ArrayList<TextView>()
 
     private fun currentCorrections() = PrayerCorrections(
         fajr = correctionValues[0],
         dhuhr = correctionValues[1],
-        maghrib = correctionValues[2],
-        isha = correctionValues[3]
+        asr = correctionValues[2],
+        maghrib = correctionValues[3],
+        isha = correctionValues[4]
     )
 
     private fun setCorrections(c: PrayerCorrections) {
         correctionValues[0] = c.fajr
         correctionValues[1] = c.dhuhr
-        correctionValues[2] = c.maghrib
-        correctionValues[3] = c.isha
+        correctionValues[2] = c.asr
+        correctionValues[3] = c.maghrib
+        correctionValues[4] = c.isha
         refreshCorrectionLabels()
     }
 
@@ -183,7 +185,7 @@ class ProfileFragment : Fragment() {
 
     private fun setupCorrectionRows() {
         val ctx = requireContext()
-        val names = intArrayOf(R.string.pc_fajr, R.string.pc_dhuhr, R.string.pc_maghrib, R.string.pc_isha)
+        val names = intArrayOf(R.string.pc_fajr, R.string.pc_dhuhr, R.string.pc_asr, R.string.pc_maghrib, R.string.pc_isha)
         binding.correctionContainer.removeAllViews()
         correctionLabels.clear()
         for (i in names.indices) {

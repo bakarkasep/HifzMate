@@ -17,6 +17,7 @@ import lat.palm.hifzmate.domain.model.GeoLocation
 import lat.palm.hifzmate.domain.model.GoalPlanRequest
 import lat.palm.hifzmate.domain.model.GoalPlanResult
 import lat.palm.hifzmate.domain.model.PlanWarning
+import lat.palm.hifzmate.domain.model.PrayerKey
 import lat.palm.hifzmate.domain.model.RangeResult
 import lat.palm.hifzmate.domain.model.ReminderSchedule
 import lat.palm.hifzmate.domain.repository.Clock
@@ -62,9 +63,6 @@ sealed interface TargetErrorMessage {
 /** Cara menentukan rentang hafalan di form Target. */
 enum class TargetMode { SURAH, JUZ }
 
-/** Pilihan waktu hafalan pada form Target. */
-enum class TargetTimeChoice { SUBUH, MAGHRIB, BOTH, CUSTOM }
-
 /** Isian form Target (satu layar). */
 data class TargetFormInput(
     val startSurah: Int,
@@ -72,8 +70,9 @@ data class TargetFormInput(
     val endSurah: Int,
     val endAyah: Int,
     val deadline: LocalDate,
-    val timeChoice: TargetTimeChoice,
-    /** Menit dalam sehari (0..1439), dipakai bila [timeChoice] = CUSTOM. */
+    /** Waktu salat yang dipilih (boleh beberapa, boleh kosong bila hanya jam bebas). */
+    val prayers: Set<PrayerKey> = emptySet(),
+    /** Menit dalam sehari (0..1439), jam bebas yang dipilih. */
     val customMinutes: List<Int> = emptyList(),
     /** Mode rentang; bila JUZ, [startJuz]..[endJuz] dipakai dan isian surah/ayat diabaikan. */
     val mode: TargetMode = TargetMode.SURAH,
@@ -218,16 +217,13 @@ class TargetViewModel(
                 startId to endId
             }
         }
-        val schedules: List<ReminderSchedule> = when (input.timeChoice) {
-            TargetTimeChoice.SUBUH -> listOf(TargetSchedules.subuh())
-            TargetTimeChoice.MAGHRIB -> listOf(TargetSchedules.maghrib())
-            TargetTimeChoice.BOTH -> listOf(TargetSchedules.subuh(), TargetSchedules.maghrib())
-            TargetTimeChoice.CUSTOM -> input.customMinutes
-                .filter { it in 0..1439 }
-                .distinct()
-                .sorted()
-                .map { TargetSchedules.freeHour(it) }
-        }
+        val schedules: List<ReminderSchedule> =
+            TargetSchedules.PRAYER_ORDER.filter { it in input.prayers }.map { TargetSchedules.forPrayer(it) } +
+                input.customMinutes
+                    .filter { it in 0..1439 }
+                    .distinct()
+                    .sorted()
+                    .map { TargetSchedules.freeHour(it) }
 
         if (schedules.isEmpty()) {
             return Built.Bad(res(lat.palm.hifzmate.R.string.target_form_err_no_time), null)

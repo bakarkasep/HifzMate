@@ -131,7 +131,10 @@ class GoalDetailFragment : Fragment() {
     private fun showAddScheduleDialog() {
         val options = arrayOf(
             getString(R.string.mt_add_subuh),
+            getString(R.string.mt_add_dhuhr),
+            getString(R.string.mt_add_asr),
             getString(R.string.mt_add_maghrib),
+            getString(R.string.mt_add_isha),
             getString(R.string.mt_add_free)
         )
         MaterialAlertDialogBuilder(requireContext())
@@ -139,7 +142,10 @@ class GoalDetailFragment : Fragment() {
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> viewModel.addSchedule(TargetSchedules.subuh())
-                    1 -> viewModel.addSchedule(TargetSchedules.maghrib())
+                    1 -> viewModel.addSchedule(TargetSchedules.dzuhur())
+                    2 -> viewModel.addSchedule(TargetSchedules.ashar())
+                    3 -> viewModel.addSchedule(TargetSchedules.maghrib())
+                    4 -> viewModel.addSchedule(TargetSchedules.isya())
                     else -> TimePickerDialog(
                         requireContext(),
                         { _, hour, minute ->

@@ -57,7 +57,9 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                     goalRepository = container.goalRepository,
                     progressRepository = container.progressRepository,
                     sessionRangeFormatter = container.sessionRangeFormatter,
-                    sessionRepository = container.sessionRepository
+                    sessionRepository = container.sessionRepository,
+                    revisionRepository = container.revisionRepository,
+                    currentUserId = { container.currentUserId() }
                 ) as T
             }
             modelClass.isAssignableFrom(ReportViewModel::class.java) -> {

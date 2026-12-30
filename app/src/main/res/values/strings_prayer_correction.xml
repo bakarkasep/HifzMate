@@ -6,6 +6,7 @@
     <string name="pc_preview_none">Atur lokasi dulu untuk melihat jam salat hasil hitungan.</string>
     <string name="pc_fajr">Subuh</string>
     <string name="pc_dhuhr">Dzuhur</string>
+    <string name="pc_asr">Ashar</string>
     <string name="pc_maghrib">Maghrib</string>
     <string name="pc_isha">Isya</string>
     <string name="pc_minutes_format">%1$+d menit</string>

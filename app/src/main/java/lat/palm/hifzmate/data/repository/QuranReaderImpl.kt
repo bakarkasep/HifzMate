@@ -1,6 +1,7 @@
 package lat.palm.hifzmate.data.repository
 
 import lat.palm.hifzmate.data.entity.QuranAyahEntity
+import lat.palm.hifzmate.domain.model.Basmalah
 import lat.palm.hifzmate.domain.model.QuranAyah
 import lat.palm.hifzmate.domain.repository.QuranReader
 
@@ -65,12 +66,15 @@ class QuranReaderImpl(
     }
 
     private fun QuranAyahEntity.toDomain(): QuranAyah {
+        val prefixed = Basmalah.isPrefixed(surah_id, ayah_number)
+        val stripped = if (prefixed) Basmalah.strip(text_uthmani) else text_uthmani
+        val removed = stripped != text_uthmani
         return QuranAyah(
             id = id,
             surahId = surah_id,
             ayahNumber = ayah_number,
-            textUthmani = text_uthmani,
-            wordCount = word_count,
+            textUthmani = stripped,
+            wordCount = if (removed) maxOf(1, word_count - Basmalah.WORD_COUNT) else word_count,
             juz = juz,
             page = page
         )

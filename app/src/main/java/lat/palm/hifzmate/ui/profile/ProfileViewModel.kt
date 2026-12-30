@@ -121,6 +121,7 @@ class ProfileViewModel(
         _prayerPreview.value = buildString {
             append("Subuh ").append(fmt.format(times.fajr))
             append(" • Dzuhur ").append(fmt.format(times.dhuhr))
+            times.asr?.let { append(" • Ashar ").append(fmt.format(it)) }
             times.maghrib?.let { append(" • Maghrib ").append(fmt.format(it)) }
             append(" • Isya ").append(fmt.format(times.isha))
         }

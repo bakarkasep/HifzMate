@@ -10,6 +10,7 @@ import lat.palm.hifzmate.domain.model.SurahAyahRange
 import lat.palm.hifzmate.domain.repository.Clock
 import lat.palm.hifzmate.domain.repository.QuranReader
 import lat.palm.hifzmate.domain.repository.SessionRepository
+import lat.palm.hifzmate.ui.common.ArabicText
 import lat.palm.hifzmate.ui.common.UiState
 
 data class SessionUiModel(
@@ -48,7 +49,7 @@ class SessionViewModel(
 
                 val ranges = sessionRangeFormatter.toRanges(session.startAyahId, session.endAyahId)
                 val ayahs = quranReader.getAyahsInRange(session.startAyahId, session.endAyahId)
-                val textArabic = ayahs.joinToString(" \u06DD ") { it.textUthmani }
+                val textArabic = ArabicText.format(ayahs)
 
                 _sessionState.postValue(
                     UiState.Success(

@@ -150,9 +150,9 @@ class ManageReminderScheduleUseCaseTest {
     }
 
     @Test
-    fun rejectSixthActiveSchedule() = runBlocking {
+    fun rejectEighthActiveSchedule() = runBlocking {
 
-        repeat(5) { index ->
+        repeat(7) { index ->
             useCase.add(
                 1L,
                 draft(minute = 480 + index * 60)
@@ -344,7 +344,7 @@ class ManageReminderScheduleUseCaseTest {
     @Test
     fun restoreDefaultsRollsBackWhenLimitExceeded() = runBlocking {
 
-        repeat(4) { index ->
+        repeat(6) { index ->
             assertEquals(
                 Outcome.Success,
                 useCase.add(1L, draft(minute = 480 + index * 60))
@@ -361,7 +361,7 @@ class ManageReminderScheduleUseCaseTest {
         )
 
         assertEquals(before, repository.getAll(1L))
-        assertEquals(4, repository.countEnabled(1L))
+        assertEquals(6, repository.countEnabled(1L))
         assertTrue(events.contains("transaction_rollback"))
         assertFalse(events.contains("configured"))
         assertFalse(events.contains("recalculate"))
